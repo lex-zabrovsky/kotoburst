@@ -192,3 +192,12 @@ test('no horizontal overflow at phone width on hub, briefing and mission', async
     await page.getByTestId('check').click();
   }
 });
+
+test('the endings table in the briefing shows each ending its icon', async ({ page }) => {
+  await page.goto('/#/briefing/conjugation');
+  const rows = page.locator('[data-section="intro"] table tbody tr');
+  await expect(rows).toHaveCount(4);
+  for (const [i, name] of ['polite', 'polite negative', 'polite past', 'polite past negative'].entries()) {
+    await expect(rows.nth(i).getByRole('img', { name, exact: true })).toBeVisible();
+  }
+});

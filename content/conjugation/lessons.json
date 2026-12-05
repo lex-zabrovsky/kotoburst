@@ -60,6 +60,12 @@
             "たべませんでした",
             "のみませんでした"
           ]
+        ],
+        "cues": [
+          "conj.pos",
+          "conj.neg",
+          "conj.past",
+          "conj.pneg"
         ]
       },
       {

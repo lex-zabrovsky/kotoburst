@@ -108,3 +108,21 @@ describe('example blocks', () => {
     }
   });
 });
+
+describe('table cues', () => {
+  const table = (extra: Record<string, unknown>) => [
+    { id: 's', title: 'T', blocks: [{ type: 'table', head: ['a'], rows: [['x'], ['y']], ...extra }] },
+  ];
+  test('a table may carry one cue (or null) per row', () => {
+    expect(validateLessons(table({ cues: ['conj.pos', null] }))).toHaveLength(1);
+  });
+  test('cues must match the row count and be strings or null', () => {
+    expect(() => validateLessons(table({ cues: ['conj.pos'] }))).toThrow(/blocks\[0\]\.cues/);
+    expect(() => validateLessons(table({ cues: ['conj.pos', 3] }))).toThrow(/blocks\[0\]\.cues/);
+  });
+  test('the intro endings table shows each ending its cue, in row order', async () => {
+    const intro = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'intro')!;
+    const t = intro.blocks.find((b) => b.type === 'table');
+    expect(t && t.type === 'table' ? t.cues : undefined).toEqual(['conj.pos', 'conj.neg', 'conj.past', 'conj.pneg']);
+  });
+});

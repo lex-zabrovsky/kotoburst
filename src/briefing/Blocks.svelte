@@ -26,7 +26,7 @@
       <table>
         <thead><tr>{#each b.head as h (h)}<th>{h}</th>{/each}</tr></thead>
         <tbody>
-          {#each b.rows as row, r (r)}<tr>{#each row as cell, c (c)}<td>{cell}</td>{/each}</tr>{/each}
+          {#each b.rows as row, r (r)}<tr>{#each row as cell, c (c)}{@const cue = c === 0 ? b.cues?.[r] : null}<td>{#if cue}<span class="withcue"><Cue id={cue} size={22} />{cell}</span>{:else}{cell}{/if}</td>{/each}</tr>{/each}
         </tbody>
       </table>
     </div>
@@ -39,6 +39,7 @@
   .aside { color: var(--dim); font-size: .92rem; }
   h3 { font-size: 1rem; margin: 20px 0 6px; color: var(--acc); }
   .wrap { overflow-x: auto; }
+  .withcue { display: inline-flex; align-items: center; gap: 8px; }
   .example { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--line); background: #080808; border-radius: 0 10px 10px 0; }
   .jp { font: 1.15rem/1.5 var(--serif); overflow-wrap: anywhere; }
   .reading { color: var(--mut); font-size: .85rem; overflow-wrap: anywhere; }

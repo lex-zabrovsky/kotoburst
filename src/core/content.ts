@@ -19,7 +19,7 @@ export interface Deck {
 
 export type Block =
   | { type: 'p' | 'aside' | 'h'; text: string }
-  | { type: 'table'; head: string[]; rows: string[][] }
+  | { type: 'table'; head: string[]; rows: string[][]; cues?: (string | null)[] }
   | { type: 'example'; jp: string; reading: string; en: string; cue?: string };
 
 export interface LessonSection {
@@ -97,6 +97,12 @@ export function validateLessons(l: unknown): LessonSection[] {
       } else if (b.type === 'table') {
         if (!strArray(b.head)) fail(`${bp}.head`, 'must be an array of strings');
         if (!Array.isArray(b.rows) || !b.rows.every(strArray)) fail(`${bp}.rows`, 'must be an array of string arrays');
+        if (
+          b.cues !== undefined &&
+          (!Array.isArray(b.cues) || b.cues.length !== b.rows.length || !b.cues.every((c) => c === null || typeof c === 'string'))
+        ) {
+          fail(`${bp}.cues`, 'must hold one string or null per row');
+        }
       } else {
         fail(`${bp}.type`, 'must be p, aside, h, example or table');
       }
