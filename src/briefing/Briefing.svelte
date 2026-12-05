@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, tick } from 'svelte';
   import { session } from '../app/session.svelte';
   import Blocks from './Blocks.svelte';
 
@@ -7,6 +8,14 @@
   const activity = $derived(session.activity(activityId));
   const sections = $derived(session.lessons[activityId] ?? []);
   const doneCount = $derived(sections.filter((s) => session.isLessonDone(activityId, s.id)).length);
+
+  onMount(async () => {
+    const target = session.briefingTarget;
+    session.briefingTarget = null;
+    if (!target) return;
+    await tick();
+    document.getElementById(`sec-${target}`)?.scrollIntoView();
+  });
 
   /** How long a section's end must stay on screen before the section counts as read. */
   const DWELL_MS = 600;

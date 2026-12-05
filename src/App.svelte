@@ -3,6 +3,7 @@
   import { session } from './app/session.svelte';
   import Briefing from './briefing/Briefing.svelte';
   import Hub from './hub/Hub.svelte';
+  import Mission from './mission/Mission.svelte';
 
   let route = $state(parseRoute(location.hash));
   $effect(() => {
@@ -21,6 +22,6 @@
   {:else if route.name === 'briefing'}
     <Briefing activityId={route.activityId} />
   {:else}
-    <p class="sub">{route.name} room: coming next. <a href="#/">Back to hub</a></p>
+    {#key route.activityId}<Mission activityId={route.activityId} />{/key}
   {/if}
 </main>

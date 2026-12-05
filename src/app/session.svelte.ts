@@ -20,6 +20,8 @@ function readSettings(): Settings {
 
 class Session {
   ready = $state(false);
+  /** Lesson section a mission asked the briefing room to scroll to. */
+  briefingTarget = $state<string | null>(null);
   persistent = $state(true);
   progress = $state<ProgressState>(emptyProgress());
   settings = $state<Settings>(DEFAULT_SETTINGS);
@@ -73,7 +75,11 @@ class Session {
   /** Replace the progress state and persist it. */
   async commit(next: ProgressState): Promise<void> {
     this.progress = next;
-    await this.store?.save($state.snapshot(next) as ProgressState);
+    try {
+      await this.store?.save($state.snapshot(next) as ProgressState);
+    } catch {
+      this.persistent = false;
+    }
   }
 
   setSettings(patch: Partial<Omit<Settings, 'forms'>>): void {
