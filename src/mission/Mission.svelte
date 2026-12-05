@@ -154,10 +154,9 @@
       </div>
       <div class="sub">{card.sub}</div>
       <div class="askrow">
-        {#if card.cue}<Cue id={card.cue} size={56} />{/if}
+        {#if card.cue}<Cue id={card.cue} size={24} />{/if}
         <div class="ask" data-testid="ask">{card.ask}</div>
       </div>
-      {#if font}<div class="fnt">{font.label} · {font.family}</div>{/if}
       {#if combo}<span class="cmb" style:font-size={0.9 + Math.min(stats.streak, 10) * 0.07 + 'rem'}>{combo}</span>{/if}
       {#if burst}{#key burst.key}<Burst n={burst.n} streak={burst.streak} />{/key}{/if}
     </div>
@@ -206,10 +205,9 @@
   .card.no { border-color: var(--bad); }
   .big { font: 500 3.2rem/1.2 var(--serif); letter-spacing: .04em; }
   rt { font: 500 .36em system-ui, "Hiragino Sans", sans-serif; color: var(--acc); letter-spacing: .06em; }
-  .askrow { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+  .askrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
   .ask { font-weight: 600; text-align: left; }
   .setup { margin: 0 0 4px; text-align: center; }
-  .fnt { margin-top: 12px; }
   .mm { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: -4px 0 14px; }
   .mm i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .4s;
     background: linear-gradient(90deg, var(--acc), #ffd166, #5fd49a, #6cc4ff, var(--acc)); background-size: 200% 100%; }

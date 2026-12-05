@@ -303,3 +303,30 @@ test.describe('briefing topic cards', () => {
     await expect(ru(page)).toHaveAttribute('data-done', 'false');
   });
 });
+
+test.describe('mission card layout', () => {
+  async function expectInlineIcon(page: Page) {
+    const icon = page.getByTestId('card').getByRole('img');
+    const text = page.getByTestId('ask');
+    const [ib, tb] = [await icon.boundingBox(), await text.boundingBox()];
+    expect(ib!.height).toBeLessThanOrEqual(28);
+    expect(Math.abs(ib!.y + ib!.height / 2 - (tb!.y + tb!.height / 2))).toBeLessThanOrEqual(6);
+  }
+
+  test('the cue icon is text-sized and vertically aligned with the command', async ({ page }) => {
+    await startMission(page);
+    await expectInlineIcon(page);
+  });
+
+  test('the same holds in reverse direction', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kotoburst-settings', JSON.stringify({ dir: 'rev' })));
+    await startMission(page);
+    await expectInlineIcon(page);
+  });
+
+  test('no font footnote on the card, but fonts still rotate', async ({ page }) => {
+    await startMission(page);
+    await expect(page.getByTestId('card')).not.toContainText('·');
+    await expect(page.getByTestId('prompt')).toHaveAttribute('style', /font-family/);
+  });
+});
