@@ -39,6 +39,22 @@ describe('dashboard', () => {
     expect(d.totals).toEqual({ seen: 2, solid: 1, percentCorrect: 50, due: 1 });
   });
 
+  test('due counts what a mission would ask now, so it agrees with the activity card', async () => {
+    // A learner drilled ません and reverse earlier, then went back to the default setup (ます, forward).
+    const progress: ProgressState = {
+      ...emptyProgress(),
+      lessons: ['conjugation:ru-verbs'],
+      cards: {
+        'conjugation:core:taberu.neg.f': rec(2, 1, 1), // due, but ません is switched off
+        'conjugation:core:miru.pos.r': rec(2, 1, 1), // due, but reverse is switched off
+        'conjugation:core:taberu.pos.f': rec(2, 1, 1), // due and in the pool
+      },
+    };
+    const d = await dashboard(await input(progress));
+    expect(d.rows[0]).toMatchObject({ seen: 3, due: 1 });
+    expect(d.totals.due).toBe(1);
+  });
+
   test('records of an activity the dashboard does not know are ignored', async () => {
     const progress: ProgressState = {
       ...emptyProgress(),

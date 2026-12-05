@@ -1,7 +1,6 @@
 import type { Activity } from './activity';
 import type { Deck } from './content';
 import type { ProgressState } from './progress-file';
-import { isDue } from './scheduler';
 import type { Settings } from './settings';
 import { activityStatus, summarize } from './status';
 import type { Records } from './types';
@@ -45,7 +44,7 @@ export function dashboard(o: {
     });
     return {
       id: a.id, title: a.title, lessonsDone: st.lessonsDone, lessonsTotal: st.lessonsTotal,
-      seen: s.seen, solid: s.solid, due: Object.values(mine).filter((r) => isDue(r, o.nowMin)).length,
+      seen: s.seen, solid: s.solid, due: st.dueCards, // same meaning as the activity card: due in the current pool
     };
   });
   const t = summarize({ ...o.progress, cards: all });
