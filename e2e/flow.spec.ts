@@ -330,3 +330,54 @@ test.describe('mission card layout', () => {
     await expect(page.getByTestId('prompt')).toHaveAttribute('style', /font-family/);
   });
 });
+
+test.describe('combo meter around the card', () => {
+  test.setTimeout(60_000);
+
+  const meter = (page: Page) => page.getByTestId('card-meter');
+  async function answerCorrectly(page: Page) {
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle');
+    await page.getByTestId('answer').fill(await correctAnswer(page));
+    await page.getByTestId('answer').press('Enter');
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'ok');
+  }
+
+  test('the old progress bar is gone and the meter starts empty', async ({ page }) => {
+    await startMission(page);
+    await expect(page.getByTestId('meter')).toHaveCount(0);
+    await expect(meter(page)).toHaveAttribute('data-percent', '0');
+  });
+
+  test('it fills with the streak and snaps back to 0 on a mistake', async ({ page }) => {
+    await startMission(page);
+    await answerCorrectly(page);
+    await expect(meter(page)).toHaveAttribute('data-percent', '10');
+    await answerCorrectly(page);
+    await expect(meter(page)).toHaveAttribute('data-percent', '20');
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+    await page.getByTestId('answer').fill('ちがう');
+    await page.getByTestId('answer').press('Enter');
+    await expect(meter(page)).toHaveAttribute('data-percent', '0');
+  });
+
+  test('a streak beyond ten stays at one full lap', async ({ page }) => {
+    await startMission(page);
+    for (let i = 0; i < 11; i++) await answerCorrectly(page);
+    await expect(meter(page)).toHaveAttribute('data-percent', '100');
+  });
+
+  test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser }) => {
+    await startMission(page);
+    for (let i = 0; i < 5; i++) await answerCorrectly(page);
+    const anim = (p: Page) => meter(p).locator('rect').evaluate((el) => getComputedStyle(el).animationName);
+    await expect(meter(page)).toHaveAttribute('data-percent', '50');
+    expect(await anim(page)).not.toBe('none');
+
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    await startMission(calm);
+    for (let i = 0; i < 5; i++) await answerCorrectly(calm);
+    await expect(meter(calm)).toHaveAttribute('data-percent', '50');
+    expect(await anim(calm)).toBe('none');
+    await calm.close();
+  });
+});

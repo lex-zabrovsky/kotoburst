@@ -5,6 +5,7 @@
   import { commonPrefixLength } from '../core/japanese';
   import { MissionEngine, type AnswerResult } from '../core/mission';
   import Burst from '../ui/Burst.svelte';
+  import CardMeter from '../ui/CardMeter.svelte';
   import Cue from '../ui/Cue.svelte';
   import { advanceDelayMs, burstCount, comboLabel, meterPercent, shimmerSeconds, stopHoldMs } from '../ui/feedback';
   import { FONTS, pickFont } from '../ui/fonts';
@@ -147,6 +148,7 @@
       class:hit={anim === 'hit'} class:stop={anim === 'stop'} class:out={anim === 'out'} class:in={anim === 'in'}
       data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'}
     >
+      <CardMeter percent={meterPercent(stats.streak)} hot={stats.streak >= 5} broken={brk} />
       <div class="big" data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
         {#if card.ruby}
           <ruby>{card.ruby.base}{#if session.settings.furigana}<rt>{card.ruby.reading}</rt>{/if}</ruby>
@@ -160,15 +162,6 @@
       {#if combo}<span class="cmb" style:font-size={0.9 + Math.min(stats.streak, 10) * 0.07 + 'rem'}>{combo}</span>{/if}
       {#if burst}{#key burst.key}<Burst n={burst.n} streak={burst.streak} />{/key}{/if}
     </div>
-
-    <div class="mm" class:hot={stats.streak >= 5} class:brk data-testid="meter">
-      <i
-        style:width={meterPercent(stats.streak) + '%'}
-        style:transition-duration={brk || !stats.streak ? '0s' : Math.max(0.12, 0.5 - Math.min(stats.streak, 10) * 0.04) + 's'}
-        style:--sh={Math.max(0.35, 1.4 - Math.min(stats.streak, 10) * 0.1) + 's'}
-      ></i>
-    </div>
-
     <div class="row">
       <input
         bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
@@ -201,18 +194,13 @@
 <style>
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 20px 28px; text-align: center; margin: 14px 0; }
-  .card.ok { border-color: var(--ok); }
-  .card.no { border-color: var(--bad); }
+  .card.ok { box-shadow: 0 0 18px rgba(95, 212, 154, .22); }
+  .card.no { box-shadow: 0 0 18px rgba(255, 74, 74, .22); }
   .big { font: 500 3.2rem/1.2 var(--serif); letter-spacing: .04em; }
   rt { font: 500 .36em system-ui, "Hiragino Sans", sans-serif; color: var(--acc); letter-spacing: .06em; }
   .askrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
   .ask { font-weight: 600; text-align: left; }
   .setup { margin: 0 0 4px; text-align: center; }
-  .mm { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: -4px 0 14px; }
-  .mm i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .4s;
-    background: linear-gradient(90deg, var(--acc), #ffd166, #5fd49a, #6cc4ff, var(--acc)); background-size: 200% 100%; }
-  .mm.hot { box-shadow: 0 0 12px var(--acc); }
-  .mm.brk { background: var(--bad); }
   input { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 1.4rem; text-align: center; }
   .fb { min-height: 112px; margin-top: 14px; text-align: center; }
   .res { font-weight: 600; }
@@ -228,8 +216,6 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .card { transition: border-color .2s; }
-    .mm i { animation: sh var(--sh, 1.4s) linear infinite; }
-    @keyframes sh { to { background-position: -200% 0; } }
     .cmb { animation: cmb 1s ease-out forwards; }
     @keyframes cmb {
       from { opacity: 0; transform: translate(-50%, 10px) scale(.7); }
