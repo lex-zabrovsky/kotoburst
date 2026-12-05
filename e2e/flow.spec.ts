@@ -107,3 +107,26 @@ test('opening a mission with nothing unlocked explains why instead of bouncing t
   await expect(page).toHaveURL(/#\/mission\/conjugation$/);
   await expect(page.getByRole('link', { name: 'Open the briefing' })).toBeVisible();
 });
+
+test('every mission card shows its modality icon', async ({ page }) => {
+  await startMission(page);
+  await expect(page.getByTestId('card').getByRole('img', { name: 'polite', exact: true })).toBeVisible();
+});
+
+test('the mission shows a read-only setup line that links back to the briefing', async ({ page }) => {
+  await startMission(page);
+  await expect(page.getByTestId('setup-line')).toContainText('Dictionary → form · ます');
+  await expect(page.getByRole('link', { name: 'Change in briefing' })).toHaveAttribute('href', '#/briefing/conjugation');
+});
+
+test('settings stored by an earlier version are honoured by the mission', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('kotoburst-settings', JSON.stringify({ dir: 'rev', forms: { pos: true, neg: true } })),
+  );
+  await startMission(page);
+  await expect(page.getByTestId('setup-line')).toContainText('Form → dictionary · ます ません');
+  await expect(page.getByTestId('ask')).toHaveText('What is the dictionary form?');
+  const cue = page.getByTestId('card').getByRole('img');
+  await expect(cue).toHaveCount(1);
+  expect(['polite', 'polite negative']).toContain(await cue.getAttribute('aria-label'));
+});
