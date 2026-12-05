@@ -5,10 +5,12 @@
    */
   let { percent, hot, broken }: { percent: number; hot: boolean; broken: boolean } = $props();
 
+  /** A mistake lights the whole line red for a moment, even though the streak (percent) is already 0. */
+  const shown = $derived(broken ? 100 : percent);
   const gid = `meter-${Math.random().toString(36).slice(2, 8)}`;
 </script>
 
-<svg class="meter" class:hot class:broken data-testid="card-meter" data-percent={percent} aria-hidden="true">
+<svg class="meter" class:hot class:broken data-testid="card-meter" data-percent={percent} data-broken={broken} aria-hidden="true">
   <defs>
     <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ff8e7e" />
@@ -20,7 +22,7 @@
   <rect
     x="0" y="0" width="100%" height="100%" rx="14" ry="14" pathLength="100" fill="none"
     stroke={broken ? '#ff4a4a' : `url(#${gid})`} stroke-width="3" stroke-linecap="butt"
-    stroke-dasharray={`${percent} ${100 - percent}`} opacity={percent === 0 ? 0 : 1}
+    stroke-dasharray={`${shown} ${100 - shown}`} opacity={shown === 0 ? 0 : 1}
   />
 </svg>
 

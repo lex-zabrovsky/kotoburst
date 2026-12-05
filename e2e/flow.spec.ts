@@ -381,3 +381,23 @@ test.describe('combo meter around the card', () => {
     await calm.close();
   });
 });
+
+test('a mistake flashes the whole meter line red, then it clears', async ({ page }) => {
+  test.setTimeout(60_000);
+  const meter = page.getByTestId('card-meter');
+  await startMission(page);
+  for (let i = 0; i < 2; i++) {
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+    await page.getByTestId('answer').fill(await correctAnswer(page));
+    await page.getByTestId('answer').press('Enter');
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'ok');
+  }
+  await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+  await page.getByTestId('answer').fill('ちがう');
+  await page.getByTestId('answer').press('Enter');
+  await expect(meter).toHaveAttribute('data-broken', 'true');
+  await expect(meter.locator('rect')).toHaveAttribute('stroke', '#ff4a4a');
+  expect(await meter.locator('rect').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(meter).toHaveAttribute('data-broken', 'false', { timeout: 3000 });
+  await expect(meter).toHaveAttribute('data-percent', '0');
+});
