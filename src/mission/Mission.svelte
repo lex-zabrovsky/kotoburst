@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { navigate } from '../app/router';
   import { session } from '../app/session.svelte';
   import type { Card } from '../core/activity';
   import { commonPrefixLength } from '../core/japanese';
@@ -26,6 +25,7 @@
         })
       : null;
 
+  let empty = $state(false);
   let card = $state<Card | null>(null);
   let result = $state<AnswerResult | null>(null);
   let wrote = $state('');
@@ -51,7 +51,7 @@
   function draw(animateIn: boolean) {
     const c = engine!.next();
     if (!c) {
-      navigate('/');
+      empty = true;
       return;
     }
     card = c;
@@ -121,6 +121,12 @@
 
 {#if !activity || !engine}
   <p class="sub">Unknown activity. <a href="#/">Back to hub</a></p>
+{:else if empty}
+  <div class="panel" data-testid="mission-empty">
+    <p>Nothing to practise yet.</p>
+    <p class="sub">Missions draw from lessons you have read. Read any of: {session.sectionTitles(id, session.status(activity).lockedBy).join(' · ')}</p>
+    <p class="row"><a class="btn" href={`#/briefing/${id}`}>Open the briefing</a> <a class="btn ghost" href="#/">Hub</a></p>
+  </div>
 {:else}
   <header class="bar">
     <a class="btn ghost" href="#/">← Hub</a>

@@ -35,7 +35,9 @@
       {/if}
     </div>
     {#if st.poolCards === 0}
-      <p class="fnt" data-testid="mission-locked">Finish a briefing section to unlock missions</p>
+      <p class="fnt" data-testid="mission-locked">
+        To unlock missions, read any of: {session.sectionTitles(a.id, st.lockedBy).join(' · ')}
+      </p>
     {/if}
   </section>
 {/each}

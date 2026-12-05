@@ -16,12 +16,24 @@ const ctx = async () => ({
 describe('activityStatus', () => {
   test('fresh install: nothing unlocked', async () => {
     const st = activityStatus({ ...(await ctx()), progress: emptyProgress(), nowMin: 0 });
-    expect(st).toEqual({ lessonsDone: 0, lessonsTotal: 6, poolItems: 0, poolCards: 0, newCards: 0, dueCards: 0 });
+    expect(st).toEqual({
+      lessonsDone: 0, lessonsTotal: 6, poolItems: 0, poolCards: 0, newCards: 0, dueCards: 0,
+      lockedBy: ['irregulars', 'u-verbs', 'ru-verbs'],
+    });
   });
   test('completing ru-verbs unlocks two verbs; unseen cards count as new', async () => {
     const progress = { ...emptyProgress(), lessons: ['conjugation:ru-verbs'] };
     const st = activityStatus({ ...(await ctx()), progress, nowMin: 0 });
     expect(st).toMatchObject({ lessonsDone: 1, poolItems: 2, poolCards: 2, newCards: 2, dueCards: 0 });
+  });
+  test('lockedBy names the sections still holding items back, in deck order', async () => {
+    const progress = { ...emptyProgress(), lessons: ['conjugation:ru-verbs'] };
+    expect(activityStatus({ ...(await ctx()), progress, nowMin: 0 }).lockedBy).toEqual(['irregulars', 'u-verbs']);
+  });
+  test('reading sections that unlock nothing leaves the pool empty and lockedBy unchanged', async () => {
+    const progress = { ...emptyProgress(), lessons: ['conjugation:intro', 'conjugation:stems'] };
+    const st = activityStatus({ ...(await ctx()), progress, nowMin: 0 });
+    expect([st.lessonsDone, st.poolCards, st.lockedBy.length]).toEqual([2, 0, 3]);
   });
   test('seen cards are due once their interval passes', async () => {
     const progress: ProgressState = {

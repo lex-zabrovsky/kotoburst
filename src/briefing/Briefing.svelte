@@ -7,6 +7,7 @@
 
   const activity = $derived(session.activity(activityId));
   const sections = $derived(session.lessons[activityId] ?? []);
+  const status = $derived(activity ? session.status(activity) : null);
   const doneCount = $derived(sections.filter((s) => session.isLessonDone(activityId, s.id)).length);
 
   onMount(async () => {
@@ -68,8 +69,12 @@
     </section>
   {/each}
 
-  {#if doneCount > 0}
+  {#if status && status.poolCards > 0}
     <p><a class="btn" href={`#/mission/${activityId}`}>Go to mission</a></p>
+  {:else if status}
+    <p class="fnt" data-testid="unlock-hint">
+      Missions unlock when you read any of: {session.sectionTitles(activityId, status.lockedBy).join(' · ')}
+    </p>
   {/if}
 {/if}
 

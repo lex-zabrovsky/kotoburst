@@ -14,6 +14,8 @@ export interface ActivityStatus {
   newCards: number;
   /** Pool cards answered before whose review interval has elapsed. */
   dueCards: number;
+  /** Lesson sections still holding back items inside the current depth, in deck order. */
+  lockedBy: string[];
 }
 
 export function activityStatus(o: {
@@ -37,7 +39,18 @@ export function activityStatus(o: {
     if (!r) newCards++;
     else if (isDue(r, o.nowMin)) dueCards++;
   }
-  return { lessonsDone, lessonsTotal: o.sections.length, poolItems: items.length, poolCards: cards.length, newCards, dueCards };
+  const lockedBy = [
+    ...new Set(
+      deck.items
+        .slice(0, depth)
+        .filter((i) => !progress.lessons.includes(`${activity.id}:${i.requires}`))
+        .map((i) => i.requires),
+    ),
+  ];
+  return {
+    lessonsDone, lessonsTotal: o.sections.length, poolItems: items.length,
+    poolCards: cards.length, newCards, dueCards, lockedBy,
+  };
 }
 
 export function summarize(p: ProgressState): { seen: number; solid: number; percentCorrect: number | null } {

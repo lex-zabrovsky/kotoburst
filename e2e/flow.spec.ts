@@ -87,3 +87,23 @@ test('reduced motion: the mission still advances and the pause still ends', asyn
   await page.getByTestId('answer').press('Enter');
   await expect(page.getByTestId('check')).toBeEnabled({ timeout: 4000 });
 });
+
+test('reading sections that unlock nothing does not offer a dead-end mission', async ({ page }) => {
+  await page.goto('/#/briefing/conjugation');
+  const intro = page.locator('[data-section="intro"]');
+  await intro.locator('.end').scrollIntoViewIfNeeded();
+  await expect(intro).toHaveAttribute('data-done', 'true');
+  await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
+  await expect(page.getByTestId('unlock-hint')).toContainText('ru-verbs');
+  await page.getByRole('link', { name: '← Hub' }).click();
+  await expect(page.getByTestId('mission-locked')).toContainText('ru-verbs');
+  await expect(page.getByTestId('mission-locked')).toContainText('irregular');
+  await expect(page.getByRole('button', { name: 'Mission' })).toBeDisabled();
+});
+
+test('opening a mission with nothing unlocked explains why instead of bouncing to the hub', async ({ page }) => {
+  await page.goto('/#/mission/conjugation');
+  await expect(page.getByTestId('mission-empty')).toBeVisible();
+  await expect(page).toHaveURL(/#\/mission\/conjugation$/);
+  await expect(page.getByRole('link', { name: 'Open the briefing' })).toBeVisible();
+});
