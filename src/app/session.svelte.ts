@@ -1,10 +1,10 @@
 import { conjugationActivity } from '../activities/conjugation';
 import type { Activity } from '../core/activity';
-import type { Deck, LessonSection } from '../core/content';
+import type { ContentSource, Deck, LessonSection } from '../core/content';
 import { emptyProgress, type ProgressState } from '../core/progress-file';
 import { DEFAULT_SETTINGS, parseSettings, toggleForm, type Settings } from '../core/settings';
 import { activityStatus, summarize, type ActivityStatus } from '../core/status';
-import { openStore, type ProgressStore } from '../core/store';
+import { MemoryStore, openStore, type ProgressStore } from '../core/store';
 import { bundledSource } from '../content/bundled';
 import type { FormId } from '../activities/conjugation/rules';
 
@@ -18,8 +18,10 @@ function readSettings(): Settings {
   }
 }
 
-class Session {
+export class Session {
   ready = $state(false);
+  /** Set when bundled content could not be loaded; the app shows it instead of the hub. */
+  error = $state<string | null>(null);
   /** Lesson section a mission asked the briefing room to scroll to. */
   briefingTarget = $state<string | null>(null);
   persistent = $state(true);
@@ -31,16 +33,37 @@ class Session {
   readonly sourceId = bundledSource.id;
   private store: ProgressStore | null = null;
 
-  async init(): Promise<void> {
+  async init(o: { open?: () => Promise<ProgressStore>; source?: ContentSource } = {}): Promise<void> {
     this.settings = readSettings();
-    this.store = await openStore();
-    this.persistent = this.store.persistent;
-    this.progress = await this.store.load();
-    for (const a of this.activities) {
-      this.decks[a.id] = await bundledSource.deck(a.id);
-      this.lessons[a.id] = await bundledSource.lessons(a.id);
+    let store: ProgressStore;
+    let progress: ProgressState;
+    try {
+      store = await (o.open ?? openStore)();
+      progress = await store.load();
+    } catch {
+      // The database opened but would not read (lost connection, damaged profile): keep going in memory.
+      store = new MemoryStore();
+      progress = emptyProgress();
+    }
+    this.store = store;
+    this.persistent = store.persistent;
+    this.progress = progress;
+    const source = o.source ?? bundledSource;
+    try {
+      for (const a of this.activities) {
+        this.decks[a.id] = await source.deck(a.id);
+        this.lessons[a.id] = await source.lessons(a.id);
+      }
+    } catch (e) {
+      this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;
     }
     this.ready = true;
+  }
+
+  /** Titles of lesson sections, for messages like "read X to unlock missions". */
+  sectionTitles(activityId: string, ids: readonly string[]): string[] {
+    const all = this.lessons[activityId] ?? [];
+    return ids.map((id) => all.find((s) => s.id === id)?.title ?? id);
   }
 
   activity(id: string): Activity | undefined {

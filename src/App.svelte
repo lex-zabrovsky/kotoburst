@@ -17,6 +17,8 @@
 <main>
   {#if !session.ready}
     <p class="sub">Loading…</p>
+  {:else if session.error}
+    <p class="notice" role="alert">{session.error}</p>
   {:else if route.name === 'hub'}
     <Hub />
   {:else if route.name === 'briefing'}
