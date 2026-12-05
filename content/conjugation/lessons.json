@@ -179,66 +179,11 @@
       },
       {
         "type": "p",
-        "text": "The bridge is why the stem lands in the い-row of the kana chart: む becomes み, く becomes き."
+        "text": "The bridge is why the stem lands in the い-row of the kana chart: む becomes み, く becomes き. The full list is in the insight at the top of this page."
       },
       {
         "type": "aside",
         "text": "The textbook name is godan, “five row”, because the ending moves through all five vowel rows across a verb’s forms."
-      },
-      {
-        "type": "table",
-        "head": [
-          "Ending",
-          "Stem",
-          "Example"
-        ],
-        "rows": [
-          [
-            "う",
-            "い",
-            "かう → かいます (w drops out)"
-          ],
-          [
-            "く",
-            "き",
-            "いく → いきます"
-          ],
-          [
-            "ぐ",
-            "ぎ",
-            "およぐ → およぎます"
-          ],
-          [
-            "す",
-            "し",
-            "はなす → はなします (si is said shi)"
-          ],
-          [
-            "つ",
-            "ち",
-            "まつ → まちます (ti is said chi)"
-          ],
-          [
-            "ぬ",
-            "に",
-            "しぬ → しにます"
-          ],
-          [
-            "ぶ",
-            "び",
-            "あそぶ → あそびます"
-          ],
-          [
-            "む",
-            "み",
-            "のむ → のみます"
-          ],
-          [
-            "る",
-            "り",
-            "わかる → わかります"
-          ]
-        ]
       }
     ],
     "examples": [

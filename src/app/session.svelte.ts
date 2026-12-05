@@ -1,6 +1,6 @@
 import { conjugationActivity } from '../activities/conjugation';
 import type { Activity } from '../core/activity';
-import type { ContentSource, Deck, LessonSection } from '../core/content';
+import type { ContentSource, Deck, Insight, LessonSection } from '../core/content';
 import { emptyProgress, type ProgressState } from '../core/progress-file';
 import { DEFAULT_SETTINGS, parseSettings, toggleForm, type Settings } from '../core/settings';
 import { dashboard, type Dashboard } from '../core/dashboard';
@@ -30,6 +30,7 @@ export class Session {
   settings = $state<Settings>(DEFAULT_SETTINGS);
   decks = $state<Record<string, Deck>>({});
   lessons = $state<Record<string, LessonSection[]>>({});
+  insights = $state<Record<string, Insight[]>>({});
   readonly activities: Activity[] = [conjugationActivity];
   readonly sourceId = bundledSource.id;
   private store: ProgressStore | null = null;
@@ -54,6 +55,7 @@ export class Session {
       for (const a of this.activities) {
         this.decks[a.id] = await source.deck(a.id);
         this.lessons[a.id] = await source.lessons(a.id);
+        this.insights[a.id] = (await source.insights?.(a.id)) ?? [];
       }
     } catch (e) {
       this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;

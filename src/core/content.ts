@@ -44,10 +44,18 @@ export interface LessonSection {
   question?: Question;
 }
 
+/** A general rule shown at the top of a briefing. Not a lesson: no tick, no question, no unlocking. */
+export interface Insight {
+  id: string;
+  title: string;
+  body: (TextBlock | TableBlock)[];
+}
+
 export interface ContentSource {
   id: string;
   deck(activityId: string): Promise<Deck>;
   lessons(activityId: string): Promise<LessonSection[]>;
+  insights?(activityId: string): Promise<Insight[]>;
 }
 
 const GROUPS: readonly string[] = ['u', 'ru', 'irr'];
@@ -141,4 +149,20 @@ export function validateLessons(l: unknown): LessonSection[] {
     if (raw.question !== undefined) validateQuestion(raw.question, `${p}.question`);
   });
   return l as unknown as LessonSection[];
+}
+
+export function validateInsights(l: unknown): Insight[] {
+  if (!Array.isArray(l)) fail('insights', 'must be an array');
+  const seen = new Set<string>();
+  l.forEach((raw: unknown, i: number) => {
+    const p = `insights[${i}]`;
+    if (!isObj(raw)) fail(p, 'must be an object');
+    if (!nonEmpty(raw.id)) fail(`${p}.id`, 'must be a non-empty string');
+    if (seen.has(raw.id)) fail(`${p}.id`, `duplicate id "${raw.id}"`);
+    seen.add(raw.id);
+    if (!nonEmpty(raw.title)) fail(`${p}.title`, 'must be a non-empty string');
+    if (!Array.isArray(raw.body)) fail(`${p}.body`, 'must be an array');
+    raw.body.forEach((b: unknown, j: number) => validateExplainerBlock(b, `${p}.body[${j}]`));
+  });
+  return l as unknown as Insight[];
 }

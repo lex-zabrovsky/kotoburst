@@ -1,0 +1,67 @@
+[
+  {
+    "id": "u-to-i",
+    "title": "u → i",
+    "body": [
+      {
+        "type": "p",
+        "text": "In a u-verb the last sound moves from the う-row to the い-row before ます: ku becomes ki, mu becomes mi, su becomes shi. This one change gives the stem that ます, ましょう and ませんか attach to."
+      },
+      {
+        "type": "table",
+        "head": [
+          "Ending",
+          "Stem",
+          "Example"
+        ],
+        "rows": [
+          [
+            "う",
+            "い",
+            "かう → かいます (w drops out)"
+          ],
+          [
+            "く",
+            "き",
+            "いく → いきます"
+          ],
+          [
+            "ぐ",
+            "ぎ",
+            "およぐ → およぎます"
+          ],
+          [
+            "す",
+            "し",
+            "はなす → はなします (si is said shi)"
+          ],
+          [
+            "つ",
+            "ち",
+            "まつ → まちます (ti is said chi)"
+          ],
+          [
+            "ぬ",
+            "に",
+            "しぬ → しにます"
+          ],
+          [
+            "ぶ",
+            "び",
+            "あそぶ → あそびます"
+          ],
+          [
+            "む",
+            "み",
+            "のむ → のみます"
+          ],
+          [
+            "る",
+            "り",
+            "わかる → わかります"
+          ]
+        ]
+      }
+    ]
+  }
+]

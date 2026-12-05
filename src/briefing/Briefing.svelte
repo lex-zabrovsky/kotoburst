@@ -3,12 +3,15 @@
   import { ACTIVITY_UI } from '../activities/ui';
   import { session } from '../app/session.svelte';
   import LessonCard from './LessonCard.svelte';
+  import InsightCard from '../ui/cards/InsightCard.svelte';
+  import Blocks from './Blocks.svelte';
 
   let { activityId }: { activityId: string } = $props();
 
   const activity = $derived(session.activity(activityId));
   const Setup = $derived(ACTIVITY_UI[activityId]?.Setup);
   const sections = $derived(session.lessons[activityId] ?? []);
+  const insights = $derived(session.insights[activityId] ?? []);
   const status = $derived(activity ? session.status(activity) : null);
   const doneCount = $derived(sections.filter((s) => session.isLessonDone(activityId, s.id)).length);
 
@@ -29,6 +32,12 @@
     <span class="fnt">Briefing · {doneCount}/{sections.length} topics reviewed</span>
   </header>
   <h1>Briefing: {activity.title}</h1>
+
+  {#each insights as ins (ins.id)}
+    <InsightCard id={ins.id} title={ins.title}>
+      {#snippet body()}<Blocks blocks={ins.body} />{/snippet}
+    </InsightCard>
+  {/each}
 
   {#if Setup}<Setup />{/if}
 

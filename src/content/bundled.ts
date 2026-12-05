@@ -1,9 +1,10 @@
-import { validateDeck, validateLessons, type ContentSource } from '../core/content';
+import { validateDeck, validateInsights, validateLessons, type ContentSource } from '../core/content';
 import conjugationDeck from '../../content/conjugation/verbs.json';
 import conjugationLessons from '../../content/conjugation/lessons.json';
+import conjugationInsights from '../../content/conjugation/insights.json';
 
-const BUNDLED: Record<string, { deck: unknown; lessons: unknown }> = {
-  conjugation: { deck: conjugationDeck, lessons: conjugationLessons },
+const BUNDLED: Record<string, { deck: unknown; lessons: unknown; insights?: unknown }> = {
+  conjugation: { deck: conjugationDeck, lessons: conjugationLessons, insights: conjugationInsights },
 };
 
 function entry(activityId: string) {
@@ -16,4 +17,5 @@ export const bundledSource: ContentSource = {
   id: 'core',
   deck: async (activityId) => validateDeck(entry(activityId).deck),
   lessons: async (activityId) => validateLessons(entry(activityId).lessons),
+  insights: async (activityId) => validateInsights(entry(activityId).insights ?? []),
 };

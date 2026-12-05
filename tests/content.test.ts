@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { validateDeck, validateLessons, type Deck } from '../src/core/content';
+import { validateDeck, validateInsights, validateLessons, type Deck } from '../src/core/content';
 import { bundledSource } from '../src/content/bundled';
 import { conjugate } from '../src/activities/conjugation/rules';
 import { CUES } from '../src/ui/cues';
@@ -61,6 +61,29 @@ describe('bundled conjugation content', () => {
     expect(text).not.toContain('Two');
     expect(text).toContain('いらっしゃる');
     expect(text).toContain('いらっしゃいます');
+  });
+  test('the u → i table lives in the single bundled insight, not in the u-verbs card', async () => {
+    const insights = await bundledSource.insights!('conjugation');
+    expect(insights.map((i) => i.id)).toEqual(['u-to-i']);
+    const tables = insights[0]!.body.flatMap((b) => (b.type === 'table' ? [b] : []));
+    expect(tables).toHaveLength(1);
+    expect(tables[0]!.rows).toHaveLength(9);
+    const u = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'u-verbs')!;
+    expect(u.explainer.some((b) => b.type === 'table')).toBe(false);
+  });
+  test('no question answer appears as a word in an insight table', async () => {
+    // Whole words, not substrings: みます is the tail of のみます but みる is not in the table.
+    const cells = (await bundledSource.insights!('conjugation'))
+      .flatMap((i) => i.body)
+      .flatMap((b) => (b.type === 'table' ? b.rows.flat() : []))
+      .flatMap((c) => c.split(/[→()（）\s]+/))
+      .map(normalizeAnswer);
+    for (const sec of await bundledSource.lessons('conjugation')) {
+      for (const a of sec.question?.answers ?? []) {
+        const na = normalizeAnswer(a);
+        expect(cells, `${sec.id}: ${a}`).not.toContain(na);
+      }
+    }
   });
   test('group tags agree with conjugation (catches mis-tagged verbs)', async () => {
     const d = await bundledSource.deck('conjugation');
@@ -182,5 +205,22 @@ describe('questions', () => {
     for (const s of await bundledSource.lessons('conjugation')) {
       for (const a of s.question!.answers) expect(checkLessonAnswer(s.question!, a), `${s.id}: ${a}`).toBe(true);
     }
+  });
+});
+
+describe('validateInsights', () => {
+  const ins = (over: Record<string, unknown> = {}) => ({ id: 'i', title: 'T', body: [{ type: 'p', text: 'x' }], ...over });
+  test('accepts a well-formed insight and an empty list', () => {
+    expect(validateInsights([ins()])).toHaveLength(1);
+    expect(validateInsights([])).toEqual([]);
+  });
+  test('rejects a missing title with the insight path', () => {
+    expect(() => validateInsights([ins({ title: '' })])).toThrow(/insights\[0\]\.title/);
+  });
+  test('rejects a table with ragged rows', () => {
+    expect(() => validateInsights([ins({ body: [{ type: 'table', head: ['a'], rows: [['x'], 3] }] })])).toThrow(/insights\[0\]\.body\[0\]\.rows/);
+  });
+  test('rejects an example block inside an insight', () => {
+    expect(() => validateInsights([ins({ body: [{ type: 'example', jp: 'a', reading: 'b', en: 'c' }] })])).toThrow(/insights\[0\]\.body\[0\]\.type/);
   });
 });

@@ -441,3 +441,23 @@ test.describe('topic card accessibility and feedback', () => {
     await expect(page.getByTestId('question-hint-ru-verbs')).not.toContainText('Try again');
   });
 });
+
+test.describe('insight panel', () => {
+  test('sits above the setup and the topic cards and owns the u → i table', async ({ page }) => {
+    await page.goto('/#/briefing/conjugation');
+    const insight = page.getByTestId('insight-u-to-i');
+    await expect(insight).toBeVisible();
+    await expect(insight.locator('tbody tr')).toHaveCount(9);
+    const top = async (loc: ReturnType<Page['locator']>) => (await loc.boundingBox())!.y;
+    expect(await top(insight)).toBeLessThan(await top(page.getByTestId('mission-setup')));
+    expect(await top(insight)).toBeLessThan(await top(page.locator('[data-section="intro"]')));
+    await expect(page.locator('[data-section="u-verbs"] table')).toHaveCount(0);
+  });
+
+  test('is not a lesson: no tick, not counted, does not unlock anything', async ({ page }) => {
+    await page.goto('/#/briefing/conjugation');
+    await expect(page.getByTestId('insight-u-to-i').getByRole('checkbox')).toHaveCount(0);
+    await expect(page.getByText('0/6 topics reviewed')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
+  });
+});
