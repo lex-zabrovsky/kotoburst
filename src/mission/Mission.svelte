@@ -47,7 +47,7 @@
   let burstKey = 0;
 
   const font = $derived(fontIdx === null ? null : FONTS[fontIdx]!);
-  const label = $derived(!result ? 'Check' : locked ? 'Look closely' : 'Next');
+  const label = $derived(!result ? 'Check answer' : locked ? 'Look closely' : 'Next card');
   const requires = $derived(deck?.items.find((i) => i.id === result?.card.itemId)?.requires);
 
   function draw(animateIn: boolean) {
@@ -162,13 +162,13 @@
       {#if combo}<span class="cmb" style:font-size={0.9 + Math.min(stats.streak, 10) * 0.07 + 'rem'}>{combo}</span>{/if}
       {#if burst}{#key burst.key}<Burst n={burst.n} streak={burst.streak} />{/key}{/if}
     </div>
-    <div class="row">
+    <div class="answerrow">
       <input
         bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
         type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
         placeholder="Answer in hiragana"
       />
-      <button class="btn" data-testid="check" disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}>{label}</button>
+      <button class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">→</span></button>
     </div>
 
     <div class="fb" data-testid="feedback" aria-live="polite">
@@ -201,7 +201,10 @@
   .askrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
   .ask { font-weight: 600; text-align: left; }
   .setup { margin: 0 0 4px; text-align: center; }
-  input { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 1.4rem; text-align: center; }
+  /* One shared size keeps the button an exact square the height of the answer box. */
+  .answerrow { --ctl: 3.25rem; display: flex; align-items: center; gap: 8px; }
+  .go { flex: none; width: var(--ctl); height: var(--ctl); padding: 0; font-size: 1.6rem; line-height: 1; }
+  input { flex: 1; min-width: 0; box-sizing: border-box; height: var(--ctl); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 1.4rem; text-align: center; }
   .fb { min-height: 112px; margin-top: 14px; text-align: center; }
   .res { font-weight: 600; }
   .good { color: var(--ok); }

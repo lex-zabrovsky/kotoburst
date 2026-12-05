@@ -461,3 +461,40 @@ test.describe('insight panel', () => {
     await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
   });
 });
+
+test.describe('mission glyph button', () => {
+  for (const width of [390, 320]) {
+    test(`is a square as tall as the answer box at ${width}px, with no text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 780 });
+      await startMission(page);
+      const btn = page.getByTestId('check');
+      const [b, i] = [(await btn.boundingBox())!, (await page.getByTestId('answer').boundingBox())!];
+      expect(Math.abs(b.width - b.height)).toBeLessThanOrEqual(2);
+      expect(Math.abs(b.height - i.height)).toBeLessThanOrEqual(2);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      const text = (await btn.innerText()).trim();
+      expect(text).not.toMatch(/Check|Next|Look/);
+      expect(text).toBe('→');
+    });
+  }
+
+  test('its accessible name follows the state', async ({ page }) => {
+    await startMission(page);
+    const btn = page.getByTestId('check');
+    await expect(btn).toHaveAccessibleName('Check answer');
+    await page.getByTestId('answer').fill('ちがう');
+    await page.getByTestId('answer').press('Enter');
+    await expect(btn).toBeDisabled();
+    await expect(btn).toHaveAccessibleName('Look closely');
+    await expect(btn).toBeEnabled({ timeout: 4000 });
+    await expect(btn).toHaveAccessibleName('Next card');
+  });
+
+  test('says Next card after a correct answer too', async ({ page }) => {
+    await startMission(page);
+    await page.getByTestId('answer').fill(await correctAnswer(page));
+    await page.getByTestId('answer').press('Enter');
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'ok');
+    await expect(page.getByTestId('check')).toHaveAccessibleName('Next card');
+  });
+});
