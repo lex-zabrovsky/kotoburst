@@ -1,0 +1,37 @@
+import { FORMS, type FormId } from '../activities/conjugation/rules';
+
+export interface Settings {
+  fonts: boolean;
+  furigana: boolean;
+  dir: 'fwd' | 'rev';
+  forms: Record<FormId, boolean>;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  fonts: true,
+  furigana: true,
+  dir: 'fwd',
+  forms: { pos: true, neg: false, past: false, pneg: false },
+};
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Tolerant parse of stored settings; always returns a usable value. */
+export function parseSettings(raw: string | null): Settings {
+  let j: unknown = null;
+  try {
+    j = raw ? JSON.parse(raw) : null;
+  } catch {
+    j = null;
+  }
+  if (!isObj(j)) return { ...DEFAULT_SETTINGS, forms: { ...DEFAULT_SETTINGS.forms } };
+  const forms = { ...DEFAULT_SETTINGS.forms };
+  if (isObj(j.forms)) for (const f of FORMS) forms[f.id] = j.forms[f.id] === true;
+  if (!FORMS.some((f) => forms[f.id])) forms.pos = true;
+  return {
+    fonts: j.fonts !== false,
+    furigana: j.furigana !== false,
+    dir: j.dir === 'rev' ? 'rev' : 'fwd',
+    forms,
+  };
+}
