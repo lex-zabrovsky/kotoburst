@@ -35,6 +35,12 @@ agrees with its conjugation, so a malformed or mis-tagged entry fails loudly. Le
 New verbs enter missions in stages: the deck's `stages` list says how many items are in each batch, and
 the mission adds the next batch automatically once most of the current one is solid.
 
+## Where settings live
+
+- **Hub = app level.** Display options (furigana, random fonts) and the session line, rendered from the list in `src/hub/settings/sections.ts`. To add an app-level setting (theme, backup, account), add one entry to that list.
+- **Briefing = activity level.** Each activity's "Mission setup" panel (for ます forms: direction and endings) is registered in `src/activities/ui.ts`. The mission only shows the current setup, read-only, with a link back.
+- **Modality cues** (the coloured icon on each card) come from `src/ui/cues.ts`: colour = yes/no, ✓/✕ glyph repeats it, a back-arrow badge means past. A card opts in with `cue: '<id>'`.
+
 ## Notes
 
 - Fonts are self-hosted from `@fontsource` packages and sliced by unicode-range, so a phone downloads
