@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { ACTIVITY_UI } from '../activities/ui';
   import { session } from '../app/session.svelte';
   import Blocks from './Blocks.svelte';
 
   let { activityId }: { activityId: string } = $props();
 
   const activity = $derived(session.activity(activityId));
+  const Setup = $derived(ACTIVITY_UI[activityId]?.Setup);
   const sections = $derived(session.lessons[activityId] ?? []);
   const status = $derived(activity ? session.status(activity) : null);
   const doneCount = $derived(sections.filter((s) => session.isLessonDone(activityId, s.id)).length);
@@ -51,6 +53,8 @@
   </header>
   <h1>{activity.title}</h1>
   <p class="sub">No timer, no score. Read at your own pace; a section counts as read when you reach its end.</p>
+
+  {#if Setup}<Setup />{/if}
 
   <nav class="toc" aria-label="Sections">
     {#each sections as s (s.id)}

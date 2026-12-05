@@ -130,3 +130,32 @@ test('settings stored by an earlier version are honoured by the mission', async 
   await expect(cue).toHaveCount(1);
   expect(['polite', 'polite negative']).toContain(await cue.getAttribute('aria-label'));
 });
+
+test('the hub no longer holds activity-specific settings', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByText('Direction')).toHaveCount(0);
+  await expect(page.getByText('Endings to drill')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /ません/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Furigana/ })).toBeVisible(); // app-level display stays
+});
+
+test('mission setup chosen in the briefing drives the mission', async ({ page }) => {
+  await page.goto('/#/briefing/conjugation');
+  await page.getByTestId('setup-dir-rev').click();
+  await page.getByTestId('setup-end-neg').click();
+  await expect(page.getByTestId('setup-dir-rev')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('setup-end-neg')).toHaveAttribute('aria-pressed', 'true');
+  const section = page.locator('[data-section="ru-verbs"]');
+  await section.locator('.end').scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute('data-done', 'true');
+  await page.goto('/#/');
+  await page.getByRole('link', { name: 'Mission' }).click();
+  await expect(page.getByTestId('setup-line')).toContainText('Form → dictionary · ます ません');
+});
+
+test('the last enabled ending cannot be switched off in the setup panel', async ({ page }) => {
+  await page.goto('/#/briefing/conjugation');
+  await page.getByTestId('setup-end-pos').click();
+  await expect(page.getByTestId('setup-end-pos')).toHaveAttribute('aria-pressed', 'true');
+});
