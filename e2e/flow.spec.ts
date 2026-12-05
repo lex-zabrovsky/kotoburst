@@ -1,0 +1,89 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Read the ru-verbs briefing section: scroll its end into view and wait until it is marked read. */
+async function readRuVerbs(page: Page) {
+  await page.goto('/#/briefing/conjugation');
+  const section = page.locator('[data-section="ru-verbs"]');
+  await section.locator('.end').scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute('data-done', 'true');
+}
+
+async function startMission(page: Page) {
+  await readRuVerbs(page);
+  await page.goto('/#/');
+  await page.getByRole('link', { name: 'Mission' }).click();
+  await expect(page.getByTestId('card')).toBeVisible();
+}
+
+/** The ru verbs unlocked by the ru-verbs section, and their ます forms. */
+async function correctAnswer(page: Page) {
+  const prompt = await page.getByTestId('prompt').innerText();
+  return prompt.includes('たべる') ? 'たべます' : 'みます';
+}
+
+test('hub → briefing → mission → progress persists', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Mission' })).toBeDisabled();
+  await expect(page.getByTestId('mission-locked')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Briefing' }).click();
+  await expect(page).toHaveURL(/#\/briefing\/conjugation$/);
+  const ru = page.locator('[data-section="ru-verbs"]');
+  await ru.locator('.end').scrollIntoViewIfNeeded();
+  await expect(ru).toHaveAttribute('data-done', 'true');
+  // A jump to a later section must not mark the earlier, unread ones.
+  await expect(page.locator('[data-section="intro"]')).toHaveAttribute('data-done', 'false');
+
+  await page.getByRole('link', { name: '← Hub' }).click();
+  await page.getByRole('link', { name: 'Mission' }).click();
+
+  const card = page.getByTestId('card');
+  await expect(card).toHaveAttribute('data-state', 'idle');
+  await page.getByTestId('answer').fill(await correctAnswer(page));
+  await page.getByTestId('answer').press('Enter');
+  await expect(card).toHaveAttribute('data-state', 'ok');
+  await expect(page.getByTestId('streak')).toHaveText('1');
+
+  await expect(card).toHaveAttribute('data-state', 'idle', { timeout: 4000 }); // auto-advance
+  await page.getByTestId('answer').fill('ちがう');
+  await page.getByTestId('answer').press('Enter');
+  await expect(card).toHaveAttribute('data-state', 'no');
+  await expect(page.getByTestId('check')).toBeDisabled(); // forced pause
+  await expect(page.getByTestId('check')).toBeEnabled({ timeout: 4000 });
+  await expect(page.getByTestId('streak')).toHaveText('0');
+
+  await page.reload();
+  await page.goto('/#/');
+  await expect(page.getByTestId('progress-summary')).toContainText('2 cards seen');
+});
+
+test('Enter while the IME is composing does not submit', async ({ page }) => {
+  await startMission(page);
+  const input = page.getByTestId('answer');
+  await input.fill('たべま');
+  await input.evaluate((el) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })),
+  );
+  await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle');
+  await expect(page.getByTestId('stats')).toContainText('0 of 0 correct');
+});
+
+test('without IndexedDB the app still works and says progress will not be saved', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }));
+  await page.goto('/');
+  await expect(page.getByText("Progress can't be saved in this browser mode.")).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Briefing' })).toBeVisible();
+});
+
+test('reduced motion: the mission still advances and the pause still ends', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startMission(page);
+  const card = page.getByTestId('card');
+  await page.getByTestId('answer').fill(await correctAnswer(page));
+  await page.getByTestId('answer').press('Enter');
+  await expect(card).toHaveAttribute('data-state', 'ok');
+  await expect(card).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+  await page.getByTestId('answer').fill('ちがう');
+  await page.getByTestId('answer').press('Enter');
+  await expect(page.getByTestId('check')).toBeEnabled({ timeout: 4000 });
+});
