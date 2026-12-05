@@ -60,7 +60,7 @@ describe('bundled conjugation content', () => {
     const text = sec.explainer.map((b) => (b.type === 'table' ? '' : b.text)).join('\n');
     expect(text).not.toContain('Two');
     expect(text).toContain('いらっしゃる');
-    expect(text).toContain('いらっしゃいます');
+    for (const f of ['いらっしゃいます', 'おっしゃいます', 'なさいます', 'くださいます', 'ございます']) expect(text, f).toContain(f);
   });
   test('the u → i table lives in the single bundled insight, not in the u-verbs card', async () => {
     const insights = await bundledSource.insights!('conjugation');
