@@ -3,73 +3,270 @@
     "id": "intro",
     "title": "What ます does",
     "blocks": [
-      { "type": "p", "text": "The dictionary form (たべる) is the plain form: how friends talk and how verbs are listed. ます has one job: to be polite to the listener." },
-      { "type": "aside", "text": "It says nothing about tense on its own. たべます means both “eat” and “will eat”, and context decides." },
-      { "type": "h", "text": "The four endings" },
-      { "type": "p", "text": "Stem plus one of four endings is the entire system. ます is itself a small u-verb ending in す, so the す to し rule gives the stem まし, and adding た makes ました." },
-      { "type": "p", "text": "The negative is the one oddity: ません is learned as a unit." },
-      { "type": "aside", "text": "The past negative stacks でした on top of ません." },
-      { "type": "table", "head": ["Ending", "Meaning", "Stem たべ", "Stem のみ"], "rows": [
-        ["ます", "polite", "たべます", "のみます"],
-        ["ません", "polite negative", "たべません", "のみません"],
-        ["ました", "polite past", "たべました", "のみました"],
-        ["ませんでした", "polite past negative", "たべませんでした", "のみませんでした"]
-      ] }
+      {
+        "type": "p",
+        "text": "The dictionary form (たべる) is the plain form: how friends talk and how verbs are listed. ます has one job: to be polite to the listener."
+      },
+      {
+        "type": "aside",
+        "text": "It says nothing about tense on its own. たべます means both “eat” and “will eat”, and context decides."
+      },
+      {
+        "type": "h",
+        "text": "The four endings"
+      },
+      {
+        "type": "p",
+        "text": "Stem plus one of four endings is the entire system. ます is itself a small u-verb ending in す, so the す to し rule gives the stem まし, and adding た makes ました."
+      },
+      {
+        "type": "p",
+        "text": "The negative is the one oddity: ません is learned as a unit."
+      },
+      {
+        "type": "aside",
+        "text": "The past negative stacks でした on top of ません."
+      },
+      {
+        "type": "table",
+        "head": [
+          "Ending",
+          "Meaning",
+          "Stem たべ",
+          "Stem のみ"
+        ],
+        "rows": [
+          [
+            "ます",
+            "polite",
+            "たべます",
+            "のみます"
+          ],
+          [
+            "ません",
+            "polite negative",
+            "たべません",
+            "のみません"
+          ],
+          [
+            "ました",
+            "polite past",
+            "たべました",
+            "のみました"
+          ],
+          [
+            "ませんでした",
+            "polite past negative",
+            "たべませんでした",
+            "のみませんでした"
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "jp": "毎日コーヒーを飲みます。",
+        "reading": "まいにち コーヒーを のみます。",
+        "en": "I drink coffee every day.",
+        "cue": "conj.pos"
+      },
+      {
+        "type": "example",
+        "jp": "肉を食べません。",
+        "reading": "にくを たべません。",
+        "en": "I don't eat meat.",
+        "cue": "conj.neg"
+      },
+      {
+        "type": "example",
+        "jp": "昨日、映画を見ました。",
+        "reading": "きのう、えいがを みました。",
+        "en": "I watched a movie yesterday.",
+        "cue": "conj.past"
+      },
+      {
+        "type": "example",
+        "jp": "今朝は何も食べませんでした。",
+        "reading": "けさは なにも たべませんでした。",
+        "en": "I didn't eat anything this morning.",
+        "cue": "conj.pneg"
+      }
     ]
   },
   {
     "id": "stems",
     "title": "The one idea: attach to a stem",
     "blocks": [
-      { "type": "p", "text": "ます never attaches to the dictionary form, only to the stem." },
-      { "type": "p", "text": "Every Japanese syllable is a consonant plus a vowel (ka, mi, no). Strip the final -u or -ru from a verb and you get its root. Roots come in two shapes, and that is the whole reason verb groups exist." },
-      { "type": "aside", "text": "The next two sections cover the two shapes: ru-verbs, where the root ends in a vowel, and u-verbs, where it ends in a consonant." }
+      {
+        "type": "p",
+        "text": "ます never attaches to the dictionary form, only to the stem."
+      },
+      {
+        "type": "p",
+        "text": "Every Japanese syllable is a consonant plus a vowel (ka, mi, no). Strip the final -u or -ru from a verb and you get its root. Roots come in two shapes, and that is the whole reason verb groups exist."
+      },
+      {
+        "type": "aside",
+        "text": "The next two sections cover the two shapes: ru-verbs, where the root ends in a vowel, and u-verbs, where it ends in a consonant."
+      },
+      {
+        "type": "example",
+        "jp": "水を飲みます。",
+        "reading": "みずを のみます。",
+        "en": "I drink water. (のみ + ます)"
+      }
     ]
   },
   {
     "id": "ru-verbs",
     "title": "ru-verbs: drop る",
     "blocks": [
-      { "type": "p", "text": "The root ends in a vowel (tabe-ru, mi-ru). ます attaches directly: tabe + masu. Drop る and you are done. These are ru-verbs." },
-      { "type": "aside", "text": "The textbook name is ichidan, “one row”, because only one vowel row is ever in play." }
+      {
+        "type": "p",
+        "text": "The root ends in a vowel (tabe-ru, mi-ru). ます attaches directly: tabe + masu. Drop る and you are done. These are ru-verbs."
+      },
+      {
+        "type": "aside",
+        "text": "The textbook name is ichidan, “one row”, because only one vowel row is ever in play."
+      },
+      {
+        "type": "example",
+        "jp": "朝ご飯を食べます。",
+        "reading": "あさごはんを たべます。",
+        "en": "I eat breakfast."
+      }
     ]
   },
   {
     "id": "u-verbs",
     "title": "u-verbs: the い-row bridge",
     "blocks": [
-      { "type": "p", "text": "The root ends in a consonant (nom-u, kak-u, hanas-u). A bare consonant can’t sit next to ま, so Japanese inserts the vowel i as a bridge: nom + i + masu. These are u-verbs." },
-      { "type": "p", "text": "The bridge is why the stem lands in the い-row of the kana chart: む becomes み, く becomes き." },
-      { "type": "aside", "text": "The textbook name is godan, “five row”, because the ending moves through all five vowel rows across a verb’s forms." },
-      { "type": "table", "head": ["Ending", "Stem", "Example"], "rows": [
-        ["う", "い", "かう → かいます (w drops out)"],
-        ["く", "き", "いく → いきます"],
-        ["ぐ", "ぎ", "およぐ → およぎます"],
-        ["す", "し", "はなす → はなします (si is said shi)"],
-        ["つ", "ち", "まつ → まちます (ti is said chi)"],
-        ["ぬ", "に", "しぬ → しにます"],
-        ["ぶ", "び", "あそぶ → あそびます"],
-        ["む", "み", "のむ → のみます"],
-        ["る", "り", "わかる → わかります"]
-      ] }
+      {
+        "type": "p",
+        "text": "The root ends in a consonant (nom-u, kak-u, hanas-u). A bare consonant can’t sit next to ま, so Japanese inserts the vowel i as a bridge: nom + i + masu. These are u-verbs."
+      },
+      {
+        "type": "p",
+        "text": "The bridge is why the stem lands in the い-row of the kana chart: む becomes み, く becomes き."
+      },
+      {
+        "type": "aside",
+        "text": "The textbook name is godan, “five row”, because the ending moves through all five vowel rows across a verb’s forms."
+      },
+      {
+        "type": "table",
+        "head": [
+          "Ending",
+          "Stem",
+          "Example"
+        ],
+        "rows": [
+          [
+            "う",
+            "い",
+            "かう → かいます (w drops out)"
+          ],
+          [
+            "く",
+            "き",
+            "いく → いきます"
+          ],
+          [
+            "ぐ",
+            "ぎ",
+            "およぐ → およぎます"
+          ],
+          [
+            "す",
+            "し",
+            "はなす → はなします (si is said shi)"
+          ],
+          [
+            "つ",
+            "ち",
+            "まつ → まちます (ti is said chi)"
+          ],
+          [
+            "ぬ",
+            "に",
+            "しぬ → しにます"
+          ],
+          [
+            "ぶ",
+            "び",
+            "あそぶ → あそびます"
+          ],
+          [
+            "む",
+            "み",
+            "のむ → のみます"
+          ],
+          [
+            "る",
+            "り",
+            "わかる → わかります"
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "jp": "本を買います。",
+        "reading": "ほんを かいます。",
+        "en": "I buy a book."
+      }
     ]
   },
   {
     "id": "irregulars",
     "title": "Two irregular verbs",
     "blocks": [
-      { "type": "p", "text": "Two verbs fit neither shape: する gives し, and くる gives き. Memorise these two as exceptions." },
-      { "type": "aside", "text": "Anything ending in する follows suit: べんきょうする becomes べんきょうします. In romaji the two are s-uru and k-uru." }
+      {
+        "type": "p",
+        "text": "Two verbs fit neither shape: する gives し, and くる gives き. Memorise these two as exceptions."
+      },
+      {
+        "type": "aside",
+        "text": "Anything ending in する follows suit: べんきょうする becomes べんきょうします. In romaji the two are s-uru and k-uru."
+      },
+      {
+        "type": "example",
+        "jp": "毎日勉強します。",
+        "reading": "まいにち べんきょうします。",
+        "en": "I study every day."
+      },
+      {
+        "type": "example",
+        "jp": "友達が来ます。",
+        "reading": "ともだちが きます。",
+        "en": "A friend is coming."
+      }
     ]
   },
   {
     "id": "which-group",
     "title": "Which shape is this verb?",
     "blocks": [
-      { "type": "p", "text": "If it doesn’t end in る, it is a u-verb. If it ends in る, look at the sound before it. An い-row or え-row sound (たべる, みる) usually means a ru-verb. An あ, う or お sound (ある, わかる, のる) means a u-verb." },
-      { "type": "p", "text": "Some verbs look like ru-verbs but are u-verbs: かえる (帰る), はいる (入る), はしる (走る), きる (切る), しる (知る). Learn these by heart." },
-      { "type": "h", "text": "Next after these" },
-      { "type": "aside", "text": "The same stem builds ましょう (let’s) and ませんか (won’t you?). Once the stems are automatic, those come almost free." }
+      {
+        "type": "p",
+        "text": "If it doesn’t end in る, it is a u-verb. If it ends in る, look at the sound before it. An い-row or え-row sound (たべる, みる) usually means a ru-verb. An あ, う or お sound (ある, わかる, のる) means a u-verb."
+      },
+      {
+        "type": "p",
+        "text": "Some verbs look like ru-verbs but are u-verbs: かえる (帰る), はいる (入る), はしる (走る), きる (切る), しる (知る). Learn these by heart."
+      },
+      {
+        "type": "example",
+        "jp": "家に帰ります。",
+        "reading": "いえに かえります。",
+        "en": "I go home. (かえる is a u-verb)"
+      },
+      {
+        "type": "h",
+        "text": "Next after these"
+      },
+      {
+        "type": "aside",
+        "text": "The same stem builds ましょう (let’s) and ませんか (won’t you?). Once the stems are automatic, those come almost free."
+      }
     ]
   }
 ]

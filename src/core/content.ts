@@ -19,7 +19,8 @@ export interface Deck {
 
 export type Block =
   | { type: 'p' | 'aside' | 'h'; text: string }
-  | { type: 'table'; head: string[]; rows: string[][] };
+  | { type: 'table'; head: string[]; rows: string[][] }
+  | { type: 'example'; jp: string; reading: string; en: string; cue?: string };
 
 export interface LessonSection {
   id: string;
@@ -88,11 +89,16 @@ export function validateLessons(l: unknown): LessonSection[] {
       if (!isObj(b)) fail(bp, 'must be an object');
       if (typeof b.type === 'string' && BLOCK_TEXT.includes(b.type)) {
         if (!nonEmpty(b.text)) fail(`${bp}.text`, 'must be a non-empty string');
+      } else if (b.type === 'example') {
+        for (const f of ['jp', 'reading', 'en'] as const) {
+          if (!nonEmpty(b[f])) fail(`${bp}.${f}`, 'must be a non-empty string');
+        }
+        if (b.cue !== undefined && typeof b.cue !== 'string') fail(`${bp}.cue`, 'must be a string');
       } else if (b.type === 'table') {
         if (!strArray(b.head)) fail(`${bp}.head`, 'must be an array of strings');
         if (!Array.isArray(b.rows) || !b.rows.every(strArray)) fail(`${bp}.rows`, 'must be an array of string arrays');
       } else {
-        fail(`${bp}.type`, 'must be p, aside, h or table');
+        fail(`${bp}.type`, 'must be p, aside, h, example or table');
       }
     });
   });

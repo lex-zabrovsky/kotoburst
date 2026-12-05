@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { validateDeck, validateLessons, type Deck } from '../src/core/content';
 import { bundledSource } from '../src/content/bundled';
 import { conjugate } from '../src/activities/conjugation/rules';
+import { CUES } from '../src/ui/cues';
 
 const item = (id: string, over: Record<string, unknown> = {}) => ({
   id, reading: 'たべる', meaning: 'to eat', group: 'ru', requires: 'ru-verbs', ...over,
@@ -72,5 +73,38 @@ describe('validateLessons', () => {
   test('rejects duplicate section ids and bad block types', () => {
     expect(() => validateLessons([...ok, ...ok])).toThrow(/\[1\]\.id/);
     expect(() => validateLessons([{ id: 's', title: 'T', blocks: [{ type: 'zzz', text: 'x' }] }])).toThrow(/blocks\[0\]\.type/);
+  });
+});
+
+describe('example blocks', () => {
+  const section = (block: unknown) => [{ id: 's', title: 'T', blocks: [block] }];
+  test('validateLessons accepts a well-formed example, with or without a cue', () => {
+    const ex = { type: 'example', jp: '水を飲みます。', reading: 'みずを のみます。', en: 'I drink water.' };
+    expect(validateLessons(section(ex))).toHaveLength(1);
+    expect(validateLessons(section({ ...ex, cue: 'conj.pos' }))).toHaveLength(1);
+  });
+  test.each(['jp', 'reading', 'en'])('rejects an example with an empty %s', (field) => {
+    const ex = { type: 'example', jp: 'あ', reading: 'あ', en: 'a', [field]: '' };
+    expect(() => validateLessons(section(ex))).toThrow(new RegExp(`blocks\\[0\\]\\.${field}`));
+  });
+  test('bundled lessons: every section has at least one example', async () => {
+    for (const s of await bundledSource.lessons('conjugation')) {
+      expect(s.blocks.filter((b) => b.type === 'example').length, s.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+  test('intro has one example per ending, in order, each with its cue', async () => {
+    const intro = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'intro')!;
+    const cues = intro.blocks.flatMap((b) => (b.type === 'example' ? [b.cue] : []));
+    expect(cues).toEqual(['conj.pos', 'conj.neg', 'conj.past', 'conj.pneg']);
+  });
+  test('every example cue exists and every Japanese sentence ends with 。', async () => {
+    for (const s of await bundledSource.lessons('conjugation')) {
+      for (const b of s.blocks) {
+        if (b.type !== 'example') continue;
+        if (b.cue) expect(CUES[b.cue], `${s.id}: ${b.cue}`).toBeDefined();
+        expect(b.jp.endsWith('。'), b.jp).toBe(true);
+        expect(b.reading.endsWith('。'), b.reading).toBe(true);
+      }
+    }
   });
 });
