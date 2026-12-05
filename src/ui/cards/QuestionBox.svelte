@@ -36,21 +36,23 @@
 </script>
 
 <div class="qbox">
-  <p class="prompt">{question.prompt}</p>
+  <p class="prompt" id={`q-${id}`}>{question.prompt}</p>
   <div class="row">
     <input
-      bind:value={input} onkeydown={onKey} data-testid={`question-input-${id}`}
+      bind:value={input} onkeydown={onKey} data-testid={`question-input-${id}`} aria-labelledby={`q-${id}`}
       type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer in hiragana"
     />
     <button class="btn" data-testid={`question-check-${id}`} onclick={submit}>Check</button>
     <span class="mark" class:ok={done} data-testid={`question-mark-${id}`} data-state={done ? 'solved' : 'pending'}
-      role="img" aria-label={done ? 'answered' : 'not answered yet'}>{done ? '✓' : '○'}</span>
+      role="img" aria-label={answered ? 'answered correctly' : solved ? 'topic reviewed' : 'not answered yet'}>{done ? '✓' : '○'}</span>
   </div>
-  {#if wrong}
-    <p class="hint" data-testid={`question-hint-${id}`}>
-      {question.hint ?? ''} Answer: <b>{question.answers[0]}</b>. Try again, no penalty.
-    </p>
-  {/if}
+  <div role="status" aria-live="polite">
+    {#if wrong}
+      <p class="hint" data-testid={`question-hint-${id}`}>
+        {question.hint ?? ''} Answer: <b>{question.answers[0]}</b>.{done ? '' : ' Try again, no penalty.'}
+      </p>
+    {/if}
+  </div>
 </div>
 
 <style>

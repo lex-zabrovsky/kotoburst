@@ -22,7 +22,7 @@
     <h2>{title}</h2>
     <label class="tick" class:on={reviewed}>
       <input
-        type="checkbox" data-testid={`review-${id}`} checked={reviewed} disabled={reviewed}
+        type="checkbox" aria-label={`Reviewed: ${title}`} data-testid={`review-${id}`} checked={reviewed} disabled={reviewed}
         onchange={(e) => { if (e.currentTarget.checked) onreview(); }}
       />
       Reviewed

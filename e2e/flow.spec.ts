@@ -401,3 +401,43 @@ test('a mistake flashes the whole meter line red, then it clears', async ({ page
   await expect(meter).toHaveAttribute('data-broken', 'false', { timeout: 3000 });
   await expect(meter).toHaveAttribute('data-percent', '0');
 });
+
+test.describe('topic card accessibility and feedback', () => {
+  const open = (page: Page) => page.goto('/#/briefing/conjugation');
+
+  test('every topic checkbox and question input names its topic', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('checkbox', { name: /ru-verbs/ })).toHaveCount(1);
+    await expect(page.getByRole('checkbox', { name: /u-verbs/ })).toHaveCount(2); // u-verbs and ru-verbs titles both contain it
+    await expect(page.getByRole('textbox', { name: /Make みる polite/ })).toHaveCount(1);
+    await expect(page.getByRole('textbox', { name: /Make かう polite/ })).toHaveCount(1);
+  });
+
+  test('a wrong answer is announced through a status region', async ({ page }) => {
+    await open(page);
+    await page.getByTestId('question-input-ru-verbs').fill('ちがう');
+    await page.getByTestId('question-check-ru-verbs').click();
+    await expect(page.getByRole('status').filter({ hasText: 'みます' })).toBeVisible();
+  });
+
+  test('the mark says what happened: answered, or only ticked', async ({ page }) => {
+    await open(page);
+    await review(page, 'intro');
+    await expect(page.getByTestId('question-mark-intro')).toHaveAttribute('aria-label', 'topic reviewed');
+    await page.getByTestId('question-input-ru-verbs').fill('みます');
+    await page.getByTestId('question-input-ru-verbs').press('Enter');
+    await expect(page.getByTestId('question-mark-ru-verbs')).toHaveAttribute('aria-label', 'answered correctly');
+  });
+
+  test('after a correct answer a wrong one gives no "try again" next to the tick', async ({ page }) => {
+    await open(page);
+    const input = page.getByTestId('question-input-ru-verbs');
+    await input.fill('みます');
+    await input.press('Enter');
+    await expect(page.getByTestId('question-mark-ru-verbs')).toHaveAttribute('data-state', 'solved');
+    await input.fill('ちがう');
+    await input.press('Enter');
+    await expect(page.getByTestId('question-hint-ru-verbs')).toContainText('みます');
+    await expect(page.getByTestId('question-hint-ru-verbs')).not.toContainText('Try again');
+  });
+});
