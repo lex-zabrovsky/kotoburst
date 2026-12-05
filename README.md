@@ -28,12 +28,21 @@ npm run e2e      # end-to-end flow in a real browser (Playwright; first run: npx
 
 Content is data, not code. To add a verb, append an entry to `content/conjugation/verbs.json`
 (`id`, `reading`, optional `kanji`, `meaning`, `group` of `u` / `ru` / `irr`, and `requires`, the lesson
-section that must be read first). `npm test` validates the file and checks that each verb's group
+topic that must be reviewed first). `npm test` validates the file and checks that each verb's group
 agrees with its conjugation, so a malformed or mis-tagged entry fails loudly. Lesson text lives in
-`content/conjugation/lessons.json`.
+`content/conjugation/lessons.json`: each topic has an `explainer` (paragraphs, notes, tables), `examples`
+(sentence, reading, translation, optional cue) and a `question` (prompt, accepted hiragana answers, hint).
 
 New verbs enter missions in stages: the deck's `stages` list says how many items are in each batch, and
 the mission adds the next batch automatically once most of the current one is solid.
+
+## Briefing cards
+
+A briefing is a list of **topic cards**: Explainer, Example, then a typed Question. A topic counts as
+reviewed when the question is answered correctly or the learner ticks it by hand (the bypass); ticking is
+one-way. Reviewed topics unlock their verbs for missions. The shells are project-level and reusable:
+`src/ui/cards/TopicCard.svelte` (title, tick, regions) and `QuestionBox.svelte` (typed answer, ○ → ✓);
+`src/briefing/LessonCard.svelte` adapts a lesson section to them, so another activity only supplies content.
 
 ## Where settings live
 
