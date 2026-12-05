@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ます drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=Yomogi&family=Yusei+Magic&family=Klee+One&family=Zen+Maru+Gothic&family=Kiwi+Maru&family=Shippori+Mincho&family=Yuji+Syuku&family=Dela+Gothic+One&family=Hachi+Maru+Pop&display=swap">
+<style>
+:root{--bg:#000;--panel:#0c0c0c;--fg:#f4efee;--mut:#8f8886;--dim:#847d7b;--line:#262626;--acc:#ff8e7e;--accfg:#000;--ok:#5fd49a;--bad:#ff4a4a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.bar-in,.menu-in{max-width:560px;margin:0 auto;padding:10px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.gear{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 12px;cursor:pointer;color:var(--fg)}
+.gear span{display:inline-block;transition:transform .2s}
+.gear[aria-expanded="true"]{border-color:var(--acc);color:var(--acc)}
+.gear[aria-expanded="true"] span{transform:rotate(180deg)}
+.menu{position:absolute;left:0;right:0;top:100%;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.6)}
+.menu .seg{margin-bottom:4px}
+.lbl{color:var(--dim);font-size:.8rem;margin:8px 0 6px}
+h1{margin:0;font:600 1.4rem "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+nav{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+nav button{flex:1;border:0;background:transparent;padding:8px 14px;cursor:pointer;color:var(--mut)}
+nav button.on{background:var(--acc);color:var(--accfg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.seg button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 20px;text-align:center;margin:14px 0}
+.big{font:500 3.2rem/1.2 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.04em}
+.sub{color:var(--mut);margin-top:4px}
+.fnt{color:var(--dim);font-size:.75rem;margin-top:12px}
+.pr{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);font-size:.9rem}
+.pr:first-child{border-top:0}
+.pr code{font:.85rem ui-monospace,Menlo,"Hiragino Sans",monospace;overflow-wrap:anywhere}
+.pr.u{opacity:.5}
+.pips{color:var(--acc);letter-spacing:1px}
+.pr .d{color:var(--dim);min-width:2.2em;text-align:right}
+html.kb{overflow:hidden}
+html.kb body{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh);margin:0;padding-top:env(safe-area-inset-top,0px);overflow:hidden;display:flex;flex-direction:column}
+html.kb .bar,html.kb .stats,html.kb .card .fnt{display:none}
+html.kb main{flex:1;min-height:0;width:100%;padding:10px 16px;display:flex;flex-direction:column}
+html.kb #drill:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+html.kb .card{margin:auto 0 8px;padding:14px 12px;flex:none}
+html.kb .big{font-size:2.5rem}
+html.kb .ask{margin-top:8px}
+html.kb .mm{margin:0 0 10px;flex:none}
+html.kb .row{flex:none}
+html.kb #fb{min-height:112px;margin:8px 0 auto;flex:none}
+ruby{ruby-position:over}
+rt{font:500 .36em system-ui,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--acc);letter-spacing:.06em}
+.w rt{font-size:.5em}
+.ask{margin-top:14px;font-weight:600}
+.ask b{color:var(--acc);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.15rem}
+.row{display:flex;gap:8px}
+input[type=text],select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+#ans{font-size:1.4rem;text-align:center}
+.btn{border:0;background:var(--acc);color:var(--accfg);border-radius:10px;padding:0 18px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);padding:8px 12px;font-weight:400}
+#fb{min-height:92px;margin-top:14px;text-align:center}
+#fb .res{font-weight:600}
+.good{color:var(--ok)}.badc{color:var(--bad)}
+.swap{font:1.6rem "Hiragino Mincho ProN","Yu Mincho",serif;margin:6px 0}
+.swap s{color:var(--mut);text-decoration-thickness:2px}
+.swap b{color:var(--acc);font-weight:700}
+.stats{color:var(--mut);text-align:center;margin-top:8px}
+.list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-bottom:18px}
+.v{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.v:first-child{border-top:0}
+.v .w{font:1.15rem "Hiragino Mincho ProN","Yu Mincho",serif}
+.v small{color:var(--mut);display:block}
+.badge{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 8px;font-size:.8rem;cursor:pointer;color:var(--mut)}
+.x{border:0;background:transparent;color:var(--mut);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+h2{font-size:1rem;margin:20px 0 8px}
+.form{display:grid;gap:8px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{min-height:1.4em;color:var(--mut);font-size:.9rem}
+textarea{min-height:90px;font:.85rem/1.4 ui-monospace,Menlo,monospace}
+details{margin-top:18px}summary{cursor:pointer;color:var(--mut)}
+.ref{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 16px}
+.ref summary{padding:14px 0;color:var(--fg);font-weight:600}
+.refbody{padding-bottom:14px}
+.ref h3{font-size:1rem;margin:20px 0 6px;color:var(--acc)}
+.ref p{margin:6px 0;max-width:62ch;color:#d6d0ce}
+.ref td{color:#d6d0ce}
+.ref em{font-style:italic;color:var(--fg)}
+.ref .wrap{overflow-x:auto}
+.ref table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+.ref th,.ref td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.ref th{color:var(--mut);font-weight:500;border-top:0}
+.ref .jp{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.ref .note,.ref .aside{color:var(--dim);font-size:.92rem}
+.card{position:relative}
+.card.ok{border-color:var(--ok)}.card.no{border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.mm{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:-4px 0 14px}
+.mm i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),#ffd166,#5fd49a,#6cc4ff,var(--acc));background-size:200% 100%;transition:width .4s}
+.mm.hot{box-shadow:0 0 12px var(--acc)}
+.mm.brk{background:var(--bad)}
+.cmb{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-weight:700;color:#ffd166;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
+.hold{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px auto 0;max-width:220px}
+.hold i{display:block;height:100%;background:var(--bad);width:100%}
+.gem{position:absolute;left:50%;top:45%;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+.card{transition:border-color .2s}
+.mm i{animation:sh var(--sh,1.4s) linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.gem{animation:gem .8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes gem{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r));opacity:0}}
+.cmb{animation:cmb 1s ease-out forwards}
+@keyframes cmb{from{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}to{opacity:0;transform:translate(-50%,-28px) scale(1)}}
+.card.hit{animation:hit .35s ease-out}
+@keyframes hit{0%{transform:scale(1)}35%{transform:scale(1.04);box-shadow:0 0 28px 4px rgba(95,212,154,.4)}100%{transform:scale(1);box-shadow:none}}
+.card.hit::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,200,150,.35) 50%,transparent 65%) 150% 0/250% 100% no-repeat;animation:shine var(--sp,.5s) cubic-bezier(.5,0,1,.5) forwards}
+@keyframes shine{to{background-position:-150% 0}}
+.card.out{animation:out calc(var(--sp,.3s)*.6) cubic-bezier(.6,0,1,.6) forwards}
+@keyframes out{to{transform:translateX(60px);opacity:0}}
+.card.in{animation:in var(--sp,.3s) cubic-bezier(0,.6,.4,1)}
+@keyframes in{from{transform:translateX(-60px);opacity:0}}
+.card.stop{animation:stop .5s linear forwards}
+@keyframes stop{0%{transform:translateX(0)}8%{transform:translateX(16px)}18%{transform:translateX(-12px)}30%{transform:translateX(7px)}42%{transform:translateX(-3px)}55%,100%{transform:translateX(0);filter:saturate(.35) brightness(.85)}}
+.hold i{animation:hold var(--hd,2s) linear forwards}
+@keyframes hold{to{width:0}}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<div class="top"><h1>ます drill</h1><button class="gear" id="gear" aria-expanded="false" aria-controls="menu">Settings <span aria-hidden="true">▾</span></button></div>
+<nav><button data-t="drill" class="on">Drill</button><button data-t="verbs">Verbs <span id="cnt"></span></button><button data-t="prog">Progress</button></nav>
+</div>
+<div class="menu" id="menu" hidden><div class="menu-in">
+<div class="lbl">Direction</div><div class="seg" id="dir"></div>
+<div class="lbl">Endings to drill</div><div class="seg" id="forms"></div>
+<div class="lbl">Display</div><div class="seg" id="disp"></div>
+</div></div>
+</header>
+<main>
+
+<section id="drill">
+<div class="card" id="q"></div>
+<div class="mm" id="mm"><i></i></div>
+<div class="row"><input type="text" id="ans" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer in hiragana"><button class="btn" id="go">Check</button></div>
+<div id="fb"></div>
+<div class="stats" id="st"></div>
+<details class='ref' id='ref'><summary>Grammar reference: how ます forms work</summary><div class='refbody jp-body'>
+<p class='aside'>Italics mark the core ideas. Dimmer text is extra detail you can skim.</p>
+<h3>What ます does</h3>
+<p>The dictionary form (たべる) is the plain form: how friends talk and how verbs are listed. <em>ます has one job: to be polite to the listener.</em></p>
+<p class='aside'>It says nothing about tense on its own. たべます means both “eat” and “will eat”, and context decides.</p>
+<h3>The one idea: attach to a stem</h3>
+<p><em>ます never attaches to the dictionary form, only to the stem.</em></p>
+<p>Every Japanese syllable is a consonant plus a vowel (ka, mi, no). Strip the final -u or -ru from a verb and you get its root. <em>Roots come in two shapes, and that is the whole reason verb groups exist.</em></p>
+<p>The root ends in a vowel (tabe-ru, mi-ru). ます attaches directly: tabe + masu. <em>Drop る and you are done.</em> These are ru-verbs.</p>
+<p class='aside'>The textbook name is ichidan, “one row”, because only one vowel row is ever in play.</p>
+<p>The root ends in a consonant (nom-u, kak-u, hanas-u). A bare consonant can’t sit next to ま, so <em>Japanese inserts the vowel i as a bridge: nom + i + masu.</em> These are u-verbs.</p>
+<p><em>The bridge is why the stem lands in the い-row of the kana chart:</em> む becomes み, く becomes き.</p>
+<p class='aside'>The textbook name is godan, “five row”, because the ending moves through all five vowel rows across a verb’s forms.</p>
+<div class='wrap'><table><tr><th>Ending</th><th>Stem</th><th>Example</th></tr>
+<tr><td class='jp'>う</td><td class='jp'>い</td><td class='jp'>かう → かいます <span class='note'>(w drops out)</span></td></tr>
+<tr><td class='jp'>く</td><td class='jp'>き</td><td class='jp'>いく → いきます</td></tr>
+<tr><td class='jp'>ぐ</td><td class='jp'>ぎ</td><td class='jp'>およぐ → およぎます</td></tr>
+<tr><td class='jp'>す</td><td class='jp'>し</td><td class='jp'>はなす → はなします <span class='note'>(si is said shi)</span></td></tr>
+<tr><td class='jp'>つ</td><td class='jp'>ち</td><td class='jp'>まつ → まちます <span class='note'>(ti is said chi)</span></td></tr>
+<tr><td class='jp'>ぬ</td><td class='jp'>に</td><td class='jp'>しぬ → しにます</td></tr>
+<tr><td class='jp'>ぶ</td><td class='jp'>び</td><td class='jp'>あそぶ → あそびます</td></tr>
+<tr><td class='jp'>む</td><td class='jp'>み</td><td class='jp'>のむ → のみます</td></tr>
+<tr><td class='jp'>る</td><td class='jp'>り</td><td class='jp'>わかる → わかります</td></tr></table></div>
+<p>Two verbs fit neither shape: する gives し, and くる gives き. <em>Memorise these two as exceptions.</em></p>
+<p class='aside'>Anything ending in する follows suit: べんきょうする becomes べんきょうします. In romaji the two are s-uru and k-uru.</p>
+<h3>The four endings</h3>
+<p><em>Stem plus one of four endings is the entire system.</em> ます is itself a small u-verb ending in す, so the す to し rule gives the stem まし, and adding た makes ました.</p>
+<p>The negative is the one oddity: <em>ません is learned as a unit.</em></p>
+<p class='aside'>The past negative stacks でした on top of ません.</p>
+<div class='wrap'><table><tr><th>Ending</th><th>Meaning</th><th>Stem たべ</th><th>Stem のみ</th></tr>
+<tr><td class='jp'>ます</td><td>polite</td><td class='jp'>たべます</td><td class='jp'>のみます</td></tr>
+<tr><td class='jp'>ません</td><td>polite negative</td><td class='jp'>たべません</td><td class='jp'>のみません</td></tr>
+<tr><td class='jp'>ました</td><td>polite past</td><td class='jp'>たべました</td><td class='jp'>のみました</td></tr>
+<tr><td class='jp'>ませんでした</td><td>polite past negative</td><td class='jp'>たべませんでした</td><td class='jp'>のみませんでした</td></tr></table></div>
+<h3>Which shape is this verb?</h3>
+<p><em>If it doesn’t end in る, it is a u-verb.</em> If it ends in る, look at the sound before it. An い-row or え-row sound (たべる, みる) usually means a ru-verb. An あ, う or お sound (ある, わかる, のる) means a u-verb.</p>
+<p>Some verbs look like ru-verbs but are u-verbs: かえる (帰る), はいる (入る), はしる (走る), きる (切る), しる (知る). <em>Learn these by heart.</em></p>
+<p class='aside'>Tap the group badge in the Verbs tab when the app’s guess is wrong.</p>
+<h3>Next after these</h3>
+<p class='aside'>The same stem builds ましょう (let’s) and ませんか (won’t you?). Once the stems are automatic, those come almost free.</p>
+<h3>Your verbs by group</h3>
+<div id='byg'></div>
+</div></details>
+</section>
+
+<section id="verbs" hidden>
+<div class="list" id="list"></div>
+<h2>Add a verb</h2>
+<div class="form">
+<input type="text" id="nr" lang="ja" autocomplete="off" placeholder="Dictionary form in hiragana, e.g. はしる">
+<div class="two"><input type="text" id="nk" lang="ja" autocomplete="off" placeholder="Kanji (optional): 走る"><input type="text" id="nm" autocomplete="off" placeholder="Meaning: to run"></div>
+<select id="ng"><option value="u">u-verb (godan)</option><option value="ru">ru-verb (ichidan)</option><option value="irr">Irregular (する / くる)</option></select>
+<div class="msg" id="pv"></div>
+<button class="btn" id="add" style="padding:11px">Add verb</button>
+</div>
+<details><summary>Export or import</summary>
+<p class="msg">Copy this to back up your list. Paste a list here and import to merge it in.</p>
+<textarea id="io" spellcheck="false"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn ghost" id="imp">Import</button><button class="btn ghost" id="rst">Restore the top 10</button></div>
+</details>
+</section>
+<section id="prog" hidden>
+<div class="seg" id="pfl"></div>
+<div class="stats" id="psum" style="text-align:left;margin:0 0 10px"></div>
+<div class="list" id="plist"></div>
+<details class="ref" id="dbd"><summary>Progress file (plain text)</summary><div class="refbody">
+<p class="aside">One line per card id: attempts, correct, streak, box (0 to 5), last seen. A card id is verb.form.direction, where f is dictionary to form and r is form to dictionary. When you load a file, the newer line wins for each card.</p>
+<textarea id="dbt" readonly spellcheck="false" style="min-height:160px"></textarea>
+<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn" id="dbsave" style="padding:8px 16px" hidden>Save file</button><button class="btn ghost" id="dbload">Load file</button><button class="btn ghost" id="dbcopy">Copy</button><button class="btn ghost" id="dbreset">Reset progress</button></div>
+<div class="msg" id="pmsg"></div>
+<input type="file" id="dbfile" accept=".txt,.tsv,text/plain" hidden>
+</div></details>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='masu-drill-v1';
+const DEF=[
+{r:'する',k:'',m:'to do',g:'irr'},
+{r:'くる',k:'来る',m:'to come',g:'irr'},
+{r:'いく',k:'行く',m:'to go',g:'u'},
+{r:'ある',k:'',m:'to exist (things)',g:'u'},
+{r:'たべる',k:'食べる',m:'to eat',g:'ru'},
+{r:'みる',k:'見る',m:'to see, watch',g:'ru'},
+{r:'のむ',k:'飲む',m:'to drink',g:'u'},
+{r:'かう',k:'買う',m:'to buy',g:'u'},
+{r:'はなす',k:'話す',m:'to speak',g:'u'},
+{r:'わかる',k:'分かる',m:'to understand',g:'u'}];
+const FORMS=[['pos','ます','polite'],['neg','ません','polite negative'],['past','ました','polite past'],['pneg','ませんでした','polite past negative']];
+const U={う:'い',く:'き',ぐ:'ぎ',す:'し',つ:'ち',ぬ:'に',ぶ:'び',む:'み',る:'り'};
+const GL={u:'u-verb',ru:'ru-verb',irr:'irregular'};
+let S={verbs:DEF.map(v=>({...v})),w:{},forms:{pos:1},dir:'fwd',fur:true,rf:true,db:{},pf:'all',ok:0,n:0,streak:0,best:0,cur:null,done:false};
+
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.verbs)&&j.verbs.length){S.verbs=j.verbs;S.w=j.w||{};S.forms=j.forms||S.forms;S.dir=j.dir||'fwd';S.fur=j.fur!==false;S.rf=j.rf!==false;S.best=j.best||0}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({verbs:S.verbs,w:S.w,forms:S.forms,dir:S.dir,fur:S.fur,rf:S.rf,best:S.best}));localStorage.setItem(KEY+'-db',dump())}catch(e){}}
+
+function stem(v){
+ const r=v.r;
+ if(v.g==='irr'){if(r.endsWith('する'))return r.slice(0,-2)+'し';if(r.endsWith('くる'))return r.slice(0,-2)+'き'}
+ if(v.g==='ru')return r.slice(0,-1);
+ const l=r.slice(-1);return r.slice(0,-1)+(U[l]||l);
+}
+const conj=(v,f)=>stem(v)+f[1];
+const jp=v=>v.k?(S.fur?'<ruby>'+esc(v.k)+'<rt>'+esc(v.r)+'</rt></ruby>':esc(v.k)):esc(v.r);
+function guess(r){
+ if(/(する|くる)$/.test(r))return 'irr';
+ if(r.endsWith('る')&&r.length>1&&'いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ'.includes(r.slice(-2,-1)))return 'ru';
+ return 'u';
+}
+function why(v){
+ if(v.g==='irr')return 'irregular: '+(v.r.endsWith('する')?'する becomes し':'くる becomes き');
+ if(v.g==='ru')return 'ru-verb: drop る';
+ const l=v.r.slice(-1);return 'u-verb: '+l+' becomes '+(U[l]||l);
+}
+function cp(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i}
+const norm=s=>s.normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const activeForms=()=>{const a=FORMS.filter(f=>S.forms[f[0]]);return a.length?a:[FORMS[0]]};
+
+const IV=[0,10,480,1440,4320,10080];
+const cid=(v,f,d)=>v.r+'.'+f[0]+'.'+(d==='fwd'?'f':'r');
+const wt=(c,now)=>{if(!c)return 2.5;return now>=parseInt(c[4],36)+IV[c[3]]?3+(5-c[3]):0.3};
+function dump(){return '#masu-db v1\n#id\tn\tok\tstreak\tbox\tlast(min,b36)\n'+Object.keys(S.db).sort().map(k=>k+'\t'+S.db[k].join('\t')).join('\n')+'\n'}
+function parseDb(t){const o={};t.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const p=l.split('\t');if(p.length<6)return;const n=p.slice(1,5).map(Number);if(n.some(x=>!isFinite(x)))return;o[p[0]]=[n[0],n[1],n[2],Math.max(0,Math.min(5,n[3])),p[5].trim()||'0']});return o}
+function loadDb(){try{S.db=parseDb(localStorage.getItem(KEY+'-db')||'')}catch(e){}}
+function ago(t){const m=Date.now()/6e4-parseInt(t,36);return !isFinite(m)?'':m<2?'now':m<90?Math.round(m)+'m':m<2880?Math.round(m/60)+'h':Math.round(m/1440)+'d'}
+function renderProg(){
+ const now=Date.now()/6e4,rows=[];
+ S.verbs.forEach(v=>FORMS.forEach(f=>['fwd','rev'].forEach(d=>{const id=cid(v,f,d);rows.push({id,c:S.db[id]})})));
+ const seen=rows.filter(r=>r.c),solid=seen.filter(r=>r.c[3]>=4).length,tn=seen.reduce((a,r)=>a+r.c[0],0),tk=seen.reduce((a,r)=>a+r.c[1],0);
+ $('#psum').textContent=seen.length+' of '+rows.length+' cards seen · '+solid+' solid (box 4+) · '+(tn?Math.round(100*tk/tn)+'% correct':'no answers yet');
+ const due=r=>now>=parseInt(r.c[4],36)+IV[r.c[3]];
+ let l=S.pf==='seen'?seen:S.pf==='due'?seen.filter(due):S.pf==='weak'?seen.filter(r=>r.c[3]<=1):rows;
+ l=l.slice().sort((a,b)=>(a.c?a.c[3]:6)-(b.c?b.c[3]:6)||(a.id<b.id?-1:1));
+ $('#pfl').innerHTML=[['all','All cards'],['seen','Seen'],['due','Due'],['weak','Weak']].map(x=>'<button data-pf="'+x[0]+'" class="'+(S.pf===x[0]?'on':'')+'">'+x[1]+'</button>').join('');
+ $('#plist').innerHTML=l.map(r=>{const c=r.c;return '<div class="pr'+(c?'':' u')+'"><code>'+esc(r.id)+'</code><span class="pips" title="box '+(c?c[3]:0)+' of 5">'+(c?'▮'.repeat(c[3])+'▯'.repeat(5-c[3]):'▯▯▯▯▯')+'</span><span class="d">'+(c?c[1]+'/'+c[0]:'new')+'</span><span class="d">'+(c?ago(c[4]):'')+'</span></div>'}).join('')||'<div class="pr"><span class="d">Nothing here yet.</span></div>';
+ $('#dbt').value=dump();$('#dbsave').hidden=!DL;
+}
+const FONTS=[['Zen Kurenaido','Pen handwriting','sans-serif'],['Yomogi','Casual handwriting','sans-serif'],['Yusei Magic','Marker pen','sans-serif'],['Klee One','Textbook pen','serif'],['Zen Maru Gothic','Rounded gothic','sans-serif'],['Kiwi Maru','Soft mincho','serif'],['Shippori Mincho','Print mincho','serif'],['Yuji Syuku','Calligraphic mincho','serif'],['Dela Gothic One','Heavy display','sans-serif'],['Hachi Maru Pop','Pop','sans-serif']];
+function pickFont(){const p=S.cur?S.cur.fi:-1;let k;do{k=Math.floor(Math.random()*FONTS.length)}while(k===p&&FONTS.length>1);return k}
+function pick(){
+ const fs=activeForms(),now=Date.now()/6e4,prev=S.cur&&S.cur.id,cs=[];
+ S.verbs.forEach(v=>fs.forEach(f=>{const id=cid(v,f,S.dir);if(id!==prev||S.verbs.length*fs.length<2)cs.push({v,f,id,w:wt(S.db[id],now)})}));
+ const tot=cs.reduce((a,c)=>a+c.w,0);let x=Math.random()*tot,i=0;while(i<cs.length-1&&x>cs[i].w){x-=cs[i].w;i++}
+ const c=cs[i];
+ return {v:c.v,f:c.f,id:c.id,dir:S.dir,fi:pickFont()};
+}
+function drawQ(){
+ const {v,f,dir,fi}=S.cur;
+ const ft=S.rf&&FONTS[fi],st=ft?' style="font-family:\''+ft[0]+'\','+ft[2]+'"':'',cap=ft?'<div class="fnt">'+ft[1]+' · '+ft[0]+'</div>':'';
+ $('#q').innerHTML=dir==='fwd'
+  ?'<div class="big"'+st+'>'+jp(v)+'</div><div class="sub">'+esc(v.m||'')+'</div><div class="ask">Make it <b>'+esc(f[1])+'</b> <span class="sub">('+f[2]+')</span></div>'
+  :'<div class="big"'+st+'>'+esc(conj(v,f))+'</div><div class="sub">'+esc(v.m||'')+'</div><div class="ask">What is the dictionary form?</div>';
+ if(cap)$('#q').insertAdjacentHTML('beforeend',cap);
+}
+function next(){
+ S.cur=pick();S.done=false;
+ const {v,f,dir}=S.cur;
+ S.adv=false;S.lock=false;clearTimeout(S.tm);$('#go').disabled=false;$('#q').className='card'+(S.ok1&&!RM?' in':'');drawQ();
+ const a=$('#ans');a.value='';a.readOnly=false;$('#go').textContent='Check';$('#fb').innerHTML='';
+ a.focus({preventScroll:true});
+}
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function burst(q,n,st){
+ const C=['#ff8e7e','#ffd166','#5fd49a','#6cc4ff','#c792ff','#ffffff'];
+ for(let i=0;i<n;i++){const g=document.createElement('i'),a=Math.random()*6.283,r=60+Math.random()*(90+st*12);g.className='gem';
+  g.style.cssText='--dx:'+Math.cos(a)*r+'px;--dy:'+Math.sin(a)*r+'px;--c:'+C[i%C.length]+';--r:'+Math.round(Math.random()*360)+'deg;--s:'+(5+Math.random()*7)+'px;animation-duration:'+(.5+Math.random()*.4)+'s';
+  q.appendChild(g);setTimeout(()=>g.remove(),1000)}
+}
+function combo(st){
+ if(st<2)return;
+ const s=document.createElement('span');s.className='cmb';
+ s.textContent=['','','Nice','Good','Great','Excellent','Extraordinary','Unbelievable'][Math.min(st,7)]+' ×'+st;
+ s.style.fontSize=(0.9+Math.min(st,10)*.07)+'rem';
+ $('#q').appendChild(s);setTimeout(()=>s.remove(),1000);
+}
+function meter(brake){
+ const m=$('#mm'),i=m.firstElementChild,st=Math.min(S.streak,10);
+ i.style.transitionDuration=brake||!S.streak?'0s':Math.max(.12,.5-st*.04)+'s';
+ i.style.width=st*10+'%';i.style.setProperty('--sh',Math.max(.35,1.4-st*.1)+'s');
+ m.classList.toggle('hot',S.streak>=5);
+ if(brake){m.classList.add('brk');setTimeout(()=>m.classList.remove('brk'),400)}
+}
+function fx(ok){
+ const q=$('#q'),st=S.streak;
+ clearTimeout(S.tm);S.ok1=ok;
+ q.classList.remove('hit','stop','in','out');void q.offsetWidth;
+ if(ok){
+  q.style.setProperty('--sp',Math.max(.22,.6-st*.04)+'s');
+  q.classList.add('hit');
+  if(!RM)burst(q,Math.min(8+st*3,40),st);
+  combo(st);meter(false);
+  S.tm=setTimeout(adv,Math.max(500,1200-st*100));
+ }else{
+  const ms=Math.min(2600,1800+Math.min(S.prevS||0,8)*100);
+  q.classList.add('stop');meter(true);
+  $('#fb').insertAdjacentHTML('beforeend','<div class="hold" style="--hd:'+ms+'ms"><i></i></div><div class="fnt">'+(S.prevS>=3?'Streak of '+S.prevS+' stopped. ':'')+'Look at the change before moving on.</div>');
+  S.lock=true;$('#go').disabled=true;$('#go').textContent='Look closely';
+  S.tm=setTimeout(()=>{S.lock=false;$('#go').disabled=false;$('#go').textContent='Next'},ms);
+ }
+}
+function adv(){
+ if(S.adv||S.lock||!S.done)return;S.adv=true;clearTimeout(S.tm);
+ const q=$('#q');
+ if(S.ok1&&!RM){q.classList.add('out');setTimeout(next,Math.max(120,(parseFloat(q.style.getPropertyValue('--sp'))||.3)*600))}else next();
+}
+function check(){
+ if(S.done){adv();return}
+ const raw=$('#ans').value;if(!raw.trim())return;
+ const {v,f,dir}=S.cur;
+ const from=dir==='fwd'?v.r:conj(v,f),to=dir==='fwd'?conj(v,f):v.r;
+ const ok=norm(raw)===to;
+ S.n++;
+ const id=S.cur.id,c=S.db[id]||[0,0,0,0,''];c[0]++;
+ if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);c[1]++;c[2]++;c[3]=Math.min(5,c[3]+1)}
+ else{S.prevS=S.streak;S.streak=0;c[2]=0;c[3]=0}
+ c[4]=Math.floor(Date.now()/6e4).toString(36);S.db[id]=c;
+ S.done=true;$('#ans').readOnly=true;$('#go').textContent='Next';
+ $('#q').className='card '+(ok?'ok':'no');
+ const i=cp(from,to);
+ $('#fb').innerHTML='<div class="res '+(ok?'good':'badc')+'">'+(ok?'Correct':'Not quite. You wrote '+esc(raw.trim()))+'</div>'+
+  '<div class="swap">'+esc(from.slice(0,i))+'<s>'+esc(from.slice(i))+'</s> '+esc(to.slice(0,i))+'<b>'+esc(to.slice(i))+'</b></div>'+
+  '<div class="sub">'+esc(why(v))+'</div><div class="fnt">'+esc(id)+' · box '+c[3]+' of 5 · '+c[1]+'/'+c[0]+' correct</div>';
+ stats();save();fx(ok);
+}
+function stats(){$('#st').textContent=S.n?S.ok+' of '+S.n+' correct · streak '+S.streak+' · best '+S.best:'Type the answer and press Enter.'}
+
+function renderOpts(){
+ $('#dir').innerHTML=[['fwd','Dictionary to form'],['rev','Form to dictionary']].map(d=>'<button data-d="'+d[0]+'" class="'+(S.dir===d[0]?'on':'')+'">'+d[1]+'</button>').join('');
+ $('#disp').innerHTML='<button data-fur="1" class="'+(S.fur?'on':'')+'">'+(S.fur?'Furigana on':'Kanji only')+'</button><button data-rf="1" class="'+(S.rf?'on':'')+'">'+(S.rf?'Random fonts on':'Fonts off')+'</button>';
+ $('#forms').innerHTML=FORMS.map(f=>'<button data-f="'+f[0]+'" class="'+(S.forms[f[0]]?'on':'')+'">'+f[1]+'</button>').join('');
+}
+function renderBy(){
+ $('#byg').innerHTML=['ru','u','irr'].map(g=>{const a=S.verbs.filter(v=>v.g===g);return a.length?'<p><b>'+GL[g]+'</b>: '+a.map(v=>esc(v.r)+' → '+esc(conj(v,FORMS[0]))).join(', ')+'</p>':''}).join('');
+}
+function renderList(){
+ $('#cnt').textContent='('+S.verbs.length+')';
+ $('#list').innerHTML=S.verbs.map((v,i)=>'<div class="v"><div><span class="w">'+jp(v)+'</span> <span class="sub">'+esc(conj(v,FORMS[0]))+'</span><small>'+esc(v.m||'')+'</small></div><button class="badge" data-g="'+i+'" title="Change verb group">'+GL[v.g]+'</button><button class="x" data-del="'+i+'" aria-label="Remove '+esc(v.r)+'">×</button></div>').join('')||'<div class="v"><span class="sub">No verbs yet. Add one below.</span></div>';
+ $('#io').value=JSON.stringify(S.verbs);renderBy();
+}
+
+let manual=false;
+function preview(){
+ const r=norm($('#nr').value);
+ if(!r){$('#pv').textContent='';return}
+ if(!manual)$('#ng').value=guess(r);
+ const v={r,g:$('#ng').value};
+ $('#pv').textContent=/^[ぁ-ゖー]+$/.test(r)&&/[うくぐすつぬぶむる]$/.test(r)?'Gives '+conj(v,FORMS[0])+'. Check the group: かえる and はいる are u-verbs.':'Enter the dictionary form in hiragana.';
+}
+function addVerb(){
+ const r=norm($('#nr').value),k=$('#nk').value.trim(),m=$('#nm').value.trim(),g=$('#ng').value;
+ if(!/^[ぁ-ゖー]+$/.test(r)||!/[うくぐすつぬぶむる]$/.test(r)){$('#pv').textContent='The dictionary form must be hiragana ending in う, く, ぐ, す, つ, ぬ, ぶ, む or る.';return}
+ if(S.verbs.some(v=>v.r===r&&(v.k||'')===k)){$('#pv').textContent='That verb is already in the list.';return}
+ S.verbs.push({r,k,m,g});save();renderList();
+ $('#pv').textContent='Added '+r+'.';
+ ['#nr','#nk','#nm'].forEach(s=>$(s).value='');manual=false;$('#nr').focus();
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));$('#drill').hidden=t.dataset.t!=='drill';$('#verbs').hidden=t.dataset.t!=='verbs';setMenu(false);$('#gear').hidden=t.dataset.t!=='drill';fit();$('#prog').hidden=t.dataset.t!=='prog';if(t.dataset.t==='prog')renderProg();if(t.dataset.t==='drill'&&!S.done)next()}
+ else if(t.dataset.fur){S.fur=!S.fur;renderOpts();save();if(S.cur)drawQ();renderList()}
+ else if(t.dataset.rf){S.rf=!S.rf;renderOpts();save();if(S.cur)drawQ()}
+ else if(t.dataset.d){S.dir=t.dataset.d;renderOpts();save();next()}
+ else if(t.dataset.f){S.forms[t.dataset.f]=S.forms[t.dataset.f]?0:1;renderOpts();save();next()}
+ else if(t.dataset.g!==undefined){const v=S.verbs[+t.dataset.g];v.g=v.g==='u'?'ru':v.g==='ru'?'irr':'u';save();renderList()}
+ else if(t.dataset.del!==undefined){if(S.verbs.length>1){S.verbs.splice(+t.dataset.del,1);save();renderList()}}
+ else if(t.id==='gear')setMenu($('#menu').hidden);
+ else if(t.dataset.pf){S.pf=t.dataset.pf;renderProg()}
+ else if(t.id==='dbsave'){if(DL)DL.save({filename:'masu-progress.txt',data:dump()}).then(()=>{$('#pmsg').textContent='Saved masu-progress.txt.'}).catch(e=>{$('#pmsg').textContent=e&&e.code==='declined'?'Save cancelled.':'Saving a file is not available here. Copy the text instead.'})}
+ else if(t.id==='dbload')$('#dbfile').click();
+ else if(t.id==='dbcopy'){const a=$('#dbt');a.select();(navigator.clipboard?navigator.clipboard.writeText(a.value):Promise.reject()).then(()=>{$('#pmsg').textContent='Copied.'}).catch(()=>{try{document.execCommand('copy');$('#pmsg').textContent='Copied.'}catch(x){$('#pmsg').textContent='Select the text and copy it by hand.'}})}
+ else if(t.id==='dbreset'){if(t.dataset.sure){S.db={};save();renderProg();$('#pmsg').textContent='Progress erased.';t.textContent='Reset progress';delete t.dataset.sure}else{t.dataset.sure=1;t.textContent='Tap again to erase all progress'}}
+ else if(t.id==='go')check();
+ else if(t.id==='add')addVerb();
+ else if(t.id==='imp'){
+  try{const a=JSON.parse($('#io').value);let n=0;
+   (Array.isArray(a)?a:[]).forEach(o=>{if(o&&typeof o.r==='string'&&['u','ru','irr'].includes(o.g)&&!S.verbs.some(v=>v.r===o.r&&(v.k||'')===(o.k||''))){S.verbs.push({r:o.r,k:o.k||'',m:o.m||'',g:o.g});n++}});
+   save();renderList();$('#pv').textContent='Imported '+n+' new verbs.'}catch(x){$('#pv').textContent='That is not a valid verb list.'}
+ }
+ else if(t.id==='rst'){if(t.dataset.sure){S.verbs=DEF.map(v=>({...v}));save();renderList();t.textContent='Restore the top 10';delete t.dataset.sure}else{t.dataset.sure=1;t.textContent='Tap again to replace the list'}}
+});
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}});
+$('#dbfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=parseDb(t),k=Object.keys(o);k.forEach(id=>{const a=S.db[id],b=o[id];if(!a||parseInt(b[4],36)>parseInt(a[4],36)||(b[4]===a[4]&&b[0]>a[0]))S.db[id]=b});save();renderProg();$('#pmsg').textContent=k.length?'Loaded '+k.length+' cards from the file.':'No cards found in that file.'}).catch(()=>{$('#pmsg').textContent='Could not read that file.'});e.target.value=''});
+$('#nr').addEventListener('input',()=>{manual=false;preview()});
+$('#ng').addEventListener('change',()=>{manual=true;preview()});
+
+const vv=window.visualViewport;let Hm=0,Wm=0;
+function fit(){
+ const r=document.documentElement,h=vv?vv.height:innerHeight,w=innerWidth;
+ if(w!==Wm){Wm=w;Hm=0}
+ const sm=Hm>0&&h<Hm-120;
+ if(!sm)Hm=Math.max(Hm,h);
+ const on=sm&&/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')&&!$('#drill').hidden;
+ r.style.setProperty('--vvh',h+'px');r.style.setProperty('--vvt',(vv?vv.offsetTop:0)+'px');
+ r.classList.toggle('kb',on);
+}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+addEventListener('resize',fit);
+$('#ans').addEventListener('focus',()=>{fit();setTimeout(fit,120);setTimeout(fit,400)});
+$('#ans').addEventListener('blur',()=>setTimeout(fit,150));
+$('#go').addEventListener('mousedown',e=>e.preventDefault());
+function setMenu(o){$('#menu').hidden=!o;$('#gear').setAttribute('aria-expanded',o?'true':'false')}
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#gear'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+let DL=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d;renderProg()}).catch(()=>{});
+fit();load();loadDb();renderOpts();renderList();stats();next();
+</script>
+</body>
+</html>
