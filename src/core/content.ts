@@ -1,4 +1,5 @@
 import type { Group } from '../activities/conjugation/rules';
+import { fail, isObj, nonEmpty, strArray } from './validate';
 
 export interface Item {
   id: string;
@@ -61,12 +62,6 @@ export interface ContentSource {
 const GROUPS: readonly string[] = ['u', 'ru', 'irr'];
 const BLOCK_TEXT: readonly string[] = ['p', 'aside', 'h'];
 
-function fail(path: string, why: string): never {
-  throw new Error(`${path}: ${why}`);
-}
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const nonEmpty = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
-const strArray = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
 
 export function validateDeck(d: unknown): Deck {
   if (!isObj(d)) fail('deck', 'must be an object');
