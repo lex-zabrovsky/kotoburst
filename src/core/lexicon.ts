@@ -177,7 +177,7 @@ function checkTags(raw: unknown, path: string, kind: Kind, srcIds: ReadonlySet<s
     const m = typeof t.t === 'string' ? TAG_RE.exec(t.t) : null;
     if (!m) fail(`${tp}.t`, 'must look like namespace:value');
     const [, ns, value] = m;
-    const spec = ns!.startsWith('x-') ? { value: /^[a-z0-9_-]+$/, on: ALL_KINDS } : TAG_NAMESPACES[ns!];
+    const spec = ns!.startsWith('x-') ? { value: /^[a-z0-9_-]+$/, on: ALL_KINDS } : Object.hasOwn(TAG_NAMESPACES, ns!) ? TAG_NAMESPACES[ns!] : undefined;
     if (!spec) fail(`${tp}.t`, `unknown namespace "${ns}"`);
     if (!spec.on.includes(kind)) fail(`${tp}.t`, `${ns} is not allowed on ${kind}`);
     if (!spec.value.test(value!)) fail(`${tp}.t`, `bad value "${value}" for ${ns}`);
@@ -269,7 +269,7 @@ function checkWord(e: Record<string, unknown>, p: string, o: { own: string; ctx:
       if (!validId(sec)) fail(`${p}.requires.${act}`, ID_RULE);
       const known = o.ctx.sections;
       if (known) {
-        if (!known[act]) fail(`${p}.requires.${act}`, `unknown activity "${act}"`);
+        if (!Object.hasOwn(known, act)) fail(`${p}.requires.${act}`, `unknown activity "${act}"`);
         if (!known[act]!.includes(sec)) fail(`${p}.requires.${act}`, `unknown section "${sec}"`);
       }
     }

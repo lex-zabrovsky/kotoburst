@@ -418,3 +418,25 @@ describe('toQuads', () => {
     ]);
   });
 });
+
+describe('names that exist on Object.prototype are plain unknowns, never a crash', () => {
+  test('a tag namespace called constructor is an unknown namespace', () => {
+    rejects(lex({ words: [word('jm1', { tags: [{ t: 'constructor:x', src: 't' }] })] }), 'lexicon.words[0].tags[0].t: unknown namespace "constructor"');
+  });
+  test('a requires activity called constructor is an unknown activity when sections are given', () => {
+    const ctx = { sections: { conjugation: ['u-verbs'] } };
+    expect(() => validateLexicon(lex({ words: [word('jm1', { requires: { constructor: 'u-verbs' } })] }), ctx)).toThrow(
+      'lexicon.words[0].requires.constructor: unknown activity "constructor"',
+    );
+  });
+  test('a requires activity called constructor passes the shape-only check', () => {
+    expect(validateLexicon(lex({ words: [word('jm1', { requires: { constructor: 'x' } })] })).words).toHaveLength(1);
+  });
+  test('a link type called constructor is an unknown link type', () => {
+    rejects(lex({ links: [{ type: 'constructor', from: 'jm1', to: 'jm2' }] }), 'lexicon.links[0].type: unknown link type "constructor"');
+  });
+  test.each(['constructor', 'prototype'])('an unknown key called %s is named', (k) => {
+    rejects(lex({ [k]: 1 }), `lexicon: unknown key "${k}"`);
+    rejects(lex({ words: [word('jm1', { [k]: 1 })] }), `lexicon.words[0]: unknown key "${k}"`);
+  });
+});
