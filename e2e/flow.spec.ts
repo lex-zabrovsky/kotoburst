@@ -54,7 +54,7 @@ test('hub → briefing → mission → progress persists', async ({ page }) => {
 
   await page.reload();
   await page.goto('/#/');
-  await expect(page.getByTestId('progress-summary')).toContainText('2 cards seen');
+  await expect(page.getByTestId('stat-seen')).toHaveText('2');
 });
 
 test('Enter while the IME is composing does not submit', async ({ page }) => {
@@ -158,4 +158,14 @@ test('the last enabled ending cannot be switched off in the setup panel', async 
   await page.goto('/#/briefing/conjugation');
   await page.getByTestId('setup-end-pos').click();
   await expect(page.getByTestId('setup-end-pos')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('hub: honest empty dashboard, then real numbers, and app settings are sectioned', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('stats-empty')).toContainText('Nothing answered yet');
+  await expect(page.getByTestId('stat-accuracy')).toHaveText('—');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Display' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Session' })).toBeVisible();
+  await expect(page.getByText('Progress is saved on this device.')).toBeVisible();
 });

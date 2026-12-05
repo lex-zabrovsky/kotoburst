@@ -3,7 +3,8 @@ import type { Activity } from '../core/activity';
 import type { ContentSource, Deck, LessonSection } from '../core/content';
 import { emptyProgress, type ProgressState } from '../core/progress-file';
 import { DEFAULT_SETTINGS, parseSettings, toggleForm, type Settings } from '../core/settings';
-import { activityStatus, summarize, type ActivityStatus } from '../core/status';
+import { dashboard, type Dashboard } from '../core/dashboard';
+import { activityStatus, type ActivityStatus } from '../core/status';
 import { MemoryStore, openStore, type ProgressStore } from '../core/store';
 import { bundledSource } from '../content/bundled';
 import type { FormId } from '../activities/conjugation/rules';
@@ -82,8 +83,16 @@ export class Session {
     });
   }
 
-  summary() {
-    return summarize(this.progress);
+  dashboard(): Dashboard {
+    return dashboard({
+      activities: this.activities,
+      decks: this.decks,
+      sections: Object.fromEntries(Object.entries(this.lessons).map(([id, ls]) => [id, ls.map((s) => s.id)])),
+      sourceId: this.sourceId,
+      settings: this.settings,
+      progress: this.progress,
+      nowMin: Math.floor(Date.now() / 60_000),
+    });
   }
 
   isLessonDone(activityId: string, sectionId: string): boolean {

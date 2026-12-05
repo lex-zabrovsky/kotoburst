@@ -1,9 +1,9 @@
 <script lang="ts">
   import { session } from '../app/session.svelte';
   import Settings from './Settings.svelte';
+  import Stats from './Stats.svelte';
 
   let showSettings = $state(false);
-  const summary = $derived(session.summary());
 </script>
 
 <header class="top">
@@ -42,10 +42,7 @@
   </section>
 {/each}
 
-<p class="fnt" data-testid="progress-summary">
-  {summary.seen} cards seen · {summary.solid} solid ·
-  {summary.percentCorrect === null ? 'no answers yet' : `${summary.percentCorrect}% correct`}
-</p>
+<Stats />
 
 <style>
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
