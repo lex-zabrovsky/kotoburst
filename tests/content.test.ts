@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { validateDeck, validateInsights, validateLessons, type Deck } from '../src/core/content';
 import { bundledSource } from '../src/content/bundled';
@@ -246,5 +247,23 @@ describe('ids are safe inside card and progress ids', () => {
     expect(validateDeck(deck({ id: 'conjugation-core', items: [item('taberu')] })).items).toHaveLength(1);
     expect(validateLessons([lesson('u-verbs')])).toHaveLength(1);
     expect(validateInsights([insight('u-to-i')])).toHaveLength(1);
+  });
+});
+
+describe('requires is checked against real sections', () => {
+  test('an unknown section is named', () => {
+    expect(() => validateDeck(deck({ items: [item('a', { requires: 'u-verb' })] }), ['u-verbs'])).toThrow(
+      'deck.items[0].requires: unknown section "u-verb"',
+    );
+  });
+  test('without section ids the shape alone is checked', () => {
+    expect(validateDeck(deck({ items: [item('a', { requires: 'u-verb' })] })).items).toHaveLength(1);
+  });
+  test('the bundled deck passes against the bundled lesson ids, and a typo in it would not', async () => {
+    const ids = (await bundledSource.lessons('conjugation')).map((s) => s.id);
+    const raw = JSON.parse(readFileSync('content/conjugation/verbs.json', 'utf8'));
+    expect(validateDeck(raw, ids).items).toHaveLength(10);
+    raw.items[2].requires = 'u-verb';
+    expect(() => validateDeck(raw, ids)).toThrow('deck.items[2].requires: unknown section "u-verb"');
   });
 });

@@ -63,7 +63,8 @@ const GROUPS: readonly string[] = ['u', 'ru', 'irr'];
 const BLOCK_TEXT: readonly string[] = ['p', 'aside', 'h'];
 
 
-export function validateDeck(d: unknown): Deck {
+/** `sections`, when given, are the lesson section ids a `requires` may name. */
+export function validateDeck(d: unknown, sections?: readonly string[]): Deck {
   if (!isObj(d)) fail('deck', 'must be an object');
   if (!validId(d.id)) fail('deck.id', ID_RULE);
   if (!Array.isArray(d.items) || d.items.length === 0) fail('deck.items', 'must be a non-empty array');
@@ -78,6 +79,7 @@ export function validateDeck(d: unknown): Deck {
     if (!nonEmpty(raw.meaning)) fail(`${p}.meaning`, 'must be a non-empty string');
     if (typeof raw.group !== 'string' || !GROUPS.includes(raw.group)) fail(`${p}.group`, 'must be one of u, ru, irr');
     if (!nonEmpty(raw.requires)) fail(`${p}.requires`, 'must be a non-empty string');
+    if (sections && !sections.includes(raw.requires)) fail(`${p}.requires`, `unknown section "${raw.requires}"`);
     if (raw.kanji !== undefined && typeof raw.kanji !== 'string') fail(`${p}.kanji`, 'must be a string');
   });
   const stages = d.stages;
