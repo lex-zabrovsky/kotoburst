@@ -519,17 +519,21 @@ test.describe('combo meter geometry', () => {
       await startMission(page);
       await answerCorrectly(page);
       const meter = page.getByTestId('card-meter');
-      const { w, h } = await meter.evaluate((el) => ({ w: el.clientWidth, h: el.clientHeight }));
       for (const half of ['right', 'left']) {
-        const ends = await meter.locator(`path[data-half="${half}"]`).evaluate((el: SVGPathElement) => {
-          const a = el.getPointAtLength(0);
-          const b = el.getPointAtLength(el.getTotalLength());
-          return { a: [a.x, a.y], b: [b.x, b.y] };
-        });
-        expect(Math.abs(ends.a[0]! - w / 2), `${half} start x`).toBeLessThan(1.5);
-        expect(Math.abs(ends.a[1]! - h), `${half} start y`).toBeLessThan(1.5);
-        expect(Math.abs(ends.b[0]! - w / 2), `${half} end x`).toBeLessThan(1.5);
-        expect(Math.abs(ends.b[1]!), `${half} end y`).toBeLessThan(1.5);
+        // Measure the card and the path in one step and poll: the card height settles a frame after the answer.
+        await expect
+          .poll(
+            () =>
+              meter.evaluate((el, hf) => {
+                const path = el.querySelector(`path[data-half="${hf}"]`) as SVGPathElement;
+                const a = path.getPointAtLength(0);
+                const b = path.getPointAtLength(path.getTotalLength());
+                const [w, h] = [el.clientWidth, el.clientHeight];
+                return Math.max(Math.abs(a.x - w / 2), Math.abs(a.y - h), Math.abs(b.x - w / 2), Math.abs(b.y));
+              }, half),
+            { message: `${half} half runs bottom-centre to top-centre` },
+          )
+          .toBeLessThan(1.5);
       }
     });
   }
