@@ -154,6 +154,58 @@ function checkSource(raw: unknown): LexSource {
   return raw as unknown as LexSource;
 }
 
+export type Kind = 'word' | 'kanji' | 'sentence' | 'media';
+const ALL_KINDS: readonly Kind[] = ['word', 'kanji', 'sentence', 'media'];
+
+/** Tag namespaces. Unknown namespaces are rejected; `x-<name>` is free for experiments. */
+export const TAG_NAMESPACES: Record<string, { value: RegExp; on: readonly Kind[] }> = {
+  jlpt: { value: /^n[1-5]$/, on: ['word', 'kanji'] },
+  freq: { value: /^[a-z]+[0-9]{0,2}$/, on: ['word', 'kanji'] },
+  pos: { value: /^[a-z0-9-]+$/, on: ['word'] },
+  grade: { value: /^([1-9]|10)$/, on: ['kanji'] },
+};
+const TAG_RE = /^([a-z0-9-]+):([a-z0-9_-]+)$/;
+
+function checkTags(raw: unknown, path: string, kind: Kind, srcIds: ReadonlySet<string>): Tag[] {
+  if (!Array.isArray(raw)) fail(path, 'must be an array');
+  if (raw.length > LIMITS.tagsPerEntity) fail(path, `at most ${LIMITS.tagsPerEntity}`);
+  const seen = new Set<string>();
+  raw.forEach((t: unknown, i: number) => {
+    const tp = `${path}[${i}]`;
+    if (!isObj(t)) fail(tp, 'must be an object');
+    strict(t, ['t', 'src'], tp);
+    const m = typeof t.t === 'string' ? TAG_RE.exec(t.t) : null;
+    if (!m) fail(`${tp}.t`, 'must look like namespace:value');
+    const [, ns, value] = m;
+    const spec = ns!.startsWith('x-') ? { value: /^[a-z0-9_-]+$/, on: ALL_KINDS } : TAG_NAMESPACES[ns!];
+    if (!spec) fail(`${tp}.t`, `unknown namespace "${ns}"`);
+    if (!spec.on.includes(kind)) fail(`${tp}.t`, `${ns} is not allowed on ${kind}`);
+    if (!spec.value.test(value!)) fail(`${tp}.t`, `bad value "${value}" for ${ns}`);
+    if (typeof t.src !== 'string' || !srcIds.has(t.src)) {
+      fail(`${tp}.src`, `"${String(t.src)}" is not a credit id or the source id`);
+    }
+    const key = `${t.t}\u0000${t.src}`;
+    if (seen.has(key)) fail(tp, `duplicate tag "${t.t}" from "${t.src}"`);
+    seen.add(key);
+  });
+  return raw as Tag[];
+}
+
+function checkMeta(raw: unknown, path: string): Meta {
+  if (!isObj(raw)) fail(path, 'must be an object');
+  strict(raw, ['note', 'origin', 'rank'], path);
+  if (raw.note !== undefined && (typeof raw.note !== 'string' || raw.note.length > LIMITS.note)) {
+    fail(`${path}.note`, `must be a string of at most ${LIMITS.note} characters`);
+  }
+  if (raw.origin !== undefined && (typeof raw.origin !== 'string' || raw.origin.length > LIMITS.origin)) {
+    fail(`${path}.origin`, `must be a string of at most ${LIMITS.origin} characters`);
+  }
+  if (raw.rank !== undefined && (!Number.isInteger(raw.rank) || (raw.rank as number) < 0)) {
+    fail(`${path}.rank`, 'must be a non-negative integer');
+  }
+  return raw as Meta;
+}
+
 function table(raw: unknown, name: string, max: number): unknown[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) fail(`lexicon.${name}`, 'must be an array');
@@ -176,18 +228,21 @@ export function validateLexicon(raw: unknown, _ctx: LexiconContext = {}): Lexico
     fail('lexicon', 'must contain at least one entity');
   }
   const ids = new Set<string>();
-  const entity = (list: unknown[], name: string) =>
+  const srcIds = new Set([source.id, ...source.credits.map((c) => c.id)]);
+  const entity = (list: unknown[], name: string, kind: Kind) =>
     list.forEach((e, i) => {
       const p = `lexicon.${name}[${i}]`;
       if (!isObj(e)) fail(p, 'must be an object');
       if (typeof e.id !== 'string' || !ID_RE.test(e.id)) fail(`${p}.id`, ID_RULE);
       if (ids.has(e.id)) fail(`${p}.id`, `duplicate id "${e.id}"`);
       ids.add(e.id);
+      if (e.tags !== undefined) checkTags(e.tags, `${p}.tags`, kind, srcIds);
+      if (e.meta !== undefined) checkMeta(e.meta, `${p}.meta`);
     });
-  entity(words, 'words');
-  entity(kanji, 'kanji');
-  entity(sentences, 'sentences');
-  entity(media, 'media');
+  entity(words, 'words', 'word');
+  entity(kanji, 'kanji', 'kanji');
+  entity(sentences, 'sentences', 'sentence');
+  entity(media, 'media', 'media');
   return { format: FORMAT, version: VERSION, source, words, kanji, sentences, media, links } as unknown as Lexicon;
 }
 

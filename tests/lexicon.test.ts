@@ -96,3 +96,66 @@ describe('parseLexicon', () => {
     expect(() => parseLexicon(text)).toThrow('lexicon: unknown key "__proto__"');
   });
 });
+
+describe('tags', () => {
+  const tagged = (tags: unknown) => lex({ words: [word('jm1', { tags })] });
+  const tag = (t: string, src = 't') => ({ t, src });
+
+  test.each(['jlpt:n5', 'pos:vs-i', 'pos:v5k-s', 'freq:nf03', 'freq:ichi1', 'freq:news1', 'x-mine:foo'])('accepts %s', (t) => {
+    expect(validateLexicon(tagged([tag(t)])).words[0]!.tags).toEqual([tag(t)]);
+  });
+  test('a tag may name a credit id as its source', () => {
+    const l = lex({ source: source({ credits: [credit('jmdict')] }), words: [word('jm1', { tags: [tag('pos:v1', 'jmdict')] })] });
+    expect(validateLexicon(l).words[0]!.tags).toHaveLength(1);
+  });
+  test.each([
+    ['jlpt:n6', 'tags[0].t:'],
+    ['jlpt:N5', 'tags[0].t:'],
+    ['jlpt', 'tags[0].t: must look like namespace:value'],
+    ['nope:x', 'tags[0].t: unknown namespace "nope"'],
+    ['grade:3', 'tags[0].t: grade is not allowed on word'],
+    ['freq:nf123', 'tags[0].t:'],
+  ])('rejects %s', (t, msg) => {
+    rejects(tagged([tag(t)]), `lexicon.words[0].${msg}`);
+  });
+  test('a tag on the wrong entity kind is rejected', () => {
+    rejects(
+      lex({ sentences: [sentence('t-s1', { tags: [tag('pos:v1')] })] }),
+      'lexicon.sentences[0].tags[0].t: pos is not allowed on sentence',
+    );
+  });
+  test('provenance must be a known source', () => {
+    rejects(tagged([tag('pos:v1', 'zz')]), 'lexicon.words[0].tags[0].src: "zz" is not a credit id or the source id');
+  });
+  test('the same tag from the same source cannot repeat', () => {
+    rejects(tagged([tag('pos:v1'), tag('pos:v1')]), 'lexicon.words[0].tags[1]: duplicate tag "pos:v1" from "t"');
+  });
+  test('the same tag from two sources is fine', () => {
+    const l = lex({ source: source({ credits: [credit('a')] }), words: [word('jm1', { tags: [tag('jlpt:n5'), tag('jlpt:n4', 'a')] })] });
+    expect(validateLexicon(l).words[0]!.tags).toHaveLength(2);
+  });
+  test('at most 32 tags, an array of exact objects', () => {
+    const many = Array.from({ length: 33 }, (_, i) => tag(`x-a:v${i}`));
+    rejects(tagged(many), 'lexicon.words[0].tags: at most 32');
+    rejects(tagged('pos:v1'), 'lexicon.words[0].tags: must be an array');
+    rejects(tagged([{ ...tag('pos:v1'), extra: 1 }]), 'lexicon.words[0].tags[0]: unknown key "extra"');
+  });
+});
+
+describe('meta', () => {
+  const withMeta = (meta: unknown) => lex({ words: [word('jm1', { meta })] });
+  test('accepts the three typed keys', () => {
+    const meta = { note: 'n', origin: 'anki:123', rank: 0 };
+    expect(validateLexicon(withMeta(meta)).words[0]!.meta).toEqual(meta);
+  });
+  test.each([
+    [{ rank: -1 }, 'meta.rank:'],
+    [{ rank: 1.5 }, 'meta.rank:'],
+    [{ note: 'x'.repeat(501) }, 'meta.note:'],
+    [{ origin: 'x'.repeat(101) }, 'meta.origin:'],
+    [{ color: 'red' }, 'meta: unknown key "color"'],
+    ['text', 'meta: must be an object'],
+  ])('rejects %j', (meta, msg) => {
+    rejects(withMeta(meta), `lexicon.words[0].${msg}`);
+  });
+});
