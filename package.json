@@ -12,6 +12,7 @@
   "type": "module",
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "fake-indexeddb": "^6.2.9",
     "svelte": "^5.60.2",

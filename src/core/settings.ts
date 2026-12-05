@@ -35,3 +35,10 @@ export function parseSettings(raw: string | null): Settings {
     forms,
   };
 }
+
+/** Flip one ending; the last enabled ending cannot be turned off. */
+export function toggleForm(s: Settings, id: FormId): Settings {
+  const forms = { ...s.forms, [id]: !s.forms[id] };
+  if (!FORMS.some((f) => forms[f.id])) return s;
+  return { ...s, forms };
+}
