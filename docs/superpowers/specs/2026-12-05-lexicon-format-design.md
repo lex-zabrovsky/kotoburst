@@ -200,8 +200,8 @@ The file is JSON; the in-memory model built at load (L2) is a set of quads `(sub
 | In the file | Quad |
 |---|---|
 | an entity | `(id, kind, "word" \| "kanji" \| "sentence" \| "media", source.id)` |
-| a scalar field | `(id, <field>, value, source.id)` (e.g. `reading`, `written`, `char`, `kind`, `mime`) |
-| a list field (`glosses`, `on`, `kun`, `alt`) | one quad per element |
+| a scalar field | `(id, <field>, value, source.id)` (e.g. `reading`, `written`, `char`, `mime`); a media entity's own `kind` field is `mediaKind`, since `kind` is taken by the entity kind |
+| a list field | one quad per element, with a singular predicate: `gloss`, `meaning`, `alt`, `legacyId`; `on` and `kun` keep their names |
 | a tag | `(id, tag, "ns:value", tag.src)` |
 | `requires` | `(id, requires.<activity>, sectionId, source.id)` |
 | a link | `(from, <link type>, to, source.id)` |

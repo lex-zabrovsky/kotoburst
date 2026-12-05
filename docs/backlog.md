@@ -8,8 +8,8 @@ Goal: one normalized internal lexicon that every source feeds and every activity
 
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
-| L1 | **Model and file format.** Entities, links, id rules (word ids from the JMdict entry id so the same word from two sources shares one progress record; character set safe for card ids), namespaced tags with provenance, `credits`, size limits, path-and-reason validation reusing the existing validators, good and bad fixtures. Design question to settle: how bundled ids like `taberu` map. Spec, validators and fixtures only. | M | none |
-| L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Decide T5 here. | M | L1 |
+| L1 | **Model and file format.** Entities, links, id rules (word ids from the JMdict entry id so the same word from two sources shares one progress record; character set safe for card ids), namespaced tags with provenance, `credits`, size limits, path-and-reason validation reusing the existing validators, good and bad fixtures. Spec, validators and fixtures only. **Done** (branch `l1-lexicon-format`; spec `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`, code `src/core/lexicon.ts`). Bundled ids map through `legacyIds` (`core:taberu`). | M | none |
+| L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. | M | L1 |
 | L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. | M | L2, M1 |
 | L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. | M | L2 |
 
@@ -19,7 +19,7 @@ Goal: build the curated base from open data with a script in the repo, not in th
 
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
-| M1 | **JMdict pipeline for verbs.** Entry id, readings and kanji forms, glosses, part of speech and verb group from the dictionary tags (`v1`→ru, `v5*`→u, `vk`/`vs-i`→irr), priority markers as frequency tags. Includes the top-100 N5 verbs with stages (the 10 opening verbs stay stage 1), checked by the existing conjugation test. | L | L1 |
+| M1 | **JMdict pipeline for verbs.** Entry id, readings and kanji forms, glosses, part of speech and verb group from the dictionary tags (`v1`→ru, `v5*`→u, `vk`/`vs-i`→irr), priority markers as frequency tags. Writes the L1 format and replaces the illustrative ids of the ten bundled verbs with real JMdict entry ids. Includes the top-100 N5 verbs with stages (the 10 opening verbs stay stage 1), checked by the existing conjugation test. | L | L1 |
 | M2 | **KANJIDIC2 and kanji links** (grade, frequency, readings, word→kanji links). | M | M1 |
 | M3 | **Attribution and licence record.** JMdict and KANJIDIC2 fall under the EDRDG licence (CC BY-SA); record credits in the repo and in the lexicon. Check any community JLPT list and the exact UniDic release before using them. | S | M1 |
 
@@ -89,4 +89,4 @@ L1 → M1 and L2 in parallel (M3 alongside M1) → L3 → L4 → M2 → I1 → I
 
 - Classification is derived by enrichment, not hand-set: namespaced tags such as `jlpt:n5`, `freq:nf03`, `pos:v5u`, each with its source recorded so a rule can say which source wins.
 - There has been no official JLPT list since 2010, so N5-N1 comes from community lists: an approximate band, ranked below JMdict and KANJIDIC2 frequency data, and needing its own licence check.
-- The unknown-key policy for lexicon files (reject, so typos like `requries` are caught) and the character set for ids are settled in L1.
+- The unknown-key policy for lexicon files (reject, so typos like `requries` are caught) and the character set for ids were settled in L1; see the lexicon format spec.
