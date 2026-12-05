@@ -20,6 +20,7 @@ export const conjugationActivity: Activity = {
         to: fwd ? conj : item.reading,
         ask: fwd ? `Make it ${f.ending} (${f.label})` : 'What is the dictionary form?',
         sub: item.meaning,
+        cue: `conj.${f.id}`,
         ...(fwd && item.kanji ? { ruby: { base: item.kanji, reading: item.reading } } : {}),
       });
     }
@@ -27,4 +28,10 @@ export const conjugationActivity: Activity = {
   },
 
   why: (_card, item) => explainStem(item),
+
+  setupSummary(settings) {
+    const dir = settings.dir === 'fwd' ? 'Dictionary → form' : 'Form → dictionary';
+    const endings = FORMS.filter((f) => settings.forms[f.id]).map((f) => f.ending);
+    return `${dir} · ${endings.join(' ')}`;
+  },
 };

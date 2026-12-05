@@ -42,6 +42,19 @@ describe('conjugation activity cards', () => {
     expect(cards[0]).toMatchObject({ from: 'のみます', to: 'のむ' });
     expect(cards[0]!.ruby).toBeUndefined();
   });
+  test('forward cards carry the cue of the form being asked for', async () => {
+    const deck = await bundledSource.deck('conjugation');
+    const taberu = deck.items.find((i) => i.id === 'taberu')!;
+    expect(conjugationActivity.cardsFor(taberu, DEFAULT_SETTINGS, 'core')[0]!.cue).toBe('conj.pos');
+  });
+  test('reverse cards still carry a cue: the form of the word on screen', async () => {
+    const deck = await bundledSource.deck('conjugation');
+    const nomu = deck.items.find((i) => i.id === 'nomu')!;
+    const all = { ...DEFAULT_SETTINGS, dir: 'rev' as const, forms: { pos: true, neg: true, past: true, pneg: true } };
+    expect(conjugationActivity.cardsFor(nomu, all, 'core').map((c) => c.cue)).toEqual([
+      'conj.pos', 'conj.neg', 'conj.past', 'conj.pneg',
+    ]);
+  });
   test('verbs without kanji have no ruby', async () => {
     const deck = await bundledSource.deck('conjugation');
     const suru = deck.items.find((i) => i.id === 'suru')!;
