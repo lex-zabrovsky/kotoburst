@@ -286,6 +286,64 @@ function checkWord(e: Record<string, unknown>, p: string, o: { own: string; ctx:
   }
 }
 
+const MEDIA_MIME: Record<string, readonly string[]> = {
+  audio: ['audio/mpeg', 'audio/ogg', 'audio/mp4'],
+  image: ['image/webp', 'image/png', 'image/jpeg'],
+};
+const MEDIA_FILE_RE = /^(?!\/)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]{1,200}$/;
+
+function checkOwnId(id: string, p: string, own: string): void {
+  if (!id.startsWith(`${own}-`) || id.length === own.length + 1) fail(`${p}.id`, `must start with "${own}-"`);
+}
+
+function strList(raw: unknown, path: string, max: number, min = 0): void {
+  if (!Array.isArray(raw) || raw.length < min || raw.length > max || !raw.every(nonEmpty)) {
+    fail(path, `must be ${min}-${max} non-empty strings`);
+  }
+}
+
+function checkKanji(e: Record<string, unknown>, p: string): void {
+  strict(e, ['id', 'char', 'meanings', 'on', 'kun', 'tags', 'meta'], p);
+  if (typeof e.char !== 'string' || [...e.char].length !== 1) fail(`${p}.char`, 'must be exactly one character');
+  const want = `kj-${e.char.codePointAt(0)!.toString(16)}`;
+  if (e.id !== want) fail(`${p}.id`, `must be "${want}" for ${e.char}`);
+  strList(e.meanings, `${p}.meanings`, LIMITS.meanings, 1);
+  if (e.on !== undefined) strList(e.on, `${p}.on`, LIMITS.readings);
+  if (e.kun !== undefined) strList(e.kun, `${p}.kun`, LIMITS.readings);
+}
+
+function checkSentence(e: Record<string, unknown>, p: string, own: string): void {
+  strict(e, ['id', 'text', 'reading', 'translation', 'furigana', 'tags', 'meta'], p);
+  checkOwnId(e.id as string, p, own);
+  if (!nonEmpty(e.text) || e.text.length > LIMITS.text) fail(`${p}.text`, `must be 1-${LIMITS.text} characters`);
+  for (const f of ['reading', 'translation'] as const) {
+    if (e[f] !== undefined && (typeof e[f] !== 'string' || (e[f] as string).length > LIMITS.text)) {
+      fail(`${p}.${f}`, `must be a string of at most ${LIMITS.text} characters`);
+    }
+  }
+  if (e.furigana !== undefined) checkFurigana(e.furigana, `${p}.furigana`, e.text);
+}
+
+function checkMedia(e: Record<string, unknown>, p: string, own: string): void {
+  strict(e, ['id', 'kind', 'mime', 'file', 'bytes', 'tags', 'meta'], p);
+  checkOwnId(e.id as string, p, own);
+  if (e.kind !== 'audio' && e.kind !== 'image') fail(`${p}.kind`, 'must be audio or image');
+  if (typeof e.mime !== 'string' || !MEDIA_MIME[e.kind]!.includes(e.mime)) {
+    fail(`${p}.mime`, `must be one of ${MEDIA_MIME[e.kind]!.join(', ')} for ${e.kind}`);
+  }
+  if (typeof e.file !== 'string' || !MEDIA_FILE_RE.test(e.file)) {
+    fail(`${p}.file`, 'must be a relative path of 1-200 characters in [A-Za-z0-9._/-], without "..", "//" or a leading "/"');
+  }
+  if (!Number.isInteger(e.bytes) || (e.bytes as number) < 1 || (e.bytes as number) > LIMITS.mediaBytes) {
+    fail(`${p}.bytes`, `must be an integer from 1 to ${LIMITS.mediaBytes}`);
+  }
+}
+
+/** The declared media sizes together must stay under `max` bytes. */
+export function checkMediaTotal(sizes: readonly number[], max: number): void {
+  if (sizes.reduce((a, b) => a + b, 0) > max) fail('lexicon.media', `declared sizes total more than ${max} bytes`);
+}
+
 function table(raw: unknown, name: string, max: number): unknown[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) fail(`lexicon.${name}`, 'must be an array');
@@ -322,9 +380,10 @@ export function validateLexicon(raw: unknown, ctx: LexiconContext = {}): Lexicon
       check?.(e, p);
     });
   entity(words, 'words', 'word', (e, p) => checkWord(e, p, { own: source.id, ctx, legacy }));
-  entity(kanji, 'kanji', 'kanji');
-  entity(sentences, 'sentences', 'sentence');
-  entity(media, 'media', 'media');
+  entity(kanji, 'kanji', 'kanji', checkKanji);
+  entity(sentences, 'sentences', 'sentence', (e, p) => checkSentence(e, p, source.id));
+  entity(media, 'media', 'media', (e, p) => checkMedia(e, p, source.id));
+  checkMediaTotal((media as LexMedia[]).map((m) => m.bytes), LIMITS.mediaTotalBytes);
   return { format: FORMAT, version: VERSION, source, words, kanji, sentences, media, links } as unknown as Lexicon;
 }
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { LIMITS, parseLexicon, validateLexicon } from '../src/core/lexicon';
+import { LIMITS, checkMediaTotal, parseLexicon, validateLexicon } from '../src/core/lexicon';
 
 const source = (over: Record<string, unknown> = {}) => ({ id: 't', title: 'T', revision: 1, credits: [], ...over });
 const credit = (id: string, over: Record<string, unknown> = {}) => ({
@@ -225,5 +225,89 @@ describe('words', () => {
     badWord({ requires: { Conjugation: 'x' } }, '.requires:');
     badWord({ requires: { conjugation: 'U verbs' } }, '.requires.conjugation:');
     badWord({ requires: 'u-verbs' }, '.requires: must be an object');
+  });
+});
+
+describe('kanji', () => {
+  const k = (over: Record<string, unknown> = {}) => ({ id: 'kj-98df', char: '食', meanings: ['eat'], ...over });
+  const withK = (kj: unknown) => lex({ words: [], kanji: [kj] });
+  test('accepts a kanji with readings and tags', () => {
+    const kj = k({ on: ['ショク'], kun: ['た.べる'], tags: [{ t: 'grade:2', src: 't' }, { t: 'jlpt:n5', src: 't' }] });
+    expect(validateLexicon(withK(kj)).kanji[0]).toEqual(kj);
+  });
+  test('accepts an astral-plane kanji', () => {
+    expect(validateLexicon(withK(k({ id: 'kj-20b9f', char: '𠮟' }))).kanji).toHaveLength(1);
+  });
+  test('the id must be derived from the character', () => {
+    rejects(withK(k({ id: 'kj-98e0' })), 'lexicon.kanji[0].id: must be "kj-98df" for 食');
+  });
+  test.each(['', '食べ', 12, undefined])('char %j is rejected', (char) => {
+    rejects(withK(k({ char })), 'lexicon.kanji[0].char: must be exactly one character');
+  });
+  test.each([[undefined], [[]], [['']], [Array(21).fill('x')]])('meanings %j is rejected', (meanings) => {
+    rejects(withK(k({ meanings })), 'lexicon.kanji[0].meanings');
+  });
+  test('readings are string arrays of at most 20', () => {
+    rejects(withK(k({ on: [1] })), 'lexicon.kanji[0].on');
+    rejects(withK(k({ kun: Array(21).fill('x') })), 'lexicon.kanji[0].kun');
+  });
+  test('unknown key is named', () => rejects(withK(k({ strokes: 9 })), 'lexicon.kanji[0]: unknown key "strokes"'));
+});
+
+describe('sentences', () => {
+  const withS = (s: unknown) => lex({ sentences: [s] });
+  test('accepts a full sentence', () => {
+    const s = sentence('t-s1', { reading: 'たべます。', translation: 'I eat.', furigana: [['食', 'た'], ['べる。']] });
+    expect(validateLexicon(withS(s)).sentences[0]).toEqual(s);
+  });
+  test('the id must carry the source prefix', () => {
+    rejects(withS(sentence('s1')), 'lexicon.sentences[0].id: must start with "t-"');
+    rejects(withS(sentence('other-s1')), 'lexicon.sentences[0].id: must start with "t-"');
+  });
+  test.each([undefined, '', 'x'.repeat(1001)])('text %j is rejected', (text) => {
+    rejects(withS(sentence('t-s1', { text })), 'lexicon.sentences[0].text:');
+  });
+  test('reading is free text, but bounded', () => {
+    expect(validateLexicon(withS(sentence('t-s1', { reading: 'たべます。 「はい」！' }))).sentences).toHaveLength(1);
+    rejects(withS(sentence('t-s1', { reading: 'x'.repeat(1001) })), 'lexicon.sentences[0].reading:');
+    rejects(withS(sentence('t-s1', { translation: 7 })), 'lexicon.sentences[0].translation:');
+  });
+  test('furigana must spell the text, with kana readings', () => {
+    rejects(withS(sentence('t-s1', { furigana: [['食', 'た']] })), 'lexicon.sentences[0].furigana: bases "食" do not spell "食べる。"');
+    rejects(withS(sentence('t-s1', { furigana: [['食', 'ta'], ['べる。']] })), 'lexicon.sentences[0].furigana[0]:');
+  });
+  test('unknown key is named', () => rejects(withS(sentence('t-s1', { audio: 'x' })), 'lexicon.sentences[0]: unknown key "audio"'));
+});
+
+describe('media', () => {
+  const m = (over: Record<string, unknown> = {}) => ({ id: 't-a1', kind: 'audio', mime: 'audio/mpeg', file: 'audio/s1.mp3', bytes: 1000, ...over });
+  const withM = (media: unknown) => lex({ media: [media] });
+  test('accepts audio and image', () => {
+    expect(validateLexicon(withM(m())).media).toHaveLength(1);
+    expect(validateLexicon(withM(m({ id: 't-p1', kind: 'image', mime: 'image/webp', file: 'p/1.webp' }))).media).toHaveLength(1);
+  });
+  test('the id must carry the source prefix', () => {
+    rejects(withM(m({ id: 'a1' })), 'lexicon.media[0].id: must start with "t-"');
+  });
+  test.each([
+    [{ kind: 'video' }, '.kind:'],
+    [{ mime: 'image/svg+xml', kind: 'image' }, '.mime:'],
+    [{ kind: 'image' }, '.mime:'],
+    [{ bytes: 0 }, '.bytes:'],
+    [{ bytes: 1.5 }, '.bytes:'],
+    [{ bytes: 5_000_001 }, '.bytes:'],
+    [{ extra: 1 }, ': unknown key "extra"'],
+  ])('rejects %j', (over, msg) => {
+    rejects(withM(m(over)), `lexicon.media[0]${msg}`);
+  });
+  test.each(['../x.mp3', '/etc/x', 'a\\b.mp3', 'C:x.mp3', 'a//b.mp3', 'a/../b.mp3', '', 'x'.repeat(201), 'sp ace.mp3', 'data:audio/mpeg;base64,AAAA'])(
+    'file %j is rejected',
+    (file) => {
+      rejects(withM(m({ file })), 'lexicon.media[0].file:');
+    },
+  );
+  test('declared sizes are summed against a total limit', () => {
+    expect(() => checkMediaTotal([3, 4], 7)).not.toThrow();
+    expect(() => checkMediaTotal([3, 5], 7)).toThrow('lexicon.media: declared sizes total more than 7 bytes');
   });
 });
