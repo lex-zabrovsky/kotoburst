@@ -100,9 +100,9 @@
       }
     ],
     "question": {
-      "prompt": "Make たべる polite negative (the ません form).",
+      "prompt": "Make ねる polite negative (the ません form).",
       "answers": [
-        "たべません"
+        "ねません"
       ],
       "hint": "Drop る, then add ません."
     }
@@ -133,11 +133,11 @@
       }
     ],
     "question": {
-      "prompt": "What is the ます stem of のむ? (the part before ます)",
+      "prompt": "What is the ます stem of かく? (the part before ます)",
       "answers": [
-        "のみ"
+        "かき"
       ],
-      "hint": "む moves to the い-row: む becomes み."
+      "hint": "く moves to the い-row: く becomes き."
     }
   },
   {
@@ -250,24 +250,36 @@
       }
     ],
     "question": {
-      "prompt": "Make かう polite (the ます form).",
+      "prompt": "Make ならう polite (the ます form).",
       "answers": [
-        "かいます"
+        "ならいます"
       ],
       "hint": "う moves to the い-row: う becomes い."
     }
   },
   {
     "id": "irregulars",
-    "title": "Two irregular verbs",
+    "title": "Irregular verbs",
     "explainer": [
       {
         "type": "p",
-        "text": "Two verbs fit neither shape: する gives し, and くる gives き. Memorise these two as exceptions."
+        "text": "Most verbs follow one of the two shapes. A few don't, and you learn those by heart."
+      },
+      {
+        "type": "p",
+        "text": "In the ます form the everyday irregulars are する (gives し) and くる (gives き)."
       },
       {
         "type": "aside",
         "text": "Anything ending in する follows suit: べんきょうする becomes べんきょうします. In romaji the two are s-uru and k-uru."
+      },
+      {
+        "type": "p",
+        "text": "A handful of honorific verbs bend the rule differently: いらっしゃる, おっしゃる, なさる, くださる and ござる take い where you would expect り. いらっしゃる becomes いらっしゃいます, not いらっしゃります."
+      },
+      {
+        "type": "aside",
+        "text": "You will meet them in polite speech and customer service. They look like u-verbs ending in る, but the stem takes い."
       }
     ],
     "examples": [
@@ -282,14 +294,20 @@
         "jp": "友達が来ます。",
         "reading": "ともだちが きます。",
         "en": "A friend is coming."
+      },
+      {
+        "type": "example",
+        "jp": "先生がいらっしゃいます。",
+        "reading": "せんせいが いらっしゃいます。",
+        "en": "The teacher is here."
       }
     ],
     "question": {
-      "prompt": "Make くる polite (the ます form).",
+      "prompt": "Make さんぽする polite (the ます form).",
       "answers": [
-        "きます"
+        "さんぽします"
       ],
-      "hint": "くる gives き."
+      "hint": "Anything ending in する follows suit: する becomes し."
     }
   },
   {
@@ -322,9 +340,9 @@
       }
     ],
     "question": {
-      "prompt": "かえる ends in る but is a u-verb. Make it polite.",
+      "prompt": "はいる ends in る but is a u-verb. Make it polite.",
       "answers": [
-        "かえります"
+        "はいります"
       ],
       "hint": "u-verb: る becomes り."
     }

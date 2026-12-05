@@ -117,7 +117,7 @@ test('reading sections that unlock nothing does not offer a dead-end mission', a
   await expect(page.getByTestId('unlock-hint')).toContainText('ru-verbs');
   await page.getByRole('link', { name: '← Hub' }).click();
   await expect(page.getByTestId('mission-locked')).toContainText('ru-verbs');
-  await expect(page.getByTestId('mission-locked')).toContainText('irregular');
+  await expect(page.getByTestId('mission-locked')).toContainText(/irregular/i);
   await expect(page.getByRole('button', { name: 'Mission' })).toBeDisabled();
 });
 
@@ -410,7 +410,7 @@ test.describe('topic card accessibility and feedback', () => {
     await expect(page.getByRole('checkbox', { name: /ru-verbs/ })).toHaveCount(1);
     await expect(page.getByRole('checkbox', { name: /u-verbs/ })).toHaveCount(2); // u-verbs and ru-verbs titles both contain it
     await expect(page.getByRole('textbox', { name: /Make みる polite/ })).toHaveCount(1);
-    await expect(page.getByRole('textbox', { name: /Make かう polite/ })).toHaveCount(1);
+    await expect(page.getByRole('textbox', { name: /Make ならう polite/ })).toHaveCount(1);
   });
 
   test('a wrong answer is announced through a status region', async ({ page }) => {

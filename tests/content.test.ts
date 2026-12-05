@@ -4,6 +4,7 @@ import { bundledSource } from '../src/content/bundled';
 import { conjugate } from '../src/activities/conjugation/rules';
 import { CUES } from '../src/ui/cues';
 import { checkLessonAnswer } from '../src/core/lesson';
+import { normalizeAnswer } from '../src/core/japanese';
 
 const item = (id: string, over: Record<string, unknown> = {}) => ({
   id, reading: 'たべる', meaning: 'to eat', group: 'ru', requires: 'ru-verbs', ...over,
@@ -30,6 +31,36 @@ describe('bundled conjugation content', () => {
   test('lesson sections are the six planned, in order', async () => {
     const ids = (await bundledSource.lessons('conjugation')).map((s) => s.id);
     expect(ids).toEqual(['intro', 'stems', 'ru-verbs', 'u-verbs', 'irregulars', 'which-group']);
+  });
+  test('no question answer is visible in its own section examples', async () => {
+    for (const sec of await bundledSource.lessons('conjugation')) {
+      for (const a of sec.question?.answers ?? []) {
+        const na = normalizeAnswer(a);
+        for (const ex of sec.examples) {
+          expect(normalizeAnswer(ex.jp), `${sec.id}: ${a} in jp`).not.toContain(na);
+          expect(normalizeAnswer(ex.reading), `${sec.id}: ${a} in reading`).not.toContain(na);
+        }
+      }
+    }
+  });
+  test('questions are the planned ones', async () => {
+    const qs = (await bundledSource.lessons('conjugation')).map((s) => [s.id, s.question?.prompt, s.question?.answers[0], s.question?.hint]);
+    expect(qs).toEqual([
+      ['intro', 'Make ねる polite negative (the ません form).', 'ねません', 'Drop る, then add ません.'],
+      ['stems', 'What is the ます stem of かく? (the part before ます)', 'かき', 'く moves to the い-row: く becomes き.'],
+      ['ru-verbs', 'Make みる polite (the ます form).', 'みます', 'Drop る, then add ます.'],
+      ['u-verbs', 'Make ならう polite (the ます form).', 'ならいます', 'う moves to the い-row: う becomes い.'],
+      ['irregulars', 'Make さんぽする polite (the ます form).', 'さんぽします', 'Anything ending in する follows suit: する becomes し.'],
+      ['which-group', 'はいる ends in る but is a u-verb. Make it polite.', 'はいります', 'u-verb: る becomes り.'],
+    ]);
+  });
+  test('irregular verbs card covers more than two verbs', async () => {
+    const sec = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'irregulars')!;
+    expect(sec.title).toBe('Irregular verbs');
+    const text = sec.explainer.map((b) => (b.type === 'table' ? '' : b.text)).join('\n');
+    expect(text).not.toContain('Two');
+    expect(text).toContain('いらっしゃる');
+    expect(text).toContain('いらっしゃいます');
   });
   test('group tags agree with conjugation (catches mis-tagged verbs)', async () => {
     const d = await bundledSource.deck('conjugation');
