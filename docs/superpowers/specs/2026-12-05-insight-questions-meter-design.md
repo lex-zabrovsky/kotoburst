@@ -15,18 +15,18 @@ Owner feedback from testing slice 3:
 
 **Insight panel [call]:** a non-tickable "Insight" panel directly under the page title, above the mission-setup panel and the topic cards. Content: *u → i: the final u-row sound becomes its i-row sound, so く becomes き, む becomes み…*, with the existing nine-row table. It is not a lesson section: it has no tick, no question and no effect on unlocking. The u-verbs card keeps its own explanation of why the bridge exists and points back to the insight. Insights live in `content/conjugation/insights.json` and are read through an optional `ContentSource.insights(activityId)`.
 
-**Collision-free questions:** every section's question uses a verb that appears in none of that section's examples, and a test enforces it (no accepted answer, normalized, appears in any example's `reading` or `jp` of the same section). New questions:
+**Collision-free questions:** every section's question uses a verb that appears in none of that section's examples, and a test enforces it (no accepted answer, normalized, appears in any example's `reading` or `jp` of the same section, nor in a cell of any insight table). New questions:
 
 | section | prompt | answer | hint |
 |---|---|---|---|
 | intro | Make ねる polite negative (the ません form). | ねません | Drop る, then add ません. |
 | stems | What is the ます stem of かく? (the part before ます) | かき | く moves to the い-row: く becomes き. |
 | ru-verbs | (unchanged) Make みる polite (the ます form). | みます | Drop る, then add ます. |
-| u-verbs | Make はなす polite (the ます form). | はなします | す moves to the い-row: す becomes し. |
+| u-verbs | Make ならう polite (the ます form). | ならいます | う moves to the い-row: う becomes い. |
 | irregulars | Make さんぽする polite (the ます form). | さんぽします | Anything ending in する follows suit: する becomes し. |
 | which-group | はいる ends in る but is a u-verb. Make it polite. | はいります | u-verb: る becomes り. |
 
-ねる, かく, さんぽする and はいる are not in the 10-verb deck; questions are not required to use deck verbs **[call]**.
+ねる, かく, ならう, さんぽする and はいる are not in the 10-verb deck (ならう was chosen over はなす because はなす → はなします is a row of the insight table); questions are not required to use deck verbs **[call]**.
 
 **Irregular verbs:** the card is retitled "Irregular verbs" and reworded: in the ます form the everyday irregulars are する and くる; anything ending in する follows suit (べんきょうする); and a handful of honorific verbs bend the rule differently: いらっしゃる, おっしゃる, なさる, くださる, ござる take い instead of り (いらっしゃいます, おっしゃいます, なさいます, くださいます, ございます). The section id stays `irregulars`. The deck still tags only する and くる as `irr`.
 
