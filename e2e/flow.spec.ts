@@ -169,3 +169,26 @@ test('hub: honest empty dashboard, then real numbers, and app settings are secti
   await expect(page.getByRole('heading', { name: 'Session' })).toBeVisible();
   await expect(page.getByText('Progress is saved on this device.')).toBeVisible();
 });
+
+test('no horizontal overflow at phone width on hub, briefing and mission', async ({ page }) => {
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await page.addInitScript(() =>
+    localStorage.setItem('kotoburst-settings', JSON.stringify({ forms: { pos: true, neg: true, past: true, pneg: true } })),
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('stats')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await page.goto('/#/briefing/conjugation');
+  await expect(page.locator('[data-section="intro"] [data-testid="example"]').first()).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await startMission(page); // all four endings on: the longest command text
+  for (let i = 0; i < 4; i++) {
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await page.getByTestId('answer').fill('ちがう');
+    await page.getByTestId('answer').press('Enter');
+    await expect(page.getByTestId('check')).toBeEnabled({ timeout: 4000 });
+    await page.getByTestId('check').click();
+  }
+});
