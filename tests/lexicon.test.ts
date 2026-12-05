@@ -159,3 +159,71 @@ describe('meta', () => {
     rejects(withMeta(meta), `lexicon.words[0].${msg}`);
   });
 });
+
+describe('words', () => {
+  const one = (over: Record<string, unknown>, ctx?: Parameters<typeof validateLexicon>[1]) =>
+    validateLexicon(lex({ words: [word('jm1358280', over)] }), ctx);
+  const badWord = (over: Record<string, unknown>, msg: string, ctx?: Parameters<typeof validateLexicon>[1]) =>
+    expect(() => one(over, ctx)).toThrow(`lexicon.words[0]${msg}`);
+
+  test('accepts a full word', () => {
+    const w = {
+      written: '食べる', furigana: [['食', 'た'], ['べる']], alt: [{ written: '喰べる', reading: 'たべる' }, { reading: 'たべる' }],
+      legacyIds: ['t:taberu'], requires: { conjugation: 'ru-verbs' },
+    };
+    expect(one(w).words[0]).toMatchObject(w);
+  });
+  test('accepts an own-source id, a katakana word and the long-vowel mark', () => {
+    expect(validateLexicon(lex({ words: [word('t-taberu')] })).words).toHaveLength(1);
+    expect(one({ reading: 'バナナ', written: 'バナナ', furigana: [['バナナ']] }).words).toHaveLength(1);
+    expect(one({ reading: 'コーヒー' }).words).toHaveLength(1);
+  });
+  test.each(['jm', 'jm1.2', 'jmx', 'other-x', 't', 'kj-98df'])('id %s is not a word id of this file', (id) => {
+    expect(() => validateLexicon(lex({ words: [word(id)] }))).toThrow('lexicon.words[0].id:');
+  });
+  test('the id error says what is allowed', () => {
+    expect(() => validateLexicon(lex({ words: [word('other-x')] }))).toThrow('must be jm<digits> or start with "t-"');
+  });
+  test('unknown key is named', () => badWord({ requries: {} }, ': unknown key "requries"'));
+  test.each([undefined, '', 'taberu', 'たべ る', 'たべる。', 'た'.repeat(65)])('reading %j is rejected', (reading) => {
+    badWord({ reading }, '.reading:');
+  });
+  test.each([[undefined], [[]], [['']], [Array(21).fill('x')], [['x'.repeat(201)]], ['to eat']])('glosses %j is rejected', (glosses) => {
+    badWord({ glosses }, '.glosses');
+  });
+  test('written must be a non-empty string', () => badWord({ written: '' }, '.written:'));
+  test('furigana needs written', () => badWord({ furigana: [['食', 'た']] }, '.furigana: needs written'));
+  test('furigana bases must spell written', () => {
+    badWord({ written: '食べる', furigana: [['食', 'た'], ['べ']] }, '.furigana: bases "食べ" do not spell "食べる"');
+  });
+  test('furigana segment shape and kana', () => {
+    badWord({ written: '食べる', furigana: [['食', 'た', 'x'], ['べる']] }, '.furigana[0]:');
+    badWord({ written: '食べる', furigana: [['食', 'ta'], ['べる']] }, '.furigana[0]:');
+    badWord({ written: '食べる', furigana: 'x' }, '.furigana: must be an array');
+  });
+  test('furigana readings must spell the reading', () => {
+    badWord({ written: '食べる', furigana: [['食', 'たん'], ['べる']] }, '.furigana: readings spell "たんべる" but reading is "たべる"');
+  });
+  test('alt is limited and holds kana readings', () => {
+    badWord({ alt: Array(17).fill({ reading: 'たべる' }) }, '.alt: at most 16');
+    badWord({ alt: [{ reading: 'taberu' }] }, '.alt[0].reading:');
+    badWord({ alt: [{ reading: 'たべる', extra: 1 }] }, '.alt[0]: unknown key "extra"');
+  });
+  test('legacy ids look like <source>:<id> and are unique across the file', () => {
+    badWord({ legacyIds: ['taberu'] }, '.legacyIds[0]:');
+    badWord({ legacyIds: ['core:Taberu'] }, '.legacyIds[0]:');
+    badWord({ legacyIds: ['core:a', 'core:a'] }, '.legacyIds[1]: duplicate legacy id "core:a"');
+    const l = lex({ words: [word('jm1', { legacyIds: ['core:a'] }), word('jm2', { legacyIds: ['core:a'] })] });
+    expect(() => validateLexicon(l)).toThrow('lexicon.words[1].legacyIds[0]: duplicate legacy id "core:a"');
+  });
+  test('requires is shape-checked alone and cross-checked with section ids', () => {
+    const ctx = { sections: { conjugation: ['u-verbs', 'ru-verbs'] } };
+    expect(one({ requires: { conjugation: 'u-verbs' } }, ctx).words).toHaveLength(1);
+    badWord({ requires: { conjugation: 'u-verb' } }, '.requires.conjugation: unknown section "u-verb"', ctx);
+    badWord({ requires: { kanji: 'x' } }, '.requires.kanji: unknown activity "kanji"', ctx);
+    expect(one({ requires: { whatever: 'x' } }).words).toHaveLength(1);
+    badWord({ requires: { Conjugation: 'x' } }, '.requires:');
+    badWord({ requires: { conjugation: 'U verbs' } }, '.requires.conjugation:');
+    badWord({ requires: 'u-verbs' }, '.requires: must be an object');
+  });
+});

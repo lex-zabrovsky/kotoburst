@@ -1,3 +1,4 @@
+import { normalizeAnswer } from './japanese';
 import { fail, isObj, nonEmpty, validId, ID_RE } from './validate';
 
 /**
@@ -206,6 +207,85 @@ function checkMeta(raw: unknown, path: string): Meta {
   return raw as Meta;
 }
 
+/** Hiragana, katakana, the long-vowel mark, the middle dot and the iteration marks. */
+const KANA = /^[\u3041-\u3096\u30A1-\u30FA\u30FC\u30FB\u309D\u309E\u30FD\u30FE]+$/;
+const isKana = (x: unknown): x is string => typeof x === 'string' && x.length <= LIMITS.form && KANA.test(x);
+const WORD_ID_RE = /^jm\d+$/;
+const LEGACY_RE = /^[a-z0-9]{1,24}:[a-z0-9][a-z0-9_-]{0,63}$/;
+const fold = (s: string) => normalizeAnswer(s);
+
+/** Segments `[base]` or `[base, kana]`; the bases joined must spell `spelled`. */
+function checkFurigana(raw: unknown, path: string, spelled: string): Segments {
+  if (!Array.isArray(raw)) fail(path, 'must be an array');
+  raw.forEach((seg: unknown, i: number) => {
+    const sp = `${path}[${i}]`;
+    if (!Array.isArray(seg) || seg.length < 1 || seg.length > 2 || !nonEmpty(seg[0])) {
+      fail(sp, 'must be [base] or [base, reading]');
+    }
+    if (seg.length === 2 && !isKana(seg[1])) fail(sp, 'reading must be kana');
+  });
+  const bases = (raw as string[][]).map((s) => s[0]).join('');
+  if (bases !== spelled) fail(path, `bases "${bases}" do not spell "${spelled}"`);
+  return raw as Segments;
+}
+
+function checkWord(e: Record<string, unknown>, p: string, o: { own: string; ctx: LexiconContext; legacy: Set<string> }): void {
+  strict(e, ['id', 'reading', 'written', 'furigana', 'alt', 'glosses', 'tags', 'requires', 'legacyIds', 'meta'], p);
+  const id = e.id as string;
+  if (!WORD_ID_RE.test(id) && !(id.startsWith(`${o.own}-`) && id.length > o.own.length + 1)) {
+    fail(`${p}.id`, `must be jm<digits> or start with "${o.own}-"`);
+  }
+  if (!isKana(e.reading)) fail(`${p}.reading`, 'must be kana (up to 64 characters)');
+  if (e.written !== undefined && (!nonEmpty(e.written) || e.written.length > LIMITS.form)) {
+    fail(`${p}.written`, `must be a non-empty string of at most ${LIMITS.form} characters`);
+  }
+  if (e.furigana !== undefined) {
+    if (e.written === undefined) fail(`${p}.furigana`, 'needs written');
+    const segs = checkFurigana(e.furigana, `${p}.furigana`, e.written as string);
+    const spelled = segs.map((s) => s[1] ?? s[0]).join('');
+    if (fold(spelled) !== fold(e.reading)) fail(`${p}.furigana`, `readings spell "${spelled}" but reading is "${e.reading}"`);
+  }
+  if (e.alt !== undefined) {
+    if (!Array.isArray(e.alt)) fail(`${p}.alt`, 'must be an array');
+    if (e.alt.length > LIMITS.alt) fail(`${p}.alt`, `at most ${LIMITS.alt}`);
+    e.alt.forEach((a: unknown, i: number) => {
+      const ap = `${p}.alt[${i}]`;
+      if (!isObj(a)) fail(ap, 'must be an object');
+      strict(a, ['written', 'reading'], ap);
+      if (!isKana(a.reading)) fail(`${ap}.reading`, 'must be kana');
+      if (a.written !== undefined && (!nonEmpty(a.written) || a.written.length > LIMITS.form)) fail(`${ap}.written`, 'must be a non-empty string');
+    });
+  }
+  const g = e.glosses;
+  if (!Array.isArray(g) || g.length < 1 || g.length > LIMITS.glosses || !g.every(nonEmpty)) {
+    fail(`${p}.glosses`, `must be 1-${LIMITS.glosses} non-empty strings`);
+  }
+  g.forEach((x: string, i: number) => {
+    if (x.length > LIMITS.gloss) fail(`${p}.glosses[${i}]`, `at most ${LIMITS.gloss} characters`);
+  });
+  if (e.requires !== undefined) {
+    if (!isObj(e.requires)) fail(`${p}.requires`, 'must be an object');
+    for (const [act, sec] of Object.entries(e.requires)) {
+      if (!ID_RE.test(act)) fail(`${p}.requires`, `activity "${act}" ${ID_RULE}`);
+      if (!validId(sec)) fail(`${p}.requires.${act}`, ID_RULE);
+      const known = o.ctx.sections;
+      if (known) {
+        if (!known[act]) fail(`${p}.requires.${act}`, `unknown activity "${act}"`);
+        if (!known[act]!.includes(sec)) fail(`${p}.requires.${act}`, `unknown section "${sec}"`);
+      }
+    }
+  }
+  if (e.legacyIds !== undefined) {
+    if (!Array.isArray(e.legacyIds)) fail(`${p}.legacyIds`, 'must be an array');
+    e.legacyIds.forEach((l: unknown, i: number) => {
+      const lp = `${p}.legacyIds[${i}]`;
+      if (typeof l !== 'string' || !LEGACY_RE.test(l)) fail(lp, 'must look like <source>:<id>');
+      if (o.legacy.has(l)) fail(lp, `duplicate legacy id "${l}"`);
+      o.legacy.add(l);
+    });
+  }
+}
+
 function table(raw: unknown, name: string, max: number): unknown[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) fail(`lexicon.${name}`, 'must be an array');
@@ -213,7 +293,7 @@ function table(raw: unknown, name: string, max: number): unknown[] {
   return raw;
 }
 
-export function validateLexicon(raw: unknown, _ctx: LexiconContext = {}): Lexicon {
+export function validateLexicon(raw: unknown, ctx: LexiconContext = {}): Lexicon {
   if (!isObj(raw)) fail('lexicon', 'must be an object');
   strict(raw, ['format', 'version', 'source', 'words', 'kanji', 'sentences', 'media', 'links'], 'lexicon');
   if (raw.format !== FORMAT) fail('lexicon.format', `must be "${FORMAT}"`);
@@ -229,7 +309,8 @@ export function validateLexicon(raw: unknown, _ctx: LexiconContext = {}): Lexico
   }
   const ids = new Set<string>();
   const srcIds = new Set([source.id, ...source.credits.map((c) => c.id)]);
-  const entity = (list: unknown[], name: string, kind: Kind) =>
+  const legacy = new Set<string>();
+  const entity = (list: unknown[], name: string, kind: Kind, check?: (e: Record<string, unknown>, p: string) => void) =>
     list.forEach((e, i) => {
       const p = `lexicon.${name}[${i}]`;
       if (!isObj(e)) fail(p, 'must be an object');
@@ -238,8 +319,9 @@ export function validateLexicon(raw: unknown, _ctx: LexiconContext = {}): Lexico
       ids.add(e.id);
       if (e.tags !== undefined) checkTags(e.tags, `${p}.tags`, kind, srcIds);
       if (e.meta !== undefined) checkMeta(e.meta, `${p}.meta`);
+      check?.(e, p);
     });
-  entity(words, 'words', 'word');
+  entity(words, 'words', 'word', (e, p) => checkWord(e, p, { own: source.id, ctx, legacy }));
   entity(kanji, 'kanji', 'kanji');
   entity(sentences, 'sentences', 'sentence');
   entity(media, 'media', 'media');
