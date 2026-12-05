@@ -1,5 +1,5 @@
 import { normalizeAnswer } from './japanese';
-import { fail, isObj, nonEmpty, validId, ID_RE } from './validate';
+import { fail, ID_RE, ID_RULE, isObj, nonEmpty, validId } from './validate';
 
 /**
  * The lexicon file format: words, kanji, sentences and media joined by typed links.
@@ -117,7 +117,6 @@ export interface LexiconContext {
   sections?: Record<string, readonly string[]>;
 }
 
-const ID_RULE = 'must match [a-z0-9][a-z0-9_-]{0,63}';
 const SOURCE_ID_RE = /^[a-z0-9]{1,24}$/;
 const RESERVED_SOURCES = ['jm', 'kj'];
 const HTTPS_RE = /^https:\/\/\S+$/;

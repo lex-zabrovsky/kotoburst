@@ -224,3 +224,27 @@ describe('validateInsights', () => {
     expect(() => validateInsights([ins({ body: [{ type: 'example', jp: 'a', reading: 'b', en: 'c' }] })])).toThrow(/insights\[0\]\.body\[0\]\.type/);
   });
 });
+
+describe('ids are safe inside card and progress ids', () => {
+  const rule = 'must match [a-z0-9][a-z0-9_-]{0,63}';
+  const lesson = (id: string) => ({ id, title: 'T', explainer: [], examples: [] });
+  const insight = (id: string) => ({ id, title: 'T', body: [] });
+
+  test.each(['My Deck', 'a.b', 'a:b', 'A', 'a\tb'])('deck id %j is rejected', (id) => {
+    expect(() => validateDeck(deck({ id }))).toThrow(`deck.id: ${rule}`);
+  });
+  test.each(['a.b', 'a:b', 'A', 'a\tb', 'taberu '])('item id %j is rejected', (id) => {
+    expect(() => validateDeck(deck({ items: [item(id)] }))).toThrow(`deck.items[0].id: ${rule}`);
+  });
+  test.each(['u verbs', 'a:b', 'A'])('lesson id %j is rejected', (id) => {
+    expect(() => validateLessons([lesson(id)])).toThrow(`lessons[0].id: ${rule}`);
+  });
+  test.each(['u:to', 'a.b', 'A'])('insight id %j is rejected', (id) => {
+    expect(() => validateInsights([insight(id)])).toThrow(`insights[0].id: ${rule}`);
+  });
+  test('ordinary ids still pass', () => {
+    expect(validateDeck(deck({ id: 'conjugation-core', items: [item('taberu')] })).items).toHaveLength(1);
+    expect(validateLessons([lesson('u-verbs')])).toHaveLength(1);
+    expect(validateInsights([insight('u-to-i')])).toHaveLength(1);
+  });
+});

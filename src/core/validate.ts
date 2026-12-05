@@ -12,3 +12,5 @@ export const strArray = (x: unknown): x is string[] => Array.isArray(x) && x.eve
  */
 export const ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 export const validId = (x: unknown): x is string => typeof x === 'string' && ID_RE.test(x);
+/** The reason shown when an id is rejected. */
+export const ID_RULE = 'must match [a-z0-9][a-z0-9_-]{0,63}';
