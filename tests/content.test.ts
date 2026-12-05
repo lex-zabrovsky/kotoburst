@@ -3,6 +3,7 @@ import { validateDeck, validateLessons, type Deck } from '../src/core/content';
 import { bundledSource } from '../src/content/bundled';
 import { conjugate } from '../src/activities/conjugation/rules';
 import { CUES } from '../src/ui/cues';
+import { checkLessonAnswer } from '../src/core/lesson';
 
 const item = (id: string, over: Record<string, unknown> = {}) => ({
   id, reading: 'たべる', meaning: 'to eat', group: 'ru', requires: 'ru-verbs', ...over,
@@ -65,64 +66,90 @@ describe('validateDeck', () => {
   });
 });
 
+const ex = (over: Record<string, unknown> = {}) => ({ type: 'example', jp: '水を飲みます。', reading: 'みずを のみます。', en: 'I drink water.', ...over });
+const sec = (over: Record<string, unknown> = {}) => ({ id: 's', title: 'T', explainer: [{ type: 'p', text: 'hi' }], examples: [ex()], ...over });
+
 describe('validateLessons', () => {
-  const ok = [{ id: 's', title: 'T', blocks: [{ type: 'p', text: 'hi' }, { type: 'table', head: ['a'], rows: [['b']] }] }];
-  test('accepts well-formed lessons', () => {
-    expect(validateLessons(ok)).toHaveLength(1);
+  test('accepts a well-formed section with a table and a question', () => {
+    const ok = sec({
+      explainer: [{ type: 'p', text: 'hi' }, { type: 'table', head: ['a'], rows: [['b']] }],
+      question: { prompt: 'q?', answers: ['みます'], hint: 'h' },
+    });
+    expect(validateLessons([ok])).toHaveLength(1);
   });
-  test('rejects duplicate section ids and bad block types', () => {
-    expect(() => validateLessons([...ok, ...ok])).toThrow(/\[1\]\.id/);
-    expect(() => validateLessons([{ id: 's', title: 'T', blocks: [{ type: 'zzz', text: 'x' }] }])).toThrow(/blocks\[0\]\.type/);
+  test('rejects duplicate section ids and unknown explainer block types', () => {
+    expect(() => validateLessons([sec(), sec()])).toThrow(/\[1\]\.id/);
+    expect(() => validateLessons([sec({ explainer: [{ type: 'zzz', text: 'x' }] })])).toThrow(/explainer\[0\]\.type/);
+  });
+  test('an example may not live in the explainer', () => {
+    expect(() => validateLessons([sec({ explainer: [ex()] })])).toThrow(/explainer\[0\]\.type/);
+  });
+  test('examples and explainer must be arrays', () => {
+    expect(() => validateLessons([sec({ examples: 'no' })])).toThrow(/examples/);
+    expect(() => validateLessons([sec({ explainer: undefined })])).toThrow(/explainer/);
   });
 });
 
 describe('example blocks', () => {
-  const section = (block: unknown) => [{ id: 's', title: 'T', blocks: [block] }];
-  test('validateLessons accepts a well-formed example, with or without a cue', () => {
-    const ex = { type: 'example', jp: '水を飲みます。', reading: 'みずを のみます。', en: 'I drink water.' };
-    expect(validateLessons(section(ex))).toHaveLength(1);
-    expect(validateLessons(section({ ...ex, cue: 'conj.pos' }))).toHaveLength(1);
+  test('accepts an example with or without a cue', () => {
+    expect(validateLessons([sec({ examples: [ex(), ex({ cue: 'conj.pos' })] })])).toHaveLength(1);
   });
   test.each(['jp', 'reading', 'en'])('rejects an example with an empty %s', (field) => {
-    const ex = { type: 'example', jp: 'あ', reading: 'あ', en: 'a', [field]: '' };
-    expect(() => validateLessons(section(ex))).toThrow(new RegExp(`blocks\\[0\\]\\.${field}`));
+    expect(() => validateLessons([sec({ examples: [ex({ [field]: '' })] })])).toThrow(new RegExp(`examples\\[0\\]\\.${field}`));
   });
-  test('bundled lessons: every section has at least one example', async () => {
+  test('bundled lessons: every section has at least one example and a question', async () => {
     for (const s of await bundledSource.lessons('conjugation')) {
-      expect(s.blocks.filter((b) => b.type === 'example').length, s.id).toBeGreaterThanOrEqual(1);
+      expect(s.examples.length, s.id).toBeGreaterThanOrEqual(1);
+      expect(s.question, s.id).toBeDefined();
     }
   });
   test('intro has one example per ending, in order, each with its cue', async () => {
     const intro = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'intro')!;
-    const cues = intro.blocks.flatMap((b) => (b.type === 'example' ? [b.cue] : []));
-    expect(cues).toEqual(['conj.pos', 'conj.neg', 'conj.past', 'conj.pneg']);
+    expect(intro.examples.map((e) => e.cue)).toEqual(['conj.pos', 'conj.neg', 'conj.past', 'conj.pneg']);
   });
   test('every example cue exists and every Japanese sentence ends with 。', async () => {
     for (const s of await bundledSource.lessons('conjugation')) {
-      for (const b of s.blocks) {
-        if (b.type !== 'example') continue;
-        if (b.cue) expect(CUES[b.cue], `${s.id}: ${b.cue}`).toBeDefined();
-        expect(b.jp.endsWith('。'), b.jp).toBe(true);
-        expect(b.reading.endsWith('。'), b.reading).toBe(true);
+      for (const e of s.examples) {
+        if (e.cue) expect(CUES[e.cue], `${s.id}: ${e.cue}`).toBeDefined();
+        expect(e.jp.endsWith('。'), e.jp).toBe(true);
+        expect(e.reading.endsWith('。'), e.reading).toBe(true);
       }
     }
   });
 });
 
 describe('table cues', () => {
-  const table = (extra: Record<string, unknown>) => [
-    { id: 's', title: 'T', blocks: [{ type: 'table', head: ['a'], rows: [['x'], ['y']], ...extra }] },
-  ];
+  const table = (extra: Record<string, unknown>) =>
+    sec({ explainer: [{ type: 'table', head: ['a'], rows: [['x'], ['y']], ...extra }] });
   test('a table may carry one cue (or null) per row', () => {
-    expect(validateLessons(table({ cues: ['conj.pos', null] }))).toHaveLength(1);
+    expect(validateLessons([table({ cues: ['conj.pos', null] })])).toHaveLength(1);
   });
   test('cues must match the row count and be strings or null', () => {
-    expect(() => validateLessons(table({ cues: ['conj.pos'] }))).toThrow(/blocks\[0\]\.cues/);
-    expect(() => validateLessons(table({ cues: ['conj.pos', 3] }))).toThrow(/blocks\[0\]\.cues/);
+    expect(() => validateLessons([table({ cues: ['conj.pos'] })])).toThrow(/explainer\[0\]\.cues/);
+    expect(() => validateLessons([table({ cues: ['conj.pos', 3] })])).toThrow(/explainer\[0\]\.cues/);
   });
   test('the intro endings table shows each ending its cue, in row order', async () => {
     const intro = (await bundledSource.lessons('conjugation')).find((s) => s.id === 'intro')!;
-    const t = intro.blocks.find((b) => b.type === 'table');
+    const t = intro.explainer.find((b) => b.type === 'table');
     expect(t && t.type === 'table' ? t.cues : undefined).toEqual(['conj.pos', 'conj.neg', 'conj.past', 'conj.pneg']);
+  });
+});
+
+describe('questions', () => {
+  test('a question needs a prompt and at least one non-empty answer; the hint is optional', () => {
+    expect(validateLessons([sec({ question: { prompt: 'q?', answers: ['あ'] } })])).toHaveLength(1);
+    expect(() => validateLessons([sec({ question: { prompt: '', answers: ['あ'] } })])).toThrow(/question\.prompt/);
+    expect(() => validateLessons([sec({ question: { prompt: 'q?', answers: [] } })])).toThrow(/question\.answers/);
+    expect(() => validateLessons([sec({ question: { prompt: 'q?', answers: [''] } })])).toThrow(/question\.answers/);
+    expect(() => validateLessons([sec({ question: { prompt: 'q?', answers: ['あ'], hint: 3 } })])).toThrow(/question\.hint/);
+  });
+  test('the six section ids are unchanged, so stored completions stay valid', async () => {
+    const ids = (await bundledSource.lessons('conjugation')).map((s) => s.id);
+    expect(ids).toEqual(['intro', 'stems', 'ru-verbs', 'u-verbs', 'irregulars', 'which-group']);
+  });
+  test('every bundled question accepts its own listed answers', async () => {
+    for (const s of await bundledSource.lessons('conjugation')) {
+      for (const a of s.question!.answers) expect(checkLessonAnswer(s.question!, a), `${s.id}: ${a}`).toBe(true);
+    }
   });
 });

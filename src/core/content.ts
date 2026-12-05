@@ -17,15 +17,31 @@ export interface Deck {
   items: Item[];
 }
 
-export type Block =
-  | { type: 'p' | 'aside' | 'h'; text: string }
-  | { type: 'table'; head: string[]; rows: string[][]; cues?: (string | null)[] }
-  | { type: 'example'; jp: string; reading: string; en: string; cue?: string };
+export type TextBlock = { type: 'p' | 'aside' | 'h'; text: string };
+export type TableBlock = { type: 'table'; head: string[]; rows: string[][]; cues?: (string | null)[] };
+export interface ExampleBlock {
+  type: 'example';
+  jp: string;
+  reading: string;
+  en: string;
+  cue?: string;
+}
+/** Anything the lesson renderer can draw. */
+export type Block = TextBlock | TableBlock | ExampleBlock;
+
+/** A typed-answer check at the end of a topic. Answers are compared after `normalizeAnswer`. */
+export interface Question {
+  prompt: string;
+  answers: string[];
+  hint?: string;
+}
 
 export interface LessonSection {
   id: string;
   title: string;
-  blocks: Block[];
+  explainer: (TextBlock | TableBlock)[];
+  examples: ExampleBlock[];
+  question?: Question;
 }
 
 export interface ContentSource {
@@ -73,6 +89,41 @@ export function validateDeck(d: unknown): Deck {
   return d as unknown as Deck;
 }
 
+function validateExplainerBlock(b: unknown, bp: string): void {
+  if (!isObj(b)) fail(bp, 'must be an object');
+  if (typeof b.type === 'string' && BLOCK_TEXT.includes(b.type)) {
+    if (!nonEmpty(b.text)) fail(`${bp}.text`, 'must be a non-empty string');
+  } else if (b.type === 'table') {
+    if (!strArray(b.head)) fail(`${bp}.head`, 'must be an array of strings');
+    if (!Array.isArray(b.rows) || !b.rows.every(strArray)) fail(`${bp}.rows`, 'must be an array of string arrays');
+    if (
+      b.cues !== undefined &&
+      (!Array.isArray(b.cues) || b.cues.length !== b.rows.length || !b.cues.every((c) => c === null || typeof c === 'string'))
+    ) {
+      fail(`${bp}.cues`, 'must hold one string or null per row');
+    }
+  } else {
+    fail(`${bp}.type`, 'must be p, aside, h or table');
+  }
+}
+
+function validateExample(e: unknown, ep: string): void {
+  if (!isObj(e)) fail(ep, 'must be an object');
+  for (const f of ['jp', 'reading', 'en'] as const) {
+    if (!nonEmpty(e[f])) fail(`${ep}.${f}`, 'must be a non-empty string');
+  }
+  if (e.cue !== undefined && typeof e.cue !== 'string') fail(`${ep}.cue`, 'must be a string');
+}
+
+function validateQuestion(q: unknown, qp: string): void {
+  if (!isObj(q)) fail(qp, 'must be an object');
+  if (!nonEmpty(q.prompt)) fail(`${qp}.prompt`, 'must be a non-empty string');
+  if (!Array.isArray(q.answers) || q.answers.length === 0 || !q.answers.every(nonEmpty)) {
+    fail(`${qp}.answers`, 'must be a non-empty array of non-empty strings');
+  }
+  if (q.hint !== undefined && typeof q.hint !== 'string') fail(`${qp}.hint`, 'must be a string');
+}
+
 export function validateLessons(l: unknown): LessonSection[] {
   if (!Array.isArray(l) || l.length === 0) fail('lessons', 'must be a non-empty array');
   const seen = new Set<string>();
@@ -83,30 +134,11 @@ export function validateLessons(l: unknown): LessonSection[] {
     if (seen.has(raw.id)) fail(`${p}.id`, `duplicate id "${raw.id}"`);
     seen.add(raw.id);
     if (!nonEmpty(raw.title)) fail(`${p}.title`, 'must be a non-empty string');
-    if (!Array.isArray(raw.blocks)) fail(`${p}.blocks`, 'must be an array');
-    raw.blocks.forEach((b: unknown, j: number) => {
-      const bp = `${p}.blocks[${j}]`;
-      if (!isObj(b)) fail(bp, 'must be an object');
-      if (typeof b.type === 'string' && BLOCK_TEXT.includes(b.type)) {
-        if (!nonEmpty(b.text)) fail(`${bp}.text`, 'must be a non-empty string');
-      } else if (b.type === 'example') {
-        for (const f of ['jp', 'reading', 'en'] as const) {
-          if (!nonEmpty(b[f])) fail(`${bp}.${f}`, 'must be a non-empty string');
-        }
-        if (b.cue !== undefined && typeof b.cue !== 'string') fail(`${bp}.cue`, 'must be a string');
-      } else if (b.type === 'table') {
-        if (!strArray(b.head)) fail(`${bp}.head`, 'must be an array of strings');
-        if (!Array.isArray(b.rows) || !b.rows.every(strArray)) fail(`${bp}.rows`, 'must be an array of string arrays');
-        if (
-          b.cues !== undefined &&
-          (!Array.isArray(b.cues) || b.cues.length !== b.rows.length || !b.cues.every((c) => c === null || typeof c === 'string'))
-        ) {
-          fail(`${bp}.cues`, 'must hold one string or null per row');
-        }
-      } else {
-        fail(`${bp}.type`, 'must be p, aside, h, example or table');
-      }
-    });
+    if (!Array.isArray(raw.explainer)) fail(`${p}.explainer`, 'must be an array');
+    raw.explainer.forEach((b: unknown, j: number) => validateExplainerBlock(b, `${p}.explainer[${j}]`));
+    if (!Array.isArray(raw.examples)) fail(`${p}.examples`, 'must be an array');
+    raw.examples.forEach((e: unknown, j: number) => validateExample(e, `${p}.examples[${j}]`));
+    if (raw.question !== undefined) validateQuestion(raw.question, `${p}.question`);
   });
   return l as unknown as LessonSection[];
 }

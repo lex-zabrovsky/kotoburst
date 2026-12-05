@@ -2,7 +2,7 @@
   {
     "id": "intro",
     "title": "What ます does",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "The dictionary form (たべる) is the plain form: how friends talk and how verbs are listed. ます has one job: to be polite to the listener."
@@ -67,7 +67,9 @@
           "conj.past",
           "conj.pneg"
         ]
-      },
+      }
+    ],
+    "examples": [
       {
         "type": "example",
         "jp": "毎日コーヒーを飲みます。",
@@ -96,12 +98,19 @@
         "en": "I didn't eat anything this morning.",
         "cue": "conj.pneg"
       }
-    ]
+    ],
+    "question": {
+      "prompt": "Make たべる polite negative (the ません form).",
+      "answers": [
+        "たべません"
+      ],
+      "hint": "Drop る, then add ません."
+    }
   },
   {
     "id": "stems",
     "title": "The one idea: attach to a stem",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "ます never attaches to the dictionary form, only to the stem."
@@ -113,19 +122,28 @@
       {
         "type": "aside",
         "text": "The next two sections cover the two shapes: ru-verbs, where the root ends in a vowel, and u-verbs, where it ends in a consonant."
-      },
+      }
+    ],
+    "examples": [
       {
         "type": "example",
         "jp": "水を飲みます。",
         "reading": "みずを のみます。",
         "en": "I drink water. (のみ + ます)"
       }
-    ]
+    ],
+    "question": {
+      "prompt": "What is the ます stem of のむ? (the part before ます)",
+      "answers": [
+        "のみ"
+      ],
+      "hint": "む moves to the い-row: む becomes み."
+    }
   },
   {
     "id": "ru-verbs",
     "title": "ru-verbs: drop る",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "The root ends in a vowel (tabe-ru, mi-ru). ます attaches directly: tabe + masu. Drop る and you are done. These are ru-verbs."
@@ -133,19 +151,28 @@
       {
         "type": "aside",
         "text": "The textbook name is ichidan, “one row”, because only one vowel row is ever in play."
-      },
+      }
+    ],
+    "examples": [
       {
         "type": "example",
         "jp": "朝ご飯を食べます。",
         "reading": "あさごはんを たべます。",
         "en": "I eat breakfast."
       }
-    ]
+    ],
+    "question": {
+      "prompt": "Make みる polite (the ます form).",
+      "answers": [
+        "みます"
+      ],
+      "hint": "Drop る, then add ます."
+    }
   },
   {
     "id": "u-verbs",
     "title": "u-verbs: the い-row bridge",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "The root ends in a consonant (nom-u, kak-u, hanas-u). A bare consonant can’t sit next to ま, so Japanese inserts the vowel i as a bridge: nom + i + masu. These are u-verbs."
@@ -212,19 +239,28 @@
             "わかる → わかります"
           ]
         ]
-      },
+      }
+    ],
+    "examples": [
       {
         "type": "example",
         "jp": "本を買います。",
         "reading": "ほんを かいます。",
         "en": "I buy a book."
       }
-    ]
+    ],
+    "question": {
+      "prompt": "Make かう polite (the ます form).",
+      "answers": [
+        "かいます"
+      ],
+      "hint": "う moves to the い-row: う becomes い."
+    }
   },
   {
     "id": "irregulars",
     "title": "Two irregular verbs",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "Two verbs fit neither shape: する gives し, and くる gives き. Memorise these two as exceptions."
@@ -232,7 +268,9 @@
       {
         "type": "aside",
         "text": "Anything ending in する follows suit: べんきょうする becomes べんきょうします. In romaji the two are s-uru and k-uru."
-      },
+      }
+    ],
+    "examples": [
       {
         "type": "example",
         "jp": "毎日勉強します。",
@@ -245,12 +283,19 @@
         "reading": "ともだちが きます。",
         "en": "A friend is coming."
       }
-    ]
+    ],
+    "question": {
+      "prompt": "Make くる polite (the ます form).",
+      "answers": [
+        "きます"
+      ],
+      "hint": "くる gives き."
+    }
   },
   {
     "id": "which-group",
     "title": "Which shape is this verb?",
-    "blocks": [
+    "explainer": [
       {
         "type": "p",
         "text": "If it doesn’t end in る, it is a u-verb. If it ends in る, look at the sound before it. An い-row or え-row sound (たべる, みる) usually means a ru-verb. An あ, う or お sound (ある, わかる, のる) means a u-verb."
@@ -260,12 +305,6 @@
         "text": "Some verbs look like ru-verbs but are u-verbs: かえる (帰る), はいる (入る), はしる (走る), きる (切る), しる (知る). Learn these by heart."
       },
       {
-        "type": "example",
-        "jp": "家に帰ります。",
-        "reading": "いえに かえります。",
-        "en": "I go home. (かえる is a u-verb)"
-      },
-      {
         "type": "h",
         "text": "Next after these"
       },
@@ -273,6 +312,21 @@
         "type": "aside",
         "text": "The same stem builds ましょう (let’s) and ませんか (won’t you?). Once the stems are automatic, those come almost free."
       }
-    ]
+    ],
+    "examples": [
+      {
+        "type": "example",
+        "jp": "家に帰ります。",
+        "reading": "いえに かえります。",
+        "en": "I go home. (かえる is a u-verb)"
+      }
+    ],
+    "question": {
+      "prompt": "かえる ends in る but is a u-verb. Make it polite.",
+      "answers": [
+        "かえります"
+      ],
+      "hint": "u-verb: る becomes り."
+    }
   }
 ]

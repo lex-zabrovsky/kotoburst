@@ -68,7 +68,7 @@
   {#each sections as s (s.id)}
     <section class="panel" id={`sec-${s.id}`} data-section={s.id} data-done={session.isLessonDone(activityId, s.id)}>
       <h2>{s.title}{#if session.isLessonDone(activityId, s.id)} <span class="tick" aria-label="read">✓</span>{/if}</h2>
-      <Blocks blocks={s.blocks} />
+      <Blocks blocks={[...s.explainer, ...s.examples]} />
       <div class="end" use:reachEnd={() => session.markLesson(activityId, s.id)} aria-hidden="true"></div>
     </section>
   {/each}
