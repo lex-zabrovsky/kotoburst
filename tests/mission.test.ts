@@ -121,6 +121,27 @@ describe('MissionEngine', () => {
     for (let i = 0; i < 60; i++) ids.add(e.next()!.itemId);
     expect(ids.has('taberu') || ids.has('miru')).toBe(true);
   });
+  describe('drip does not run ahead through gated items', () => {
+    // deck order: suru, kuru | iku, aru (u-verbs) | taberu, miru (ru-verbs)
+    const staged = async () => ({ ...(await bundledSource.deck('conjugation')), stages: [2, 4, 6] });
+    const master = async (e: MissionEngine, rounds: number) => {
+      let advanced = false;
+      for (let i = 0; i < rounds; i++) advanced = e.answer(e.next()!.to).depthAdvanced || advanced;
+      return advanced;
+    };
+    test('skips a stage whose items are all locked and stops at the next one that adds cards', async () => {
+      const deck = await staged();
+      const e = await engine({ lessons: ['conjugation:irregulars', 'conjugation:ru-verbs'], deck });
+      expect(await master(e, 30)).toBe(true);
+      expect(e.progress.depth[deck.id]).toBe(6);
+    });
+    test('stays put when no later stage has anything unlocked', async () => {
+      const deck = await staged();
+      const e = await engine({ lessons: ['conjugation:irregulars'], deck });
+      expect(await master(e, 60)).toBe(false);
+      expect(e.progress.depth[deck.id] ?? 2).toBe(2);
+    });
+  });
   test('does not mutate the progress object it was given', async () => {
     const deck = await bundledSource.deck('conjugation');
     const progress = { ...emptyProgress(), lessons: RU };

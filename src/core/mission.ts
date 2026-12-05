@@ -119,9 +119,17 @@ export class MissionEngine {
       });
     };
     if (!shouldAdvance(pool, isSolid)) return false;
-    const next = nextDepth(this.o.deck, this.depth());
-    if (next <= this.depth()) return false;
-    this.state.depth[this.o.deck.id] = next;
-    return true;
+    // Move to the first later stage that actually adds unlocked items; never run ahead through gated ones.
+    let depth = this.depth();
+    for (;;) {
+      const next = nextDepth(this.o.deck, depth);
+      if (next <= depth) return false;
+      depth = next;
+      const grown = unlockedItems(this.o.deck, this.o.activity.id, depth, this.state.lessons);
+      if (grown.length > pool.length) {
+        this.state.depth[this.o.deck.id] = depth;
+        return true;
+      }
+    }
   }
 }
