@@ -1,0 +1,19 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "bad",
+    "title": "Bad fixture",
+    "revision": 1,
+    "credits": []
+  },
+  "media": [
+    {
+      "id": "bad-a1",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "file": "../secret.mp3",
+      "bytes": 10
+    }
+  ]
+}

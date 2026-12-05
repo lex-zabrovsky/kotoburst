@@ -1,0 +1,256 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "full",
+    "title": "Every entity kind and link type",
+    "revision": 3,
+    "credits": [
+      {
+        "id": "jmdict",
+        "name": "JMdict",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/jmdict/j_jmdict.html"
+      },
+      {
+        "id": "kanjidic2",
+        "name": "KANJIDIC2",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Kanji data from KANJIDIC2, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project"
+      },
+      {
+        "id": "jlptlist",
+        "name": "Community JLPT list",
+        "licence": "unchecked (sample only)",
+        "attribution": "Sample data, not a real list."
+      }
+    ]
+  },
+  "words": [
+    {
+      "id": "jm9100001",
+      "reading": "たべる",
+      "written": "食べる",
+      "furigana": [
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べる"
+        ]
+      ],
+      "alt": [
+        {
+          "written": "喰べる",
+          "reading": "たべる"
+        }
+      ],
+      "glosses": [
+        "to eat",
+        "to live on"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf03",
+          "src": "jmdict"
+        },
+        {
+          "t": "jlpt:n5",
+          "src": "jlptlist"
+        },
+        {
+          "t": "jlpt:n4",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "legacyIds": [
+        "full:taberu"
+      ],
+      "meta": {
+        "origin": "sample:1",
+        "rank": 0,
+        "note": "jlpt conflict kept on purpose: two sources, two values"
+      }
+    },
+    {
+      "id": "full-nomimono",
+      "reading": "のみもの",
+      "written": "飲み物",
+      "furigana": [
+        [
+          "飲",
+          "の"
+        ],
+        [
+          "み"
+        ],
+        [
+          "物",
+          "もの"
+        ]
+      ],
+      "glosses": [
+        "drink",
+        "beverage"
+      ],
+      "tags": [
+        {
+          "t": "x-mine:cafe",
+          "src": "full"
+        }
+      ]
+    }
+  ],
+  "kanji": [
+    {
+      "id": "kj-98df",
+      "char": "食",
+      "meanings": [
+        "eat",
+        "food"
+      ],
+      "on": [
+        "ショク",
+        "ジキ"
+      ],
+      "kun": [
+        "た.べる",
+        "く.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "jlpt:n4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:nf02",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-98f2",
+      "char": "飲",
+      "meanings": [
+        "drink"
+      ],
+      "on": [
+        "イン"
+      ],
+      "kun": [
+        "の.む"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        }
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "full-s1",
+      "text": "毎日りんごを食べる。",
+      "reading": "まいにちりんごをたべる。",
+      "translation": "I eat an apple every day.",
+      "furigana": [
+        [
+          "毎日",
+          "まいにち"
+        ],
+        [
+          "りんごを"
+        ],
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べる。"
+        ]
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "full-a1",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "file": "audio/s1.mp3",
+      "bytes": 24000
+    },
+    {
+      "id": "full-a2",
+      "kind": "audio",
+      "mime": "audio/ogg",
+      "file": "audio/taberu.ogg",
+      "bytes": 9000
+    },
+    {
+      "id": "full-p1",
+      "kind": "image",
+      "mime": "image/webp",
+      "file": "img/apple.webp",
+      "bytes": 31000
+    },
+    {
+      "id": "full-p2",
+      "kind": "image",
+      "mime": "image/png",
+      "file": "img/s1.png",
+      "bytes": 12000
+    }
+  ],
+  "links": [
+    {
+      "type": "word-kanji",
+      "from": "jm9100001",
+      "to": "kj-98df"
+    },
+    {
+      "type": "word-kanji",
+      "from": "full-nomimono",
+      "to": "kj-98f2"
+    },
+    {
+      "type": "word-sentence",
+      "from": "jm9100001",
+      "to": "full-s1"
+    },
+    {
+      "type": "word-audio",
+      "from": "jm9100001",
+      "to": "full-a2"
+    },
+    {
+      "type": "word-image",
+      "from": "jm9100001",
+      "to": "full-p1"
+    },
+    {
+      "type": "sentence-audio",
+      "from": "full-s1",
+      "to": "full-a1"
+    },
+    {
+      "type": "sentence-image",
+      "from": "full-s1",
+      "to": "full-p2"
+    }
+  ]
+}

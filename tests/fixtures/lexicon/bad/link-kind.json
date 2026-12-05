@@ -1,0 +1,32 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "bad",
+    "title": "Bad fixture",
+    "revision": 1,
+    "credits": []
+  },
+  "words": [
+    {
+      "id": "jm1",
+      "reading": "たべる",
+      "glosses": [
+        "to eat"
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "bad-s1",
+      "text": "食べる。"
+    }
+  ],
+  "links": [
+    {
+      "type": "word-kanji",
+      "from": "jm1",
+      "to": "bad-s1"
+    }
+  ]
+}

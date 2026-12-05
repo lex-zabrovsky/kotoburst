@@ -1,0 +1,82 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "kaishi",
+    "title": "Sample imported deck (illustrative)",
+    "revision": 1,
+    "credits": []
+  },
+  "words": [
+    {
+      "id": "kaishi-ocha",
+      "reading": "おちゃ",
+      "written": "お茶",
+      "furigana": [
+        [
+          "お"
+        ],
+        [
+          "茶",
+          "ちゃ"
+        ]
+      ],
+      "glosses": [
+        "green tea"
+      ],
+      "meta": {
+        "origin": "anki:1500000000001",
+        "rank": 12
+      }
+    }
+  ],
+  "sentences": [
+    {
+      "id": "kaishi-s1",
+      "text": "お茶を飲みます。",
+      "reading": "おちゃをのみます。",
+      "translation": "I drink tea.",
+      "meta": {
+        "origin": "anki:1500000000001"
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "kaishi-a1",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "file": "audio/ocha.mp3",
+      "bytes": 18000
+    },
+    {
+      "id": "kaishi-p1",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "file": "img/ocha.jpg",
+      "bytes": 42000
+    }
+  ],
+  "links": [
+    {
+      "type": "word-sentence",
+      "from": "kaishi-ocha",
+      "to": "kaishi-s1"
+    },
+    {
+      "type": "sentence-audio",
+      "from": "kaishi-s1",
+      "to": "kaishi-a1"
+    },
+    {
+      "type": "word-image",
+      "from": "kaishi-ocha",
+      "to": "kaishi-p1"
+    },
+    {
+      "type": "word-sentence",
+      "from": "jm9000007",
+      "to": "kaishi-s1"
+    }
+  ]
+}
