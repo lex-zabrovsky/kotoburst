@@ -1,4 +1,5 @@
 import type { Group } from '../activities/conjugation/rules';
+import { fail, ID_RULE, isObj, nonEmpty, strArray, validId } from './validate';
 
 export interface Item {
   id: string;
@@ -61,28 +62,24 @@ export interface ContentSource {
 const GROUPS: readonly string[] = ['u', 'ru', 'irr'];
 const BLOCK_TEXT: readonly string[] = ['p', 'aside', 'h'];
 
-function fail(path: string, why: string): never {
-  throw new Error(`${path}: ${why}`);
-}
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const nonEmpty = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
-const strArray = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === 'string');
 
-export function validateDeck(d: unknown): Deck {
+/** `sections`, when given, are the lesson section ids a `requires` may name. */
+export function validateDeck(d: unknown, sections?: readonly string[]): Deck {
   if (!isObj(d)) fail('deck', 'must be an object');
-  if (!nonEmpty(d.id)) fail('deck.id', 'must be a non-empty string');
+  if (!validId(d.id)) fail('deck.id', ID_RULE);
   if (!Array.isArray(d.items) || d.items.length === 0) fail('deck.items', 'must be a non-empty array');
   const seen = new Set<string>();
   d.items.forEach((raw: unknown, i: number) => {
     const p = `deck.items[${i}]`;
     if (!isObj(raw)) fail(p, 'must be an object');
-    if (!nonEmpty(raw.id)) fail(`${p}.id`, 'must be a non-empty string');
+    if (!validId(raw.id)) fail(`${p}.id`, ID_RULE);
     if (seen.has(raw.id)) fail(`${p}.id`, `duplicate id "${raw.id}"`);
     seen.add(raw.id);
     if (!nonEmpty(raw.reading)) fail(`${p}.reading`, 'must be a non-empty string');
     if (!nonEmpty(raw.meaning)) fail(`${p}.meaning`, 'must be a non-empty string');
     if (typeof raw.group !== 'string' || !GROUPS.includes(raw.group)) fail(`${p}.group`, 'must be one of u, ru, irr');
     if (!nonEmpty(raw.requires)) fail(`${p}.requires`, 'must be a non-empty string');
+    if (sections && !sections.includes(raw.requires)) fail(`${p}.requires`, `unknown section "${raw.requires}"`);
     if (raw.kanji !== undefined && typeof raw.kanji !== 'string') fail(`${p}.kanji`, 'must be a string');
   });
   const stages = d.stages;
@@ -138,7 +135,7 @@ export function validateLessons(l: unknown): LessonSection[] {
   l.forEach((raw: unknown, i: number) => {
     const p = `lessons[${i}]`;
     if (!isObj(raw)) fail(p, 'must be an object');
-    if (!nonEmpty(raw.id)) fail(`${p}.id`, 'must be a non-empty string');
+    if (!validId(raw.id)) fail(`${p}.id`, ID_RULE);
     if (seen.has(raw.id)) fail(`${p}.id`, `duplicate id "${raw.id}"`);
     seen.add(raw.id);
     if (!nonEmpty(raw.title)) fail(`${p}.title`, 'must be a non-empty string');
@@ -157,7 +154,7 @@ export function validateInsights(l: unknown): Insight[] {
   l.forEach((raw: unknown, i: number) => {
     const p = `insights[${i}]`;
     if (!isObj(raw)) fail(p, 'must be an object');
-    if (!nonEmpty(raw.id)) fail(`${p}.id`, 'must be a non-empty string');
+    if (!validId(raw.id)) fail(`${p}.id`, ID_RULE);
     if (seen.has(raw.id)) fail(`${p}.id`, `duplicate id "${raw.id}"`);
     seen.add(raw.id);
     if (!nonEmpty(raw.title)) fail(`${p}.title`, 'must be a non-empty string');

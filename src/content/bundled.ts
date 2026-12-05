@@ -15,7 +15,10 @@ function entry(activityId: string) {
 
 export const bundledSource: ContentSource = {
   id: 'core',
-  deck: async (activityId) => validateDeck(entry(activityId).deck),
+  deck: async (activityId) => {
+    const e = entry(activityId);
+    return validateDeck(e.deck, validateLessons(e.lessons).map((s) => s.id));
+  },
   lessons: async (activityId) => validateLessons(entry(activityId).lessons),
   insights: async (activityId) => validateInsights(entry(activityId).insights ?? []),
 };

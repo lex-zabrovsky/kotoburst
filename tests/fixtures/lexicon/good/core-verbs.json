@@ -1,0 +1,291 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "core",
+    "title": "kotoburst core verbs (illustrative ids, M1 replaces them)",
+    "revision": 1,
+    "credits": [
+      {
+        "id": "jmdict",
+        "name": "JMdict",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/jmdict/j_jmdict.html"
+      }
+    ]
+  },
+  "words": [
+    {
+      "id": "jm9000001",
+      "reading": "する",
+      "glosses": [
+        "to do"
+      ],
+      "tags": [
+        {
+          "t": "pos:vs-i",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "irregulars"
+      },
+      "legacyIds": [
+        "core:suru"
+      ]
+    },
+    {
+      "id": "jm9000002",
+      "reading": "くる",
+      "written": "来る",
+      "furigana": [
+        [
+          "来",
+          "く"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to come"
+      ],
+      "tags": [
+        {
+          "t": "pos:vk",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "irregulars"
+      },
+      "legacyIds": [
+        "core:kuru"
+      ]
+    },
+    {
+      "id": "jm9000003",
+      "reading": "いく",
+      "written": "行く",
+      "furigana": [
+        [
+          "行",
+          "い"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to go"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k-s",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:iku"
+      ]
+    },
+    {
+      "id": "jm9000004",
+      "reading": "ある",
+      "glosses": [
+        "to exist (things)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r-i",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:aru"
+      ]
+    },
+    {
+      "id": "jm9000005",
+      "reading": "たべる",
+      "written": "食べる",
+      "furigana": [
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べる"
+        ]
+      ],
+      "glosses": [
+        "to eat"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "legacyIds": [
+        "core:taberu"
+      ]
+    },
+    {
+      "id": "jm9000006",
+      "reading": "みる",
+      "written": "見る",
+      "furigana": [
+        [
+          "見",
+          "み"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to see",
+        "to watch"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "legacyIds": [
+        "core:miru"
+      ]
+    },
+    {
+      "id": "jm9000007",
+      "reading": "のむ",
+      "written": "飲む",
+      "furigana": [
+        [
+          "飲",
+          "の"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to drink"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:nomu"
+      ]
+    },
+    {
+      "id": "jm9000008",
+      "reading": "かう",
+      "written": "買う",
+      "furigana": [
+        [
+          "買",
+          "か"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to buy"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:kau"
+      ]
+    },
+    {
+      "id": "jm9000009",
+      "reading": "はなす",
+      "written": "話す",
+      "furigana": [
+        [
+          "話",
+          "はな"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to speak"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:hanasu"
+      ]
+    },
+    {
+      "id": "jm9000010",
+      "reading": "わかる",
+      "written": "分かる",
+      "furigana": [
+        [
+          "分",
+          "わ"
+        ],
+        [
+          "かる"
+        ]
+      ],
+      "glosses": [
+        "to understand"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:wakaru"
+      ]
+    }
+  ]
+}
