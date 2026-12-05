@@ -447,13 +447,13 @@ test.describe('topic card accessibility and feedback', () => {
 });
 
 test.describe('insight panel', () => {
-  test('sits above the setup and the topic cards and owns the u → i table', async ({ page }) => {
+  test('sits below the mission setup, above the topic cards, and owns the u → i table', async ({ page }) => {
     await page.goto('/#/briefing/conjugation');
     const insight = page.getByTestId('insight-u-to-i');
     await expect(insight).toBeVisible();
     await expect(insight.locator('tbody tr')).toHaveCount(9);
     const top = async (loc: ReturnType<Page['locator']>) => (await loc.boundingBox())!.y;
-    expect(await top(insight)).toBeLessThan(await top(page.getByTestId('mission-setup')));
+    expect(await top(page.getByTestId('mission-setup'))).toBeLessThan(await top(insight));
     expect(await top(insight)).toBeLessThan(await top(page.locator('[data-section="intro"]')));
     await expect(page.locator('[data-section="u-verbs"] table')).toHaveCount(0);
   });

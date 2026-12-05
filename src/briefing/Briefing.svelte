@@ -33,13 +33,13 @@
   </header>
   <h1>Briefing: {activity.title}</h1>
 
+  {#if Setup}<Setup />{/if}
+
   {#each insights as ins (ins.id)}
     <InsightCard id={ins.id} title={ins.title}>
       {#snippet body()}<Blocks blocks={ins.body} />{/snippet}
     </InsightCard>
   {/each}
-
-  {#if Setup}<Setup />{/if}
 
   <nav class="toc" aria-label="Sections">
     {#each sections as s (s.id)}

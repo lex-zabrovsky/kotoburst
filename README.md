@@ -44,7 +44,7 @@ one-way. Reviewed topics unlock their verbs for missions. The shells are project
 `src/ui/cards/TopicCard.svelte` (title, tick, regions) and `QuestionBox.svelte` (typed answer, ○ → ✓);
 `src/briefing/LessonCard.svelte` adapts a lesson section to them, so another activity only supplies content.
 
-An **insight** is a general rule shown at the top of a briefing (`content/<activity>/insights.json`, rendered by
+An **insight** is a general rule shown near the top of a briefing, right under the Mission setup (`content/<activity>/insights.json`, rendered by
 `src/ui/cards/InsightCard.svelte`). It is not a lesson: no tick, no question, no effect on unlocking. Content
 tests also enforce that no question's answer shows up in its own section's examples or in an insight table, so a
 question never gives itself away.
