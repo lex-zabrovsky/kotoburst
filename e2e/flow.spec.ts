@@ -3,9 +3,33 @@ import { expect, test, type Page } from '@playwright/test';
 /** Read the ru-verbs briefing section: scroll its end into view and wait until it is marked read. */
 async function readRuVerbs(page: Page) {
   await page.goto('/#/briefing/conjugation');
-  const section = page.locator('[data-section="ru-verbs"]');
-  await section.locator('.end').scrollIntoViewIfNeeded();
-  await expect(section).toHaveAttribute('data-done', 'true');
+  await review(page, 'ru-verbs');
+}
+
+/** Wait until the stored progress file in IndexedDB mentions `needle` (the async save has landed). */
+async function waitSaved(page: Page, needle: string) {
+  await page.waitForFunction(
+    (n) =>
+      new Promise<boolean>((res) => {
+        const open = indexedDB.open('kotoburst');
+        open.onerror = () => res(false);
+        open.onsuccess = () => {
+          const get = open.result.transaction('kv').objectStore('kv').get('progress');
+          get.onsuccess = () => {
+            open.result.close();
+            res(typeof get.result === 'string' && get.result.includes(n));
+          };
+          get.onerror = () => res(false);
+        };
+      }),
+    needle,
+  );
+}
+
+/** Mark a topic reviewed with the manual tick (the bypass). */
+async function review(page: Page, id: string) {
+  await page.getByTestId(`review-${id}`).check();
+  await expect(page.locator(`[data-section="${id}"]`)).toHaveAttribute('data-done', 'true');
 }
 
 async function startMission(page: Page) {
@@ -28,9 +52,7 @@ test('hub → briefing → mission → progress persists', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Briefing' }).click();
   await expect(page).toHaveURL(/#\/briefing\/conjugation$/);
-  const ru = page.locator('[data-section="ru-verbs"]');
-  await ru.locator('.end').scrollIntoViewIfNeeded();
-  await expect(ru).toHaveAttribute('data-done', 'true');
+  await review(page, 'ru-verbs');
   // A jump to a later section must not mark the earlier, unread ones.
   await expect(page.locator('[data-section="intro"]')).toHaveAttribute('data-done', 'false');
 
@@ -90,9 +112,7 @@ test('reduced motion: the mission still advances and the pause still ends', asyn
 
 test('reading sections that unlock nothing does not offer a dead-end mission', async ({ page }) => {
   await page.goto('/#/briefing/conjugation');
-  const intro = page.locator('[data-section="intro"]');
-  await intro.locator('.end').scrollIntoViewIfNeeded();
-  await expect(intro).toHaveAttribute('data-done', 'true');
+  await review(page, 'intro');
   await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
   await expect(page.getByTestId('unlock-hint')).toContainText('ru-verbs');
   await page.getByRole('link', { name: '← Hub' }).click();
@@ -146,9 +166,7 @@ test('mission setup chosen in the briefing drives the mission', async ({ page })
   await page.getByTestId('setup-end-neg').click();
   await expect(page.getByTestId('setup-dir-rev')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('setup-end-neg')).toHaveAttribute('aria-pressed', 'true');
-  const section = page.locator('[data-section="ru-verbs"]');
-  await section.locator('.end').scrollIntoViewIfNeeded();
-  await expect(section).toHaveAttribute('data-done', 'true');
+  await review(page, 'ru-verbs');
   await page.goto('/#/');
   await page.getByRole('link', { name: 'Mission' }).click();
   await expect(page.getByTestId('setup-line')).toContainText('Form → dictionary · ます ません');
@@ -213,4 +231,75 @@ test('setup chips: switched-off endings look off, and stored settings are reflec
   const opacity = (id: string) => page.getByTestId(id).locator('svg').evaluate((el) => getComputedStyle(el).opacity);
   expect(await opacity('setup-end-neg')).toBe('1');
   expect(Number(await opacity('setup-end-past'))).toBeLessThan(0.6);
+});
+
+test.describe('briefing topic cards', () => {
+  const open = (page: Page) => page.goto('/#/briefing/conjugation');
+  const ru = (page: Page) => page.locator('[data-section="ru-verbs"]');
+
+  test('the page title is "Briefing: <activity>" and the old tracker line is gone', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Briefing: ます forms');
+    await expect(page.getByText('No timer, no score')).toHaveCount(0);
+  });
+
+  test('a correct answer reviews the topic, and it stays reviewed after a reload', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('question-mark-ru-verbs')).toHaveAttribute('data-state', 'pending');
+    await page.getByTestId('question-input-ru-verbs').fill('みます');
+    await page.getByTestId('question-input-ru-verbs').press('Enter');
+    await expect(ru(page)).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('question-mark-ru-verbs')).toHaveAttribute('data-state', 'solved');
+    await expect(page.getByTestId('review-ru-verbs')).toBeChecked();
+    await expect(page.getByTestId('review-ru-verbs')).toBeDisabled();
+    await waitSaved(page, 'conjugation:ru-verbs');
+    await page.reload();
+    await expect(ru(page)).toHaveAttribute('data-done', 'true');
+  });
+
+  test('a wrong answer shows the hint and the right form, costs nothing, and can be retried', async ({ page }) => {
+    await open(page);
+    await page.getByTestId('question-input-ru-verbs').fill('ちがう');
+    await page.getByTestId('question-check-ru-verbs').click();
+    await expect(ru(page)).toHaveAttribute('data-done', 'false');
+    await expect(page.getByTestId('question-hint-ru-verbs')).toContainText('みます');
+    await page.getByTestId('question-input-ru-verbs').fill('みます');
+    await page.getByTestId('question-check-ru-verbs').click();
+    await expect(ru(page)).toHaveAttribute('data-done', 'true');
+  });
+
+  test('the manual tick bypasses the question and unlocks missions', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
+    await review(page, 'ru-verbs');
+    await expect(page.getByRole('link', { name: 'Go to mission' })).toBeVisible();
+  });
+
+  test('answering after a manual tick is harmless', async ({ page }) => {
+    await open(page);
+    await review(page, 'ru-verbs');
+    await page.getByTestId('question-input-ru-verbs').fill('みます');
+    await page.getByTestId('question-input-ru-verbs').press('Enter');
+    await expect(ru(page)).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('review-ru-verbs')).toBeChecked();
+  });
+
+  test('scrolling through a topic does not review it', async ({ page }) => {
+    await open(page);
+    await page.getByTestId('question-input-ru-verbs').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    await expect(ru(page)).toHaveAttribute('data-done', 'false');
+  });
+
+  test('Enter while the IME is composing does not submit the question', async ({ page }) => {
+    await open(page);
+    const input = page.getByTestId('question-input-ru-verbs');
+    await input.fill('みます');
+    await input.evaluate((el) =>
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })),
+    );
+    await expect(page.getByTestId('question-mark-ru-verbs')).toHaveAttribute('data-state', 'pending');
+    await expect(page.getByTestId('question-hint-ru-verbs')).toHaveCount(0);
+    await expect(ru(page)).toHaveAttribute('data-done', 'false');
+  });
 });
