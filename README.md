@@ -1,0 +1,42 @@
+# kotoburst
+
+A Japanese learning platform. Every activity has two rooms: a **briefing room** (no pressure, new material explained) and a **mission** (a game that checks and reinforces it with spaced repetition and arcade-style feedback). The **control hub** is the main menu.
+
+Learning comes first; the game loop exists only to make you put in more effort.
+
+## Run
+
+```bash
+npm install
+npm run dev      # dev server with hot reload
+npm test         # unit tests (Vitest)
+npm run check    # type-check (svelte-check)
+npm run build    # production build into dist/
+npm run preview  # serve the production build locally
+npm run e2e      # end-to-end flow in a real browser (Playwright; first run: npx playwright install chromium)
+```
+
+## Layout
+
+- `src/core/` framework-free logic (scheduler, drip, progress file, storage, mission engine). Must not import Svelte.
+- `src/activities/` per-activity rules and card generation.
+- `content/` data only: decks and lesson text, validated by tests.
+- `prototype/` the original single-file prototype, kept as reference.
+- `docs/superpowers/` design spec and implementation plans.
+
+## Adding content
+
+Content is data, not code. To add a verb, append an entry to `content/conjugation/verbs.json`
+(`id`, `reading`, optional `kanji`, `meaning`, `group` of `u` / `ru` / `irr`, and `requires`, the lesson
+section that must be read first). `npm test` validates the file and checks that each verb's group
+agrees with its conjugation, so a malformed or mis-tagged entry fails loudly. Lesson text lives in
+`content/conjugation/lessons.json`.
+
+New verbs enter missions in stages: the deck's `stages` list says how many items are in each batch, and
+the mission adds the next batch automatically once most of the current one is solid.
+
+## Notes
+
+- Fonts are self-hosted from `@fontsource` packages and sliced by unicode-range, so a phone downloads
+  only the glyph slices it needs. The build output is large (tens of MB across the ten fonts); subsetting
+  them is a possible later optimisation.

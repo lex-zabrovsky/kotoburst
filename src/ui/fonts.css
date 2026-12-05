@@ -1,0 +1,11 @@
+/* Self-hosted rotation fonts (weight 400). Each package's 400.css is sliced by unicode-range, so a browser fetches only the glyph slices it needs. */
+@import '@fontsource/zen-kurenaido/400.css';
+@import '@fontsource/yomogi/400.css';
+@import '@fontsource/yusei-magic/400.css';
+@import '@fontsource/klee-one/400.css';
+@import '@fontsource/zen-maru-gothic/400.css';
+@import '@fontsource/kiwi-maru/400.css';
+@import '@fontsource/shippori-mincho/400.css';
+@import '@fontsource/yuji-syuku/400.css';
+@import '@fontsource/dela-gothic-one/400.css';
+@import '@fontsource/hachi-maru-pop/400.css';

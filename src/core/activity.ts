@@ -1,0 +1,27 @@
+import type { Item } from './content';
+import type { Settings } from './settings';
+
+/** One question a mission can ask. Activity-agnostic: the mission only compares an answer with `to`. */
+export interface Card {
+  id: string;
+  itemId: string;
+  /** What the learner is shown (plain text, used for the from→to diff). */
+  from: string;
+  /** The expected answer, in hiragana. */
+  to: string;
+  /** The instruction line, e.g. "Make it ます (polite)". */
+  ask: string;
+  /** A hint line, e.g. the meaning. */
+  sub: string;
+  /** When present, `from` is displayed as `base` with `reading` above it (furigana). */
+  ruby?: { base: string; reading: string };
+}
+
+export interface Activity {
+  id: string;
+  title: string;
+  blurb: string;
+  deckId: string;
+  cardsFor(item: Item, settings: Settings, sourceId: string): Card[];
+  why(card: Card, item: Item): string;
+}

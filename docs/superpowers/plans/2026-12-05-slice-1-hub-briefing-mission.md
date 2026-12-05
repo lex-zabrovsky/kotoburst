@@ -28,7 +28,7 @@
 - Respect `prefers-reduced-motion`: no animation may be required for the app to advance.
 - Mistake behaviour is kept: forced "look closely" pause, duration `min(2600, 1800 + min(prevStreak, 8) * 100)` ms.
 - No deployment or publishing of any kind in this slice.
-- Every commit message ends with the line `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Commit subjects are meaningful and scannable in `git log --oneline`; bodies are omitted unless the why is non-obvious (1-2 lines). Every commit message ends with the line `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
 

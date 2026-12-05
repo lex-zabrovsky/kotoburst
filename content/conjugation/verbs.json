@@ -1,0 +1,16 @@
+{
+  "id": "conjugation-core",
+  "stages": [10],
+  "items": [
+    { "id": "suru",    "reading": "する",   "kanji": "",     "meaning": "to do",              "group": "irr", "requires": "irregulars" },
+    { "id": "kuru",    "reading": "くる",   "kanji": "来る", "meaning": "to come",            "group": "irr", "requires": "irregulars" },
+    { "id": "iku",     "reading": "いく",   "kanji": "行く", "meaning": "to go",              "group": "u",   "requires": "u-verbs" },
+    { "id": "aru",     "reading": "ある",   "kanji": "",     "meaning": "to exist (things)",  "group": "u",   "requires": "u-verbs" },
+    { "id": "taberu",  "reading": "たべる", "kanji": "食べる","meaning": "to eat",             "group": "ru",  "requires": "ru-verbs" },
+    { "id": "miru",    "reading": "みる",   "kanji": "見る", "meaning": "to see, watch",      "group": "ru",  "requires": "ru-verbs" },
+    { "id": "nomu",    "reading": "のむ",   "kanji": "飲む", "meaning": "to drink",           "group": "u",   "requires": "u-verbs" },
+    { "id": "kau",     "reading": "かう",   "kanji": "買う", "meaning": "to buy",             "group": "u",   "requires": "u-verbs" },
+    { "id": "hanasu",  "reading": "はなす", "kanji": "話す", "meaning": "to speak",           "group": "u",   "requires": "u-verbs" },
+    { "id": "wakaru",  "reading": "わかる", "kanji": "分かる","meaning": "to understand",      "group": "u",   "requires": "u-verbs" }
+  ]
+}

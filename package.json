@@ -1,0 +1,36 @@
+{
+  "name": "kotoburst",
+  "version": "0.1.0",
+  "description": "Japanese learning platform: briefing room + mission game",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.0",
+    "@fontsource/hachi-maru-pop": "^5.3.0",
+    "@fontsource/kiwi-maru": "^5.3.1",
+    "@fontsource/klee-one": "^5.3.1",
+    "@fontsource/shippori-mincho": "^5.3.0",
+    "@fontsource/yomogi": "^5.3.0",
+    "@fontsource/yuji-syuku": "^5.3.1",
+    "@fontsource/yusei-magic": "^5.3.0",
+    "@fontsource/zen-kurenaido": "^5.3.1",
+    "@fontsource/zen-maru-gothic": "^5.3.1",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.11",
+    "fake-indexeddb": "^6.2.9",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

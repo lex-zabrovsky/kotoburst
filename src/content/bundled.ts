@@ -1,0 +1,19 @@
+import { validateDeck, validateLessons, type ContentSource } from '../core/content';
+import conjugationDeck from '../../content/conjugation/verbs.json';
+import conjugationLessons from '../../content/conjugation/lessons.json';
+
+const BUNDLED: Record<string, { deck: unknown; lessons: unknown }> = {
+  conjugation: { deck: conjugationDeck, lessons: conjugationLessons },
+};
+
+function entry(activityId: string) {
+  const e = BUNDLED[activityId];
+  if (!e) throw new Error(`no bundled content for activity "${activityId}"`);
+  return e;
+}
+
+export const bundledSource: ContentSource = {
+  id: 'core',
+  deck: async (activityId) => validateDeck(entry(activityId).deck),
+  lessons: async (activityId) => validateLessons(entry(activityId).lessons),
+};
