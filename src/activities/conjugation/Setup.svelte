@@ -29,4 +29,5 @@
 <style>
   h2 { margin-top: 0; }
   .chip { display: inline-flex; align-items: center; gap: 8px; }
+  .chip:not(.on) :global(svg) { opacity: .4; }
 </style>

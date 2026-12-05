@@ -201,3 +201,16 @@ test('the endings table in the briefing shows each ending its icon', async ({ pa
     await expect(rows.nth(i).getByRole('img', { name, exact: true })).toBeVisible();
   }
 });
+
+test('setup chips: switched-off endings look off, and stored settings are reflected', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('kotoburst-settings', JSON.stringify({ dir: 'rev', forms: { pos: true, neg: true } })),
+  );
+  await page.goto('/#/briefing/conjugation');
+  await expect(page.getByTestId('setup-dir-rev')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('setup-end-neg')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('setup-end-past')).toHaveAttribute('aria-pressed', 'false');
+  const opacity = (id: string) => page.getByTestId(id).locator('svg').evaluate((el) => getComputedStyle(el).opacity);
+  expect(await opacity('setup-end-neg')).toBe('1');
+  expect(Number(await opacity('setup-end-past'))).toBeLessThan(0.6);
+});
