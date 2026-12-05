@@ -344,6 +344,51 @@ export function checkMediaTotal(sizes: readonly number[], max: number): void {
   if (sizes.reduce((a, b) => a + b, 0) > max) fail('lexicon.media', `declared sizes total more than ${max} bytes`);
 }
 
+type EndKind = 'word' | 'kanji' | 'sentence' | 'audio' | 'image';
+
+/** Link types and the entity kinds they join. A new relation is a new row here. */
+export const LINK_TYPES: ReadonlyMap<string, { from: EndKind; to: EndKind }> = new Map([
+  ['word-kanji', { from: 'word', to: 'kanji' }],
+  ['word-sentence', { from: 'word', to: 'sentence' }],
+  ['word-audio', { from: 'word', to: 'audio' }],
+  ['word-image', { from: 'word', to: 'image' }],
+  ['sentence-audio', { from: 'sentence', to: 'audio' }],
+  ['sentence-image', { from: 'sentence', to: 'image' }],
+]);
+const KANJI_ID_RE = /^kj-([0-9a-f]+)$/;
+const a = (k: EndKind) => `${k === 'audio' || k === 'image' ? 'an' : 'a'} ${k}`;
+
+function checkLinks(raw: unknown[], o: { own: string; kinds: ReadonlyMap<string, EndKind>; written: ReadonlyMap<string, string> }): void {
+  const seen = new Set<string>();
+  raw.forEach((l: unknown, i: number) => {
+    const p = `lexicon.links[${i}]`;
+    if (!isObj(l)) fail(p, 'must be an object');
+    strict(l, ['type', 'from', 'to'], p);
+    const spec = typeof l.type === 'string' ? LINK_TYPES.get(l.type) : undefined;
+    if (!spec) fail(`${p}.type`, `unknown link type "${String(l.type)}"`);
+    for (const end of ['from', 'to'] as const) {
+      const id = l[end];
+      if (!validId(id)) fail(`${p}.${end}`, ID_RULE);
+      let kind = o.kinds.get(id);
+      if (!kind && WORD_ID_RE.test(id)) kind = 'word';
+      if (!kind && KANJI_ID_RE.test(id)) kind = 'kanji';
+      if (!kind && id.startsWith(`${o.own}-`)) fail(`${p}.${end}`, `"${id}" does not exist in this file`);
+      if (kind && kind !== spec[end]) fail(`${p}.${end}`, `must be ${a(spec[end])}, but "${id}" is ${a(kind)}`);
+    }
+    const key = `${l.type}\u0000${l.from}\u0000${l.to}`;
+    if (seen.has(key)) fail(p, 'duplicate link');
+    seen.add(key);
+    const written = o.written.get(l.from as string);
+    const hex = KANJI_ID_RE.exec(l.to as string)?.[1];
+    if (l.type === 'word-kanji' && written !== undefined && hex !== undefined) {
+      const cp = parseInt(hex, 16);
+      if (cp > 0x10ffff) fail(`${p}.to`, `"${l.to}" is not a code point`);
+      const ch = String.fromCodePoint(cp);
+      if (!written.includes(ch)) fail(p, `${ch} is not in written form ${written} of ${l.from}`);
+    }
+  });
+}
+
 function table(raw: unknown, name: string, max: number): unknown[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) fail(`lexicon.${name}`, 'must be an array');
@@ -384,6 +429,16 @@ export function validateLexicon(raw: unknown, ctx: LexiconContext = {}): Lexicon
   entity(sentences, 'sentences', 'sentence', (e, p) => checkSentence(e, p, source.id));
   entity(media, 'media', 'media', (e, p) => checkMedia(e, p, source.id));
   checkMediaTotal((media as LexMedia[]).map((m) => m.bytes), LIMITS.mediaTotalBytes);
+  const kinds = new Map<string, EndKind>();
+  const written = new Map<string, string>();
+  for (const w of words as LexWord[]) {
+    kinds.set(w.id, 'word');
+    if (w.written !== undefined) written.set(w.id, w.written);
+  }
+  for (const k of kanji as LexKanji[]) kinds.set(k.id, 'kanji');
+  for (const x of sentences as LexSentence[]) kinds.set(x.id, 'sentence');
+  for (const m of media as LexMedia[]) kinds.set(m.id, m.kind);
+  checkLinks(links, { own: source.id, kinds, written });
   return { format: FORMAT, version: VERSION, source, words, kanji, sentences, media, links } as unknown as Lexicon;
 }
 

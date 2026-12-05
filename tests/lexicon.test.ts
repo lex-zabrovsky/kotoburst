@@ -311,3 +311,66 @@ describe('media', () => {
     expect(() => checkMediaTotal([3, 5], 7)).toThrow('lexicon.media: declared sizes total more than 7 bytes');
   });
 });
+
+describe('links', () => {
+  const tables = (over: Record<string, unknown> = {}) => ({
+    words: [word('jm1', { written: '食べる' })],
+    kanji: [{ id: 'kj-98df', char: '食', meanings: ['eat'] }],
+    sentences: [sentence('t-s1')],
+    media: [
+      { id: 't-a1', kind: 'audio', mime: 'audio/mpeg', file: 'a.mp3', bytes: 1 },
+      { id: 't-p1', kind: 'image', mime: 'image/png', file: 'p.png', bytes: 1 },
+    ],
+    ...over,
+  });
+  const link = (type: string, from: string, to: string) => ({ type, from, to });
+  const withLinks = (links: unknown[], over: Record<string, unknown> = {}) => lex({ ...tables(over), links });
+
+  test.each([
+    ['word-kanji', 'jm1', 'kj-98df'],
+    ['word-sentence', 'jm1', 't-s1'],
+    ['word-audio', 'jm1', 't-a1'],
+    ['word-image', 'jm1', 't-p1'],
+    ['sentence-audio', 't-s1', 't-a1'],
+    ['sentence-image', 't-s1', 't-p1'],
+  ])('accepts %s', (type, from, to) => {
+    expect(validateLexicon(withLinks([link(type, from, to)])).links).toEqual([link(type, from, to)]);
+  });
+  test('unknown link type', () => {
+    rejects(withLinks([link('word-word', 'jm1', 'jm1')]), 'lexicon.links[0].type: unknown link type "word-word"');
+  });
+  test('endpoint kinds must match the type', () => {
+    rejects(withLinks([link('word-kanji', 'jm1', 't-s1')]), 'lexicon.links[0].to: must be a kanji, but "t-s1" is a sentence');
+    rejects(withLinks([link('sentence-audio', 't-s1', 't-p1')]), 'lexicon.links[0].to: must be an audio, but "t-p1" is an image');
+    rejects(withLinks([link('word-sentence', 't-s1', 't-s1')]), 'lexicon.links[0].from: must be a word, but "t-s1" is a sentence');
+  });
+  test('ids of this source must exist in the file', () => {
+    rejects(withLinks([link('word-sentence', 'jm1', 't-s9')]), 'lexicon.links[0].to: "t-s9" does not exist in this file');
+  });
+  test('global and other-source ids may be external', () => {
+    const l = withLinks([link('word-sentence', 'jm999', 't-s1'), link('word-sentence', 'core-verb1', 't-s1'), link('word-kanji', 'jm999', 'kj-4e00')]);
+    expect(validateLexicon(l).links).toHaveLength(3);
+  });
+  test('external ids still have a checked kind when it is readable from the id', () => {
+    rejects(withLinks([link('word-kanji', 'kj-98df', 'kj-4e00')]), 'lexicon.links[0].from: must be a word, but "kj-98df" is a kanji');
+  });
+  test('endpoint ids use the id charset', () => {
+    rejects(withLinks([link('word-sentence', 'JM1', 't-s1')]), 'lexicon.links[0].from: must match');
+  });
+  test('a duplicate link is rejected', () => {
+    rejects(withLinks([link('word-sentence', 'jm1', 't-s1'), link('word-sentence', 'jm1', 't-s1')]), 'lexicon.links[1]: duplicate link');
+  });
+  test('word-kanji: the kanji must occur in the written form', () => {
+    rejects(withLinks([link('word-kanji', 'jm1', 'kj-898b')], { kanji: [{ id: 'kj-898b', char: '見', meanings: ['see'] }] }),
+      'lexicon.links[0]: 見 is not in written form 食べる of jm1');
+    const noWritten = { words: [word('jm1')] };
+    expect(validateLexicon(withLinks([link('word-kanji', 'jm1', 'kj-98df')], noWritten)).links).toHaveLength(1);
+    expect(validateLexicon(withLinks([link('word-kanji', 'jm999', 'kj-98df')])).links).toHaveLength(1);
+  });
+  test('shape: exact keys, and the count limit', () => {
+    rejects(withLinks([{ ...link('word-sentence', 'jm1', 't-s1'), x: 1 }]), 'lexicon.links[0]: unknown key "x"');
+    rejects(withLinks([{ type: 'word-sentence', from: 'jm1' }]), 'lexicon.links[0].to:');
+    const many = Array.from({ length: LIMITS.links + 1 }, () => link('word-sentence', 'jm1', 't-s1'));
+    rejects(withLinks(many), 'lexicon.links: at most 500000');
+  });
+});
