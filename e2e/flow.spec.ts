@@ -369,7 +369,7 @@ test.describe('combo meter around the card', () => {
   test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser }) => {
     await startMission(page);
     for (let i = 0; i < 5; i++) await answerCorrectly(page);
-    const anim = (p: Page) => meter(p).locator('rect').evaluate((el) => getComputedStyle(el).animationName);
+    const anim = (p: Page) => meter(p).locator('path[data-half="right"]').evaluate((el) => getComputedStyle(el).animationName);
     await expect(meter(page)).toHaveAttribute('data-percent', '50');
     expect(await anim(page)).not.toBe('none');
 
@@ -396,8 +396,12 @@ test('a mistake flashes the whole meter line red, then it clears', async ({ page
   await page.getByTestId('answer').fill('ちがう');
   await page.getByTestId('answer').press('Enter');
   await expect(meter).toHaveAttribute('data-broken', 'true');
-  await expect(meter.locator('rect')).toHaveAttribute('stroke', '#ff4a4a');
-  expect(await meter.locator('rect').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  for (const half of ['right', 'left']) {
+    const path = meter.locator(`path[data-half="${half}"]`);
+    await expect(path).toHaveAttribute('stroke', '#ff4a4a');
+    await expect(path).toHaveAttribute('stroke-dasharray', '50 0');
+    expect(await path.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  }
   await expect(meter).toHaveAttribute('data-broken', 'false', { timeout: 3000 });
   await expect(meter).toHaveAttribute('data-percent', '0');
 });
@@ -496,5 +500,67 @@ test.describe('mission glyph button', () => {
     await page.getByTestId('answer').press('Enter');
     await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'ok');
     await expect(page.getByTestId('check')).toHaveAccessibleName('Next card');
+  });
+});
+
+test.describe('combo meter geometry', () => {
+  test.setTimeout(60_000);
+
+  async function answerCorrectly(page: Page) {
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+    await page.getByTestId('answer').fill(await correctAnswer(page));
+    await page.getByTestId('answer').press('Enter');
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'ok');
+  }
+
+  for (const width of [390, 320]) {
+    test(`both halves run from the bottom-centre to the top-centre at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 780 });
+      await startMission(page);
+      await answerCorrectly(page);
+      const meter = page.getByTestId('card-meter');
+      const { w, h } = await meter.evaluate((el) => ({ w: el.clientWidth, h: el.clientHeight }));
+      for (const half of ['right', 'left']) {
+        const ends = await meter.locator(`path[data-half="${half}"]`).evaluate((el: SVGPathElement) => {
+          const a = el.getPointAtLength(0);
+          const b = el.getPointAtLength(el.getTotalLength());
+          return { a: [a.x, a.y], b: [b.x, b.y] };
+        });
+        expect(Math.abs(ends.a[0]! - w / 2), `${half} start x`).toBeLessThan(1.5);
+        expect(Math.abs(ends.a[1]! - h), `${half} start y`).toBeLessThan(1.5);
+        expect(Math.abs(ends.b[0]! - w / 2), `${half} end x`).toBeLessThan(1.5);
+        expect(Math.abs(ends.b[1]!), `${half} end y`).toBeLessThan(1.5);
+      }
+    });
+  }
+
+  test('each half is lit for half the percent and both match', async ({ page }) => {
+    await startMission(page);
+    const dash = (half: string) => page.getByTestId('card-meter').locator(`path[data-half="${half}"]`).getAttribute('stroke-dasharray');
+    for (let i = 0; i < 5; i++) await answerCorrectly(page);
+    await expect(page.getByTestId('card-meter')).toHaveAttribute('data-percent', '50');
+    expect(await dash('right')).toBe('25 25');
+    expect(await dash('left')).toBe('25 25');
+    for (let i = 0; i < 5; i++) await answerCorrectly(page);
+    await expect(page.getByTestId('card-meter')).toHaveAttribute('data-percent', '100');
+    expect(await dash('right')).toBe('50 0');
+    expect(await dash('left')).toBe('50 0');
+  });
+
+  test('a mistake lights both halves red even with reduced motion', async ({ browser }) => {
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    await startMission(calm);
+    await answerCorrectly(calm);
+    await calm.getByTestId('answer').fill('ちがう');
+    await calm.getByTestId('answer').press('Enter');
+    const meter = calm.getByTestId('card-meter');
+    await expect(meter).toHaveAttribute('data-broken', 'true');
+    for (const half of ['right', 'left']) {
+      const path = meter.locator(`path[data-half="${half}"]`);
+      await expect(path).toHaveAttribute('stroke', '#ff4a4a');
+      expect(await path.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+      expect(await path.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    }
+    await calm.close();
   });
 });
