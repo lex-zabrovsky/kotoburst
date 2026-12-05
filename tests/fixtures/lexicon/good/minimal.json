@@ -1,0 +1,6 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": { "id": "mini", "title": "Minimal", "revision": 1, "credits": [] },
+  "words": [{ "id": "jm1358280", "reading": "たべる", "glosses": ["to eat"] }]
+}
