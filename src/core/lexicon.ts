@@ -452,3 +452,48 @@ export function parseLexicon(text: string, ctx?: LexiconContext): Lexicon {
   }
   return validateLexicon(raw, ctx);
 }
+
+export type QuadObject = string | number | Segments | { written?: string; reading: string };
+/** One fact: subject, predicate, object, and which source (or credit) said it. */
+export interface Quad {
+  s: string;
+  p: string;
+  o: QuadObject;
+  src: string;
+}
+
+type Fields = Record<string, unknown>;
+
+function entityQuads(out: Quad[], entity: object, kind: Kind, src: string, scalars: string[], lists: [string, string][]): void {
+  const e = entity as Fields & { id: string; tags?: Tag[]; meta?: Meta };
+  const add = (p: string, o: QuadObject, from = src) => out.push({ s: e.id, p, o, src: from });
+  add('kind', kind);
+  for (const f of scalars) {
+    if (e[f] === undefined) continue;
+    // A media entity's own `kind` field would collide with the entity-kind predicate.
+    add(kind === 'media' && f === 'kind' ? 'mediaKind' : f, e[f] as QuadObject);
+  }
+  for (const [field, pred] of lists) for (const v of (e[field] as QuadObject[] | undefined) ?? []) add(pred, v);
+  for (const t of e.tags ?? []) add('tag', t.t, t.src);
+  const requires = e.requires as Record<string, string> | undefined;
+  for (const [act, sec] of Object.entries(requires ?? {})) add(`requires.${act}`, sec);
+  for (const [k, v] of Object.entries(e.meta ?? {})) add(`meta.${k}`, v as QuadObject);
+}
+
+/**
+ * The triple view of a lexicon: every fact as `(subject, predicate, object, src)`.
+ * Merging sources is a union of quads; removing a source drops the quads with its `src`.
+ */
+export function toQuads(lex: Lexicon): Quad[] {
+  const out: Quad[] = [];
+  const src = lex.source.id;
+  for (const w of lex.words) {
+    // Declaration order: scalars first, then lists, so the order is stable and testable.
+    entityQuads(out, w, 'word', src, ['reading', 'written', 'furigana'], [['alt', 'alt'], ['glosses', 'gloss'], ['legacyIds', 'legacyId']]);
+  }
+  for (const k of lex.kanji) entityQuads(out, k, 'kanji', src, ['char'], [['meanings', 'meaning'], ['on', 'on'], ['kun', 'kun']]);
+  for (const s of lex.sentences) entityQuads(out, s, 'sentence', src, ['text', 'reading', 'translation', 'furigana'], []);
+  for (const m of lex.media) entityQuads(out, m, 'media', src, ['kind', 'mime', 'file', 'bytes'], []);
+  for (const l of lex.links) out.push({ s: l.from, p: l.type, o: l.to, src });
+  return out;
+}

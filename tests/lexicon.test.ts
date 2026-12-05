@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { LIMITS, checkMediaTotal, parseLexicon, validateLexicon } from '../src/core/lexicon';
+import { LIMITS, checkMediaTotal, parseLexicon, toQuads, validateLexicon } from '../src/core/lexicon';
 
 const source = (over: Record<string, unknown> = {}) => ({ id: 't', title: 'T', revision: 1, credits: [], ...over });
 const credit = (id: string, over: Record<string, unknown> = {}) => ({
@@ -372,5 +372,49 @@ describe('links', () => {
     rejects(withLinks([{ type: 'word-sentence', from: 'jm1' }]), 'lexicon.links[0].to:');
     const many = Array.from({ length: LIMITS.links + 1 }, () => link('word-sentence', 'jm1', 't-s1'));
     rejects(withLinks(many), 'lexicon.links: at most 500000');
+  });
+});
+
+describe('toQuads', () => {
+  const l = validateLexicon(lex({
+    source: source({ credits: [credit('jmdict')] }),
+    words: [word('jm1', { glosses: ['to eat', 'to have a meal'], tags: [{ t: 'pos:v1', src: 'jmdict' }], requires: { conjugation: 'ru-verbs' }, meta: { rank: 3 } })],
+    sentences: [sentence('t-s1')],
+    media: [{ id: 't-a1', kind: 'audio', mime: 'audio/mpeg', file: 'a.mp3', bytes: 9 }],
+    links: [{ type: 'word-sentence', from: 'jm1', to: 't-s1' }],
+  }));
+  test('flattens entities, fields, tags, requires, meta and links in a fixed order', () => {
+    expect(toQuads(l)).toEqual([
+      { s: 'jm1', p: 'kind', o: 'word', src: 't' },
+      { s: 'jm1', p: 'reading', o: 'たべる', src: 't' },
+      { s: 'jm1', p: 'gloss', o: 'to eat', src: 't' },
+      { s: 'jm1', p: 'gloss', o: 'to have a meal', src: 't' },
+      { s: 'jm1', p: 'tag', o: 'pos:v1', src: 'jmdict' },
+      { s: 'jm1', p: 'requires.conjugation', o: 'ru-verbs', src: 't' },
+      { s: 'jm1', p: 'meta.rank', o: 3, src: 't' },
+      { s: 't-s1', p: 'kind', o: 'sentence', src: 't' },
+      { s: 't-s1', p: 'text', o: '食べる。', src: 't' },
+      { s: 't-a1', p: 'kind', o: 'media', src: 't' },
+      { s: 't-a1', p: 'mediaKind', o: 'audio', src: 't' },
+      { s: 't-a1', p: 'mime', o: 'audio/mpeg', src: 't' },
+      { s: 't-a1', p: 'file', o: 'a.mp3', src: 't' },
+      { s: 't-a1', p: 'bytes', o: 9, src: 't' },
+      { s: 'jm1', p: 'word-sentence', o: 't-s1', src: 't' },
+    ]);
+  });
+  test('list fields give one quad per element, furigana stays one structured value, legacy ids use legacyId', () => {
+    const w = validateLexicon(lex({ words: [word('jm1', {
+      written: '食べる', furigana: [['食', 'た'], ['べる']], alt: [{ reading: 'たべる' }, { written: '喰べる', reading: 'たべる' }], legacyIds: ['core:a', 'core:b'],
+    })] }));
+    const q = toQuads(w);
+    expect(q.filter((x) => x.p === 'furigana')).toEqual([{ s: 'jm1', p: 'furigana', o: [['食', 'た'], ['べる']], src: 't' }]);
+    expect(q.filter((x) => x.p === 'alt').map((x) => x.o)).toEqual([{ reading: 'たべる' }, { written: '喰べる', reading: 'たべる' }]);
+    expect(q.filter((x) => x.p === 'legacyId').map((x) => x.o)).toEqual(['core:a', 'core:b']);
+  });
+  test('kanji readings and meanings flatten too', () => {
+    const k = validateLexicon(lex({ words: [], kanji: [{ id: 'kj-98df', char: '食', meanings: ['eat', 'food'], on: ['ショク'], kun: ['た.べる'] }] }));
+    expect(toQuads(k).map((x) => [x.p, x.o])).toEqual([
+      ['kind', 'kanji'], ['char', '食'], ['meaning', 'eat'], ['meaning', 'food'], ['on', 'ショク'], ['kun', 'た.べる'],
+    ]);
   });
 });
