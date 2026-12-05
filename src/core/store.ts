@@ -1,4 +1,4 @@
-import { emptyProgress, parseProgress, serializeProgress, type ProgressState } from './progress-file';
+import { emptyProgress, mergeProgress, parseProgress, serializeProgress, type ProgressState } from './progress-file';
 
 export interface ProgressStore {
   /** False when progress only lives in memory and will be lost on reload. */
@@ -55,8 +55,32 @@ export class IndexedDbStore implements ProgressStore {
       return emptyProgress();
     }
   }
+  /**
+   * Merge into what is stored, in one transaction, so a second tab holding stale state
+   * cannot overwrite answers recorded elsewhere (newest card line wins, lessons union, depth max).
+   */
   async save(s: ProgressState): Promise<void> {
-    await this.writeRaw(KEY, serializeProgress(s));
+    const tx = this.db.transaction(KV, 'readwrite');
+    const os = tx.objectStore(KV);
+    const finished = new Promise<void>((res, rej) => {
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error ?? new Error('transaction aborted'));
+    });
+    const get = os.get(KEY);
+    get.onsuccess = () => {
+      const stored = get.result as string | undefined;
+      let next = s;
+      if (stored) {
+        try {
+          next = mergeProgress(parseProgress(stored).state, s);
+        } catch {
+          os.put(stored, `${KEY}.corrupt`);
+        }
+      }
+      os.put(serializeProgress(next), KEY);
+    };
+    await finished;
   }
 }
 

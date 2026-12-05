@@ -50,3 +50,17 @@ describe('fallback', () => {
     expect(await new MemoryStore().load()).toEqual(emptyProgress());
   });
 });
+
+describe('two tabs on one database', () => {
+  test('a stale tab merges into stored progress instead of overwriting it', async () => {
+    const idb = new IDBFactory();
+    const tabA = await openStore(idb);
+    const tabB = await openStore(idb); // opened early: knows nothing of A's answers
+    await tabA.save(sample());
+    await tabB.save({ cards: {}, lessons: ['conjugation:u-verbs'], depth: {} });
+    const merged = await (await openStore(idb)).load();
+    expect(Object.keys(merged.cards)).toEqual(['conjugation:core:taberu.pos.f']);
+    expect([...merged.lessons].sort()).toEqual(['conjugation:ru-verbs', 'conjugation:u-verbs']);
+    expect(merged.depth).toEqual({ 'conjugation-core': 10 });
+  });
+});
