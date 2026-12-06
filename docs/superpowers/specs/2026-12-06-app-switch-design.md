@@ -1,6 +1,6 @@
 # App switch to the lexicon-backed core (L2b): design
 
-Status: approved. Date: 2026-12-06. Branch `l2b-app-switch`. Ticket: L2b in `docs/backlog.md`. Builds on `2026-12-06-lexicon-storage-source-design.md` (L2) and `2026-12-06-jmdict-verbs-design.md` (M1). **[call]** marks the writer's decisions; the rest was approved by the owner.
+Status: approved and built (branch `l2b-app-switch`). Date: 2026-12-06. Branch `l2b-app-switch`. Ticket: L2b in `docs/backlog.md`. Builds on `2026-12-06-lexicon-storage-source-design.md` (L2) and `2026-12-06-jmdict-verbs-design.md` (M1). **[call]** marks the writer's decisions; the rest was approved by the owner.
 
 ## Intent
 
