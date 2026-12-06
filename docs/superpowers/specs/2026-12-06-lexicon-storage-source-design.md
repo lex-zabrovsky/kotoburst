@@ -1,6 +1,6 @@
 # Lexicon storage and the lexicon-backed source (L2): design
 
-Status: draft for approval. Date: 2026-12-06. Ticket: L2 in `docs/backlog.md`. Builds on `2026-12-05-lexicon-format-design.md`.
+Status: approved and built (branch `l2-lexicon-storage`). Date: 2026-12-06. Ticket: L2 in `docs/backlog.md`. Builds on `2026-12-05-lexicon-format-design.md`.
 Items marked **[call]** are the writer's decisions, not agreed in conversation. Everything else was stated or approved by the owner.
 
 ## Intent and why
