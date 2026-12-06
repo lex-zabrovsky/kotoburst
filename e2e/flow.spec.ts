@@ -39,10 +39,16 @@ async function startMission(page: Page) {
   await expect(page.getByTestId('card')).toBeVisible();
 }
 
-/** The ru verbs unlocked by the ru-verbs section, and their ます forms. */
+/**
+ * The ます form of the ru verb on the card. Once the first ru verbs are solid the mission adds the next stage,
+ * so this reads the verb off the card (the furigana line, or the kana itself) instead of knowing two verbs.
+ * Only the ru-verbs topic is reviewed in these tests, so every verb in the pool ends in る.
+ */
 async function correctAnswer(page: Page) {
-  const prompt = await page.getByTestId('prompt').innerText();
-  return prompt.includes('たべる') ? 'たべます' : 'みます';
+  const reading = await page
+    .getByTestId('prompt')
+    .evaluate((el) => (el.querySelector('rt')?.textContent ?? el.textContent ?? '').trim());
+  return reading.slice(0, -1) + 'ます';
 }
 
 test('hub → briefing → mission → progress persists', async ({ page }) => {
@@ -567,4 +573,70 @@ test.describe('combo meter geometry', () => {
     }
     await calm.close();
   });
+});
+
+/** Read one raw value from the progress database's `kv` store. */
+async function readKv(page: Page, key: string) {
+  return page.evaluate(
+    (k) =>
+      new Promise<string | undefined>((res, rej) => {
+        const open = indexedDB.open('kotoburst');
+        open.onerror = () => rej(open.error);
+        open.onsuccess = () => {
+          const get = open.result.transaction('kv').objectStore('kv').get(k);
+          get.onsuccess = () => {
+            open.result.close();
+            res(get.result as string | undefined);
+          };
+          get.onerror = () => rej(get.error);
+        };
+      }),
+    key,
+  );
+}
+
+test('an existing v2 progress file is migrated to v3 once and keeps its progress', async ({ page }) => {
+  const v2 =
+    '#kotoburst-db v2\n' +
+    'card\tconjugation:core:taberu.pos.f\t3\t2\t1\t2\t1abc\n' +
+    'lesson\tconjugation:ru-verbs\n' +
+    'depth\tconjugation-core\t10\n';
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Briefing' })).toBeVisible();
+  // Put back what an older build left on this device: a version 1 database holding a v2 progress file.
+  await page.evaluate(async (text) => {
+    await new Promise<void>((res, rej) => {
+      const del = indexedDB.deleteDatabase('kotoburst');
+      del.onsuccess = () => res();
+      del.onerror = () => rej(del.error);
+    });
+    await new Promise<void>((res, rej) => {
+      const open = indexedDB.open('kotoburst', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('kv');
+      open.onerror = () => rej(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(text, 'progress');
+        tx.oncomplete = () => {
+          open.result.close();
+          res();
+        };
+      };
+    });
+  }, v2);
+
+  await page.reload();
+  await waitSaved(page, 'conjugation:jm1358280.pos.f');
+  const stored = (await readKv(page, 'progress'))!;
+  expect(stored.startsWith('#kotoburst-db v3')).toBe(true);
+  expect(stored).not.toContain('conjugation:core:');
+  expect(await readKv(page, 'progress.v2-backup')).toBe(v2);
+
+  await page.goto('/#/briefing/conjugation');
+  await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
+
+  await page.reload();
+  await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
+  expect(await readKv(page, 'progress')).toBe(stored);
+  expect(await readKv(page, 'progress.v2-backup')).toBe(v2);
 });
