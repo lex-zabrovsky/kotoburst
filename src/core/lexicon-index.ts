@@ -40,7 +40,9 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
   const quads = new Map<string, Quad[]>();
   const kinds = new Map<string, Kind>();
   const order: Record<Kind, string[]> = { word: [], kanji: [], sentence: [], media: [] };
+  const ordered = new Set<string>();
   const tags = new Map<string, string[]>();
+  const tagged = new Set<string>();
   const legacy = new Map<string, string>();
 
   for (const lex of lexicons) {
@@ -54,14 +56,19 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
         if (!kinds.has(q.s)) kinds.set(q.s, q.o as Kind);
       } else if (q.p === 'meta.rank') rank.set(q.s, q.o as number);
       else if (q.p === 'tag') {
-        const list = tags.get(q.o as string) ?? [];
-        if (!list.includes(q.s)) list.push(q.s);
-        tags.set(q.o as string, list);
+        if (!tagged.has(`${q.o as string}\u0000${q.s}`)) {
+          tagged.add(`${q.o as string}\u0000${q.s}`);
+          push(tags, q.o as string, q.s);
+        }
       } else if (q.p === 'legacyId' && !legacy.has(q.o as string)) legacy.set(q.o as string, q.s);
     }
     // Array.sort is stable, so equal ranks keep file order.
     const sorted = own.map((e, i) => ({ ...e, i })).sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || a.i - b.i);
-    for (const { id, kind } of sorted) if (!order[kind].includes(id)) order[kind].push(id);
+    for (const { id, kind } of sorted) {
+      if (ordered.has(`${kind}\u0000${id}`)) continue;
+      ordered.add(`${kind}\u0000${id}`);
+      order[kind].push(id);
+    }
   }
 
   // A link end is "audio" or "image" for a media entity, matching the link registry.

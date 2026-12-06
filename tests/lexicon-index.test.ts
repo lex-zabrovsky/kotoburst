@@ -60,3 +60,16 @@ describe('buildIndex: links', () => {
     expect(idx.linksFrom('word-sentence', 'bbb-w')).toEqual([]);
   });
 });
+
+describe('buildIndex: size', () => {
+  test('30,000 words sharing one tag build in well under a second', () => {
+    const words = Array.from({ length: 30_000 }, (_, i) => ({
+      id: `jm${i + 1}`, reading: 'たべる', glosses: ['to eat'], tags: [{ t: 'pos:v1', src: 'aaa' }], meta: { rank: i },
+    }));
+    const big = lex('aaa', words);
+    const t0 = performance.now();
+    const idx = buildIndex([big]);
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(idx.withTag('pos:v1')).toHaveLength(30_000);
+  });
+});
