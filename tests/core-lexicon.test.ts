@@ -63,8 +63,8 @@ describe('content/lexicon/core.json', () => {
     expect((await wordBy('やすむ', '休む')).glosses.slice(0, 2)).toEqual(['to rest', 'to have a break']);
     expect((await wordBy('もどる', '戻る')).glosses.slice(0, 2)).toEqual(['to return', 'to go back']);
     const kiku = await wordBy('きく', '聞く');
-    expect(kiku.glosses.slice(0, 2)).toEqual(['to hear', 'to listen (e.g. to music)']);
-    expect(kiku.glosses).toContain('to ask');
+    expect(kiku.glosses.slice(0, 2)).toEqual(['to hear', 'to ask']);
+    expect(kiku.glosses).toContain('to listen (e.g. to music)');
     expect((await wordBy('まがる', '曲がる')).glosses[0]).toBe('to turn');
     expect((await wordBy('かよう', '通う')).glosses[0]).toBe('to go to (school, work, etc.)');
   });
