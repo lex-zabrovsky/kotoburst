@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Session } from '../src/app/session.svelte';
-import { emptyProgress } from '../src/core/progress-file';
+import { emptyProgress, type ProgressState } from '../src/core/progress-file';
 import type { ProgressStore } from '../src/core/store';
 import { readFileSync } from 'node:fs';
 import { conjugationActivity } from '../src/activities/conjugation';
@@ -81,7 +81,7 @@ describe('Session with the lexicon-backed source', () => {
     const lex = new Session();
     const bun = new Session();
     await lex.init({ open: memory, source: source() });
-    await bun.init({ open: memory });
+    await bun.init({ open: memory, source: bundledSource });
     expect(lex.error).toBeNull();
     expect(lex.sourceId).toBe('');
     expect(bun.sourceId).toBe('core');
@@ -93,5 +93,87 @@ describe('Session with the lexicon-backed source', () => {
     const s = new Session();
     await s.init({ open: memory, source: lexiconSource({ bundled: bundledSource, lexicons: [lexicon()], builders: { conjugation: conjugationItems }, skipped: [{ id: 'old', reason: 'broken' }] }) });
     expect(s.warnings).toContain('old: broken');
+  });
+});
+
+describe('Session with the app source and old progress', () => {
+  const rec = (last: number) => ({ n: 2, ok: 2, streak: 2, box: 2 as const, last });
+  const legacyState = (): ProgressState => ({
+    cards: {
+      'conjugation:core:taberu.pos.f': rec(5000),
+      'conjugation:core:nomu.neg.r': rec(6000),
+    },
+    lessons: ['conjugation:ru-verbs', 'conjugation:u-verbs'],
+    depth: { 'conjugation-core': 10 },
+  });
+  const seeded = async (state: ProgressState = legacyState()) => {
+    const { IDBFactory } = await import('fake-indexeddb');
+    const { openStore } = await import('../src/core/store');
+    const { serializeProgress } = await import('../src/core/progress-file');
+    const store = (await openStore(new IDBFactory())) as import('../src/core/store').IndexedDbStore;
+    await store.writeRaw('progress', serializeProgress(state));
+    return store;
+  };
+
+  test('defaults: the lexicon deck, source-independent ids, old progress migrated and stored as v3', async () => {
+    const store = await seeded();
+    const s = new Session();
+    await s.init({ open: async () => store });
+    expect(s.error).toBeNull();
+    expect(s.sourceId).toBe('');
+    expect(s.decks.conjugation!.id).toBe('conjugation-lexicon');
+    expect(s.decks.conjugation!.items).toHaveLength(100);
+    expect(Object.keys(s.progress.cards).sort()).toEqual(['conjugation:jm1169870.neg.r', 'conjugation:jm1358280.pos.f']);
+    expect(s.progress.depth).toEqual({ 'conjugation-lexicon': 10 });
+    expect(s.warnings).toEqual([]);
+    expect((await store.readRaw('progress'))!.startsWith('#kotoburst-db v3')).toBe(true);
+  });
+
+  test('the same lessons unlock the same ten verbs as before the switch', async () => {
+    const lex = new Session();
+    const bun = new Session();
+    await lex.init({ open: async () => await seeded() });
+    await bun.init({ open: async () => await seeded(), source: bundledSource });
+    for (const sec of ['irregulars']) { await lex.markLesson('conjugation', sec); await bun.markLesson('conjugation', sec); }
+    expect(lex.status(conjugationActivity).poolItems).toBe(bun.status(conjugationActivity).poolItems);
+    expect(lex.status(conjugationActivity).poolItems).toBe(10);
+  });
+
+  test('a card with no legacy match is kept and warned about exactly once', async () => {
+    const state = legacyState();
+    state.cards['conjugation:core:ghost.pos.f'] = rec(1);
+    const s = new Session();
+    await s.init({ open: async () => await seeded(state) });
+    expect(s.progress.cards['conjugation:core:ghost.pos.f']).toBeDefined();
+    expect(s.warnings.filter((w) => w.includes('conjugation:core:ghost.pos.f'))).toHaveLength(1);
+  });
+
+  test('a store whose stored lexicons cannot be read gives a warning, not an error', async () => {
+    const store = await seeded();
+    store.loadAll = async () => { throw new Error('lexicons store unreadable'); };
+    const s = new Session();
+    await s.init({ open: async () => store });
+    expect(s.error).toBeNull();
+    expect(s.decks.conjugation!.items).toHaveLength(100);
+    expect(s.warnings.join('\n')).toContain('lexicons store unreadable');
+  });
+
+  test('a skipped stored lexicon is listed in the warnings', async () => {
+    const store = await seeded();
+    store.loadAll = async () => ({ lexicons: [], skipped: [{ id: 'old', reason: 'broken' }] });
+    const s = new Session();
+    await s.init({ open: async () => store });
+    expect(s.warnings).toContain('old: broken');
+  });
+
+  test('a store without the migration hook still gets migrated progress', async () => {
+    const plain: ProgressStore = {
+      persistent: true,
+      load: async () => legacyState(),
+      save: async () => {},
+    };
+    const s = new Session();
+    await s.init({ open: async () => plain });
+    expect(Object.keys(s.progress.cards).sort()).toEqual(['conjugation:jm1169870.neg.r', 'conjugation:jm1358280.pos.f']);
   });
 });
