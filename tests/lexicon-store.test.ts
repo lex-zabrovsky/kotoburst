@@ -119,4 +119,17 @@ describe('IndexedDbStore lexicons', () => {
     expect(await s.load()).toEqual(progress());
     expect(await s.put(text())).toBe('added');
   });
+  test('a tab on the old build that never closes cannot hang the open: it falls back to memory, then the next open works', async () => {
+    const idb = new IDBFactory();
+    const old = await new Promise<IDBDatabase>((res) => {
+      const req = idb.open('kotoburst', 1); // like the pre-L2 build: no onversionchange handler
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onsuccess = () => res(req.result);
+    });
+    const blocked = await openStore(idb);
+    expect(blocked.persistent).toBe(false);
+    old.close();
+    await new Promise((r) => setTimeout(r, 20));
+    expect((await openStore(idb)).persistent).toBe(true);
+  });
 });

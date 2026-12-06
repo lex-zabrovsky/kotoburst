@@ -123,7 +123,21 @@ export class IndexedDbStore implements Store {
       if (e.oldVersion < 1) req.result.createObjectStore(KV);
       if (e.oldVersion < 2) req.result.createObjectStore(LEX);
     };
-    return new IndexedDbStore(await done(req));
+    let gaveUp = false;
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      req.onsuccess = () => {
+        // Opened after we already fell back (the other tab closed later): do not leak the connection.
+        if (gaveUp) req.result.close();
+        else res(req.result);
+      };
+      req.onerror = () => rej(req.error);
+      // A tab on a build that predates `onversionchange` never closes; waiting would hang the app on its loading screen.
+      req.onblocked = () => {
+        gaveUp = true;
+        rej(new Error('the database upgrade is blocked by another kotoburst tab'));
+      };
+    });
+    return new IndexedDbStore(db);
   }
 
   private async records(): Promise<[string, LexRecord][]> {
