@@ -6,7 +6,7 @@ export const conjugationActivity: Activity = {
   id: 'conjugation',
   title: 'ます forms',
   blurb: 'Turn dictionary-form verbs into polite speech.',
-  deckId: 'conjugation-core',
+  deckId: 'conjugation-lexicon',
 
   cardsFor(item, settings, sourceId) {
     const cards: Card[] = [];

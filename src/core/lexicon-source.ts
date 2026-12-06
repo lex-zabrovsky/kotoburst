@@ -1,5 +1,6 @@
 import { validateDeck, type ContentSource, type Deck, type Item } from './content';
 import type { Lexicon } from './lexicon';
+import type { MigrationMaps } from './progress-file';
 import { buildIndex, type LexiconIndex } from './lexicon-index';
 
 export interface LeftOut {
@@ -32,12 +33,16 @@ export function lexiconSource(o: {
   builders: Record<string, DeckBuilder>;
   /** Stored lexicons that failed to load, as reported by the store. */
   skipped?: readonly { id: string; reason: string }[];
-}): ContentSource & { cardScope: ''; warnings(): string[] } {
+}): ContentSource & { cardScope: ''; migration: MigrationMaps; warnings(): string[] } {
   const index = buildIndex(o.lexicons);
   const leftOut = new Map<string, string[]>();
   return {
     id: 'lexicon',
     cardScope: '',
+    migration: {
+      legacy: index.legacy,
+      decks: Object.fromEntries(Object.keys(o.builders).map((a) => [`${a}-core`, `${a}-lexicon`])),
+    },
     lessons: (a) => o.bundled.lessons(a),
     insights: o.bundled.insights ? (a) => o.bundled.insights!(a) : undefined,
     async deck(activityId): Promise<Deck> {
