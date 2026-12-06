@@ -1,3 +1,4 @@
+import { cardId } from './card-id';
 import type { Deck } from './content';
 import type { CardRecord, Records } from './types';
 
@@ -111,7 +112,7 @@ export function importLegacyV1(
       return;
     }
     const item = deck.items[idx]!;
-    putCard(state.cards, `${activityId}:${sourceId}:${item.id}.${form}.${dir}`, rec);
+    putCard(state.cards, cardId(activityId, sourceId, item.id, form, dir), rec);
     lessons.add(`${activityId}:${item.requires}`);
     furthest = Math.max(furthest, idx + 1);
   });

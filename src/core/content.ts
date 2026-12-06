@@ -57,6 +57,10 @@ export interface ContentSource {
   deck(activityId: string): Promise<Deck>;
   lessons(activityId: string): Promise<LessonSection[]>;
   insights?(activityId: string): Promise<Insight[]>;
+  /** Scope segment of card ids; defaults to `id`. '' gives source-independent ids (`conjugation:<wordId>.<form>.<dir>`). */
+  cardScope?: string;
+  /** Problems found while loading that did not stop it (skipped files, unresolved links). */
+  warnings?(): string[];
 }
 
 const GROUPS: readonly string[] = ['u', 'ru', 'irr'];
