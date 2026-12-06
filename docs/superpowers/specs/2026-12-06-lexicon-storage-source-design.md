@@ -61,7 +61,7 @@ interface LexiconStore {
 - `remove` deletes the record only. It never reads or writes progress. A test saves progress, removes a source, and compares.
 - `loadAll` re-parses every stored text (so a format change never serves stale data). A text that no longer validates is **skipped and reported**, never thrown.
 - `IndexedDbStore` implements both interfaces; `MemoryStore` too (a `Map`). `openStore` returns `ProgressStore & LexiconStore`; `Session.init` keeps accepting a plain `ProgressStore` (lexicon features are simply absent).
-- Database v2: `onupgradeneeded` creates `kv` when `oldVersion < 1` and `lexicons` when `oldVersion < 2`, leaving `kv` data alone. `onversionchange` closes the connection so a stale tab cannot block the upgrade. **[call]**
+- Database v2: `onupgradeneeded` creates `kv` when `oldVersion < 1` and `lexicons` when `oldVersion < 2`, leaving `kv` data alone. `onversionchange` closes the connection so a tab on this build cannot block an upgrade. A tab on an older build never closes, so `onblocked` makes `openStore` fall back to memory (the not-persistent banner) instead of hanging; a connection that opens late is closed. **[call]**
 
 ## Index
 
@@ -78,7 +78,7 @@ interface LexiconStore {
 - **Lessons and insights** come from the bundled source, unchanged: imported files define none.
 - **Decks are built per activity by a builder** registered by the activity, so core knows nothing about verbs. The conjugation builder (`src/activities/conjugation/lexicon.ts`, an adapter L4 will generalize) turns a word into an `Item`:
   - `id` = word id, `reading`, `kanji` = `written ?? ''`, `meaning` = first two glosses joined by `, `, `requires` = `requires.conjugation`.
-  - `group` from `pos:` tags (`v1` -> ru, `v5*` -> u, `vk`/`vs-i` -> irr). **A word with no group, or tags that disagree, or no `requires` for the activity, is left out and listed in the report** (never guessed). **[call]**
+  - `group` from `pos:` tags (`v1`/`v1-s` -> ru, `v5` codes -> u except `v5aru` and `v5uru`, whose ます forms are irregular (なさいます), `vk`/`vs-i` -> irr). **A word with no group, or tags that disagree, or no `requires` for the activity, is left out and listed in the report** (never guessed). Group and meaning come from the first source that states them, so a later import cannot change or remove a word the first source describes. **[call]**
 - **One merged deck per activity**, id `<activityId>-lexicon` (`conjugation-lexicon`), so it cannot collide with the bundled `conjugation-core`. All sources feed it; progress is word-keyed, so adding or removing a source changes the pool, not any card id. **[call]**
 - **Interim order (until L3):** sources in load order (bundled first), then `meta.rank`, then file order; a word seen in two sources keeps its first position. **Interim stages:** every 10 items and the end, e.g. `[10, 20, 25]`, which equals today's `[10]` for ten verbs. Both are documented in code as L3's to replace. **[call]**
 - **Card scope.** `ContentSource` gains an optional `cardScope`. Bundled keeps `core`; the lexicon source uses `''`, and `conjugationActivity.cardsFor` builds `conjugation:<itemId>.<form>.<dir>` when the scope is empty (and `conjugation:<scope>:<itemId>…` otherwise). `Session` reads `source.cardScope ?? source.id`. One shared helper builds card ids, also used by the progress importers. **[call]**
