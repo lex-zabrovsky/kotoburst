@@ -51,7 +51,7 @@
 - [ ] **Step 4: Run** the same file. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(index): add tag precedence and word rank queries`.
 
-### Task 2: Conjugation reads `pos` through `tags()`
+### Task 2: Conjugation reads `pos` through `tags()` (DROPPED: ruling in the ledger; `first()` keeps protecting a word's group from later sources)
 
 **Files:**
 - Modify: `src/activities/conjugation/lexicon.ts:31`
