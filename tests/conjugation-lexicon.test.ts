@@ -19,6 +19,10 @@ describe('groupFromPos', () => {
     [['v1'], 'ru'], [['v5u'], 'u'], [['v5k-s'], 'u'], [['v5r-i'], 'u'], [['vk'], 'irr'], [['vs-i'], 'irr'],
     [['vt', 'v1'], 'ru'],
   ])('%j is %s', (pos, group) => expect(groupFromPos(pos)).toBe(group));
+  test('v5aru and v5uru (なさる, いらっしゃる) are not plain u-verbs and get no group', () => {
+    expect(groupFromPos(['v5aru'])).toBeUndefined();
+    expect(groupFromPos(['v5uru'])).toBeUndefined();
+  });
   test('noun+suru, other parts of speech and no tags have no group', () => {
     expect(groupFromPos(['vs'])).toBeUndefined();
     expect(groupFromPos(['n'])).toBeUndefined();

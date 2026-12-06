@@ -7,7 +7,8 @@ const ACTIVITY = 'conjugation';
 
 function groupOf(pos: string): Group | undefined {
   if (/^v1(-s)?$/.test(pos)) return 'ru';
-  if (pos.startsWith('v5')) return 'u';
+  // v5aru (なさる -> なさいます) and v5uru conjugate irregularly in ます forms: left out until a rule covers them.
+  if (/^v5([bgkmnrstu]|k-s|r-i|u-s)$/.test(pos)) return 'u';
   if (pos === 'vk' || pos === 'vs-i') return 'irr';
   return undefined;
 }
