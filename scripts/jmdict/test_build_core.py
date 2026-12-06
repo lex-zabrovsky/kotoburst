@@ -5,6 +5,7 @@ import shutil
 import tempfile
 import time
 import unittest
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRAGMENT = os.path.join(HERE, 'fixtures', 'fragment.xml')
@@ -83,6 +84,89 @@ class ReadEntries(unittest.TestCase):
         except ValueError:
             pass
         self.assertLess(time.time() - start, 5)
+
+
+def tag(t):
+    return {'t': t, 'src': 'jmdict'}
+
+
+def item(**over):
+    base = {'id': 1358280, 'headword': '食べる', 'reading': 'たべる', 'written': '食べる', 'masu': 'たべます', 'legacy': 'taberu'}
+    base.update(over)
+    return base
+
+
+def word(it):
+    entries, _ = bc.read_entries(FRAGMENT, {it['id']})
+    return bc.build_word(entries[it['id']], it)
+
+
+class GroupOf(unittest.TestCase):
+    def test_maps_codes_to_groups(self):
+        self.assertEqual(bc.group_of(['v1', 'vt']), 'ru')
+        self.assertEqual(bc.group_of(['v1-s']), 'ru')
+        self.assertEqual(bc.group_of(['v5k-s', 'vi']), 'u')
+        self.assertEqual(bc.group_of(['v5r-i']), 'u')
+        self.assertEqual(bc.group_of(['vk']), 'irr')
+        self.assertEqual(bc.group_of(['vs-i']), 'irr')
+
+    def test_refuses_what_it_cannot_group(self):
+        for codes in (['v5aru'], ['v5uru'], ['n'], [], ['v1', 'v5u']):
+            with self.assertRaises(ValueError, msg=str(codes)):
+                bc.group_of(codes)
+
+
+class BuildWord(unittest.TestCase):
+    def test_taberu_from_its_first_sense_only(self):
+        w = word(item())
+        self.assertEqual(w['id'], 'jm1358280')
+        self.assertEqual(w['reading'], 'たべる')
+        self.assertEqual(w['written'], '食べる')
+        self.assertEqual(w['glosses'], ['to eat'])  # the second sense is not shipped
+        self.assertEqual(w['tags'], [tag('pos:v1'), tag('pos:vt'), tag('freq:ichi1'), tag('freq:news2'), tag('freq:nf25')])
+        self.assertEqual(w['requires'], {'conjugation': 'ru-verbs'})
+        self.assertEqual(w['legacyIds'], ['core:taberu'])
+
+    def test_no_legacy_id_and_no_written_when_the_item_has_none(self):
+        w = word(item(id=1296400, headword='有る', reading='ある', written=None, legacy=None, masu='あります'))
+        self.assertNotIn('legacyIds', w)
+        self.assertNotIn('written', w)
+        self.assertEqual(w['tags'][0], tag('pos:v5r-i'))
+
+    def test_groups_and_sections_of_the_exceptions(self):
+        self.assertEqual(word(item(id=1578850, headword='行く', reading='いく', written='行く', legacy='iku'))['requires'], {'conjugation': 'u-verbs'})
+        self.assertEqual(word(item(id=1547720, headword='来る', reading='くる', written='来る', legacy='kuru'))['requires'], {'conjugation': 'irregulars'})
+        self.assertEqual(word(item(id=1157170, headword='為る', reading='する', written=None, legacy='suru'))['requires'], {'conjugation': 'irregulars'})
+
+    def test_freq_markers_come_from_the_listed_kanji_form_and_reading_only(self):
+        # 行く has ichi1 on both the kanji form and the いく reading: once, not twice.
+        w = word(item(id=1578850, headword='行く', reading='いく', written='行く', legacy='iku'))
+        self.assertEqual([t for t in w['tags'] if t['t'].startswith('freq:')], [tag('freq:ichi1')])
+
+    def test_a_pin_that_does_not_match_the_entry_fails_naming_it(self):
+        with self.assertRaisesRegex(ValueError, '1358280'):
+            word(item(headword='飲む'))
+        with self.assertRaisesRegex(ValueError, '1358280'):
+            word(item(reading='のむ'))
+
+    def test_entries_that_cannot_be_grouped_fail(self):
+        with self.assertRaisesRegex(ValueError, '9000001'):
+            word(item(id=9000001, headword='為さる', reading='なさる', written='為さる', legacy=None))
+        with self.assertRaisesRegex(ValueError, '9000002'):
+            word(item(id=9000002, headword='混ぜる', reading='まぜる', written='混ぜる', legacy=None))
+
+    def test_a_gloss_over_200_characters_or_more_than_20_glosses_fails(self):
+        entries, _ = bc.read_entries(FRAGMENT, {1358280})
+        entry = entries[1358280]
+        entry.find('sense/gloss').text = 'x' * 201
+        with self.assertRaisesRegex(ValueError, '1358280'):
+            bc.build_word(entry, item())
+        entry.find('sense/gloss').text = 'ok'
+        sense = entry.find('sense')
+        for i in range(20):
+            ET.SubElement(sense, 'gloss').text = f'g{i}'
+        with self.assertRaisesRegex(ValueError, '1358280'):
+            bc.build_word(entry, item())
 
 
 if __name__ == '__main__':

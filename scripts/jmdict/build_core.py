@@ -62,3 +62,69 @@ def read_entries(path, ids):
         if seq in ids:
             wanted[seq] = elem
     return wanted, m.group(1)
+
+
+MAX_GLOSSES = 20
+MAX_GLOSS_CHARS = 200
+GROUP_REQUIRES = {'ru': 'ru-verbs', 'u': 'u-verbs', 'irr': 'irregulars'}
+# v5aru (なさる -> なさいます) and v5uru conjugate irregularly in ます forms: never listed.
+_U_VERB = re.compile(r'^v5([bgkmnrstu]|k-s|r-i|u-s)$')
+
+
+def group_of(codes):
+    """Verb group from JMdict part-of-speech codes; the same rule as src/activities/conjugation/lexicon.ts."""
+    groups = set()
+    for c in codes:
+        if c in ('v1', 'v1-s'):
+            groups.add('ru')
+        elif _U_VERB.match(c):
+            groups.add('u')
+        elif c in ('vk', 'vs-i'):
+            groups.add('irr')
+    if len(groups) != 1:
+        raise ValueError(f'part-of-speech codes {codes} give {sorted(groups) or "no"} verb group')
+    return groups.pop()
+
+
+def _check_pin(entry, item):
+    kebs = [k.text for k in entry.findall('k_ele/keb')]
+    rebs = [r.text for r in entry.findall('r_ele/reb')]
+    ok_headword = item['headword'] in kebs or (item['headword'] == item['reading'] and item['reading'] in rebs)
+    if not ok_headword or item['reading'] not in rebs:
+        raise ValueError(
+            f'entry {item["id"]}: expected {item["headword"]} ({item["reading"]}) but the dump has '
+            f'{kebs or "no kanji forms"} / {rebs}; the list is pinned to another JMdict revision'
+        )
+
+
+def build_word(entry, item):
+    """One L1 word from a JMdict entry, using the entry's first sense for glosses and parts of speech."""
+    ident = item['id']
+    _check_pin(entry, item)
+    sense = entry.find('sense')
+    codes = [p.text for p in sense.findall('pos')]
+    try:
+        group = group_of(codes)
+    except ValueError as e:
+        raise ValueError(f'entry {ident} ({item["headword"]}): {e}') from None
+    glosses = [g.text for g in sense.findall('gloss')]
+    if not glosses or len(glosses) > MAX_GLOSSES or any(not g or len(g) > MAX_GLOSS_CHARS for g in glosses):
+        raise ValueError(f'entry {ident}: its first sense needs 1-{MAX_GLOSSES} glosses of at most {MAX_GLOSS_CHARS} characters')
+    pri = []
+    for k in entry.findall('k_ele'):
+        if k.findtext('keb') == item['headword']:
+            pri += [m.text for m in k.findall('ke_pri')]
+    for r in entry.findall('r_ele'):
+        if r.findtext('reb') == item['reading']:
+            pri += [m.text for m in r.findall('re_pri')]
+    tags = [{'t': f'pos:{c}', 'src': 'jmdict'} for c in codes]
+    tags += [{'t': f'freq:{m}', 'src': 'jmdict'} for m in dict.fromkeys(pri)]
+    word = {'id': f'jm{ident}', 'reading': item['reading']}
+    if item.get('written'):
+        word['written'] = item['written']
+    word['glosses'] = glosses
+    word['tags'] = tags
+    word['requires'] = {'conjugation': GROUP_REQUIRES[group]}
+    if item.get('legacy'):
+        word['legacyIds'] = [f'core:{item["legacy"]}']
+    return word
