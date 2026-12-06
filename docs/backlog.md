@@ -4,7 +4,7 @@ No tracker and no remote yet, so tickets live here. Size: S â‰ˆ half a day, M â‰
 
 ## Progress snapshot (2026-12-06)
 
-Branch `l4-activity-queries` (on top of the L3 merge; code last changed at `c7bb8be`). Suite: 545 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
+`main` is at the L4 merge (code last changed at `c7bb8be`). Suite: 545 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
