@@ -1,6 +1,6 @@
 # JMdict pipeline for verbs (M1) and the licence record (M3): design
 
-Status: draft for approval. Date: 2026-12-06. Tickets: M1 and M3 in `docs/backlog.md` (one branch, `m1-jmdict-verbs`; **[call]** M3 is a docs file and travels with the data it describes). Builds on `2026-12-05-lexicon-format-design.md`.
+Status: approved and built (branch `m1-jmdict-verbs`). Date: 2026-12-06. Tickets: M1 and M3 in `docs/backlog.md` (one branch, `m1-jmdict-verbs`; **[call]** M3 is a docs file and travels with the data it describes). Builds on `2026-12-05-lexicon-format-design.md`.
 Items marked **[call]** are the writer's decisions, not agreed in conversation. Everything else was stated or approved by the owner.
 
 ## Intent and why
