@@ -97,6 +97,58 @@ def _check_pin(entry, item):
         )
 
 
+_KANA = re.compile(r'[\u3041-\u3096\u309d\u309e\u30a1-\u30f4\u30fc\u30fd\u30fe\u30fb]')
+
+
+def _fold(text):
+    """Katakana to hiragana, so a katakana run can match a hiragana reading."""
+    return ''.join(chr(ord(c) - 0x60) if '\u30a1' <= c <= '\u30f6' else c for c in text)
+
+
+def align_furigana(written, reading):
+    """Split `written` into segments `[base]` (kana) and `[base, reading]` (kanji runs), or fail.
+
+    Kana runs of the written form must occur in the reading in order; what lies between
+    them is the reading of the kanji run before it. Never guesses: no alignment is an error."""
+    runs = []
+    for ch in written:
+        kana = bool(_KANA.match(ch))
+        if runs and runs[-1][0] == kana:
+            runs[-1][1] += ch
+        else:
+            runs.append([kana, ch])
+    if not any(not k for k, _ in runs):
+        if _fold(written) == _fold(reading):
+            return [[written]]
+        raise ValueError(f'cannot align {written} with {reading}')
+    folded = _fold(reading)
+
+    def solve(i, pos):
+        if i == len(runs):
+            return [] if pos == len(reading) else None
+        is_kana, text = runs[i]
+        if is_kana:
+            if folded.startswith(_fold(text), pos):
+                rest = solve(i + 1, pos + len(text))
+                return None if rest is None else [[text]] + rest
+            return None
+        if i + 1 == len(runs):  # the last run is a kanji run: it takes the rest of the reading
+            return [[text, reading[pos:]]] if pos < len(reading) else None
+        nxt = _fold(runs[i + 1][1])
+        at = folded.find(nxt, pos + 1)
+        while at != -1:
+            rest = solve(i + 1, at)
+            if rest is not None:
+                return [[text, reading[pos:at]]] + rest
+            at = folded.find(nxt, at + 1)
+        return None
+
+    out = solve(0, 0)
+    if out is None:
+        raise ValueError(f'cannot align {written} with {reading}')
+    return out
+
+
 def build_word(entry, item):
     """One L1 word from a JMdict entry, using the entry's first sense for glosses and parts of speech."""
     ident = item['id']
@@ -122,6 +174,10 @@ def build_word(entry, item):
     word = {'id': f'jm{ident}', 'reading': item['reading']}
     if item.get('written'):
         word['written'] = item['written']
+        try:
+            word['furigana'] = align_furigana(item['written'], item['reading'])
+        except ValueError as e:
+            raise ValueError(f'entry {ident}: {e}') from None
     word['glosses'] = glosses
     word['tags'] = tags
     word['requires'] = {'conjugation': GROUP_REQUIRES[group]}

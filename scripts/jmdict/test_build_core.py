@@ -169,5 +169,41 @@ class BuildWord(unittest.TestCase):
             bc.build_word(entry, item())
 
 
+class Furigana(unittest.TestCase):
+    def test_okurigana_after_the_kanji(self):
+        self.assertEqual(bc.align_furigana('食べる', 'たべる'), [['食', 'た'], ['べる']])
+        self.assertEqual(bc.align_furigana('分かる', 'わかる'), [['分', 'わ'], ['かる']])
+        self.assertEqual(bc.align_furigana('来る', 'くる'), [['来', 'く'], ['る']])
+        self.assertEqual(bc.align_furigana('行く', 'いく'), [['行', 'い'], ['く']])
+
+    def test_kana_between_kanji(self):
+        self.assertEqual(bc.align_furigana('思い出す', 'おもいだす'), [['思', 'おも'], ['い'], ['出', 'だ'], ['す']])
+
+    def test_a_repeated_kana_run_backtracks_to_a_consistent_split(self):
+        # 'か' occurs in the kanji's own reading; the okurigana is the last か.
+        self.assertEqual(bc.align_furigana('書かか', 'かかか'), [['書', 'か'], ['かか']])
+
+    def test_katakana_okurigana_matches_a_hiragana_reading(self):
+        self.assertEqual(bc.align_furigana('見セる', 'みせる'), [['見', 'み'], ['セる']])
+
+    def test_pure_kanji_gets_the_whole_reading(self):
+        self.assertEqual(bc.align_furigana('勉強', 'べんきょう'), [['勉強', 'べんきょう']])
+
+    def test_segments_rebuild_the_reading(self):
+        for written, reading in (('食べる', 'たべる'), ('思い出す', 'おもいだす'), ('分かる', 'わかる')):
+            segs = bc.align_furigana(written, reading)
+            self.assertEqual(''.join(seg[-1] for seg in segs), reading)
+            self.assertEqual(''.join(seg[0] for seg in segs), written)
+
+    def test_what_cannot_be_aligned_fails(self):
+        for written, reading in (('食べる', 'のむ'), ('食べる', 'べる'), ('食べる', 'たべ')):
+            with self.assertRaises(ValueError, msg=written + reading):
+                bc.align_furigana(written, reading)
+
+    def test_build_word_carries_the_furigana_only_when_there_is_a_written_form(self):
+        self.assertEqual(word(item())['furigana'], [['食', 'た'], ['べる']])
+        self.assertNotIn('furigana', word(item(id=1296400, headword='有る', reading='ある', written=None, legacy=None)))
+
+
 if __name__ == '__main__':
     unittest.main()
