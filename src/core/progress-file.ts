@@ -1,3 +1,4 @@
+import { cardId } from './card-id';
 import type { Deck } from './content';
 import type { CardRecord, Records } from './types';
 
@@ -12,12 +13,14 @@ export interface ProgressState {
 export class ProgressParseError extends Error {}
 
 export const V2_HEADER = '#kotoburst-db v2';
+export const V3_HEADER = '#kotoburst-db v3';
 export const V1_HEADER = '#masu-db v1';
 
 export const emptyProgress = (): ProgressState => ({ cards: {}, lessons: [], depth: {} });
 
-export function serializeProgress(s: ProgressState): string {
-  const lines = [V2_HEADER, '#card\tid\tn\tok\tstreak\tbox\tlast(min,b36)  |  lesson\tactivity:section  |  depth\tdeck\tn'];
+/** v3 differs from v2 only in what card ids mean: `conjugation:<wordId>.<form>.<dir>` instead of `conjugation:<source>:<itemId>…`. */
+export function serializeProgress(s: ProgressState, version: 2 | 3 = 2): string {
+  const lines = [version === 3 ? V3_HEADER : V2_HEADER, '#card\tid\tn\tok\tstreak\tbox\tlast(min,b36)  |  lesson\tactivity:section  |  depth\tdeck\tn'];
   for (const id of Object.keys(s.cards).sort()) {
     const c = s.cards[id]!;
     lines.push(['card', id, c.n, c.ok, c.streak, c.box, Math.floor(c.last).toString(36)].join('\t'));
@@ -43,9 +46,11 @@ function putCard(cards: Records, id: string, rec: CardRecord) {
   cards[id] = prev ? newer(prev, rec) : rec;
 }
 
+const isCurrentHeader = (h: string) => h === V2_HEADER || h === V3_HEADER;
+
 export function parseProgress(text: string): { state: ProgressState; warnings: string[] } {
   const lines = text.split('\n');
-  if ((lines[0] ?? '').trim() !== V2_HEADER) throw new ProgressParseError(`expected header "${V2_HEADER}"`);
+  if (!isCurrentHeader((lines[0] ?? '').trim())) throw new ProgressParseError(`expected header "${V2_HEADER}" or "${V3_HEADER}"`);
   const state = emptyProgress();
   const warnings: string[] = [];
   const lessons = new Set<string>();
@@ -111,7 +116,7 @@ export function importLegacyV1(
       return;
     }
     const item = deck.items[idx]!;
-    putCard(state.cards, `${activityId}:${sourceId}:${item.id}.${form}.${dir}`, rec);
+    putCard(state.cards, cardId(activityId, sourceId, item.id, form, dir), rec);
     lessons.add(`${activityId}:${item.requires}`);
     furthest = Math.max(furthest, idx + 1);
   });
@@ -124,10 +129,47 @@ export function importLegacyV1(
 
 export function parseAny(
   text: string,
+  /** `sourceId` '' means source-independent (v3) card ids. */
   ctx: { deck: Deck; activityId: string; sourceId: string },
 ): { state: ProgressState; warnings: string[] } {
   const header = (text.split('\n')[0] ?? '').trim();
-  if (header === V2_HEADER) return parseProgress(text);
+  if (isCurrentHeader(header)) return parseProgress(text);
   if (header === V1_HEADER) return importLegacyV1(text, ctx.deck, ctx.activityId, ctx.sourceId);
   throw new ProgressParseError('unrecognised progress file');
+}
+
+export interface MigrationMaps {
+  /** `<source>:<oldItemId>` (e.g. `core:taberu`) to the word id that replaces it. */
+  legacy: ReadonlyMap<string, string>;
+  /** Old deck id to new deck id, for `depth`. */
+  decks: Readonly<Record<string, string>>;
+}
+
+/**
+ * One-time move from `conjugation:<source>:<item>.<form>.<dir>` ids to source-independent ones.
+ * Idempotent; a card with no `legacyIds` match keeps its id and is reported, never dropped.
+ */
+export function migrateToV3(s: ProgressState, m: MigrationMaps): { state: ProgressState; warnings: string[] } {
+  const cards: Records = {};
+  const warnings: string[] = [];
+  for (const [id, rec] of Object.entries(s.cards)) {
+    const colon = id.indexOf(':');
+    const parts = id.slice(colon + 1).split('.');
+    const dir = parts.pop();
+    const form = parts.pop();
+    const middle = parts.join('.');
+    let next = id;
+    if (colon > 0 && form && dir && middle.includes(':')) {
+      const word = m.legacy.get(middle);
+      if (word) next = cardId(id.slice(0, colon), '', word, form, dir as 'f' | 'r');
+      else warnings.push(`card ${id}: no word has legacy id "${middle}", kept as is`);
+    }
+    putCard(cards, next, rec);
+  }
+  const depth: Record<string, number> = {};
+  for (const [d, n] of Object.entries(s.depth)) {
+    const key = m.decks[d] ?? d;
+    depth[key] = Math.max(depth[key] ?? 0, n);
+  }
+  return { state: { cards, lessons: [...s.lessons], depth }, warnings };
 }

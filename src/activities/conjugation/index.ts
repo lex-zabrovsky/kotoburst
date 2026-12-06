@@ -1,4 +1,5 @@
 import type { Activity, Card } from '../../core/activity';
+import { cardId } from '../../core/card-id';
 import { FORMS, conjugate, explainStem } from './rules';
 
 export const conjugationActivity: Activity = {
@@ -14,7 +15,7 @@ export const conjugationActivity: Activity = {
       const conj = conjugate(item, f.id);
       const fwd = settings.dir === 'fwd';
       cards.push({
-        id: `conjugation:${sourceId}:${item.id}.${f.id}.${fwd ? 'f' : 'r'}`,
+        id: cardId('conjugation', sourceId, item.id, f.id, fwd ? 'f' : 'r'),
         itemId: item.id,
         from: fwd ? item.reading : conj,
         to: fwd ? conj : item.reading,

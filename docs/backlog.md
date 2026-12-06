@@ -9,7 +9,8 @@ Goal: one normalized internal lexicon that every source feeds and every activity
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
 | L1 | **Model and file format.** Entities, links, id rules (word ids from the JMdict entry id so the same word from two sources shares one progress record; character set safe for card ids), namespaced tags with provenance, `credits`, size limits, path-and-reason validation reusing the existing validators, good and bad fixtures. Spec, validators and fixtures only. **Done** (branch `l1-lexicon-format`; spec `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`, code `src/core/lexicon.ts`). Bundled ids map through `legacyIds` (`core:taberu`). | M | none |
-| L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. | M | L1 |
+| L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. **Done** (branch `l2-lexicon-storage`; spec `docs/superpowers/specs/2026-12-06-lexicon-storage-source-design.md`). Machinery only: the app still reads `verbs.json` and writes progress v2; nothing uses the stored lexicons yet. | M | L1 |
+| L2b | **App switch to the lexicon-backed `core`.** Load `content/lexicon/core.json` as the bundled lexicon, run `migrateToV3` once on load, write progress v3, build the source with `lexiconSource`. Waits for M1 so the migration runs once against real JMdict ids, not the placeholders. Also: run `migrateToV3` on an imported v2 backup too, and pass version 3 to `serializeProgress` in `save` (it writes v2 by default); `save` merges with stored text, so old `conjugation:core:` lines are re-migrated on each load until a rewrite drops them; surface `Session.warnings` and ask for a reload when a tab loses its connection. | S | L2, M1 |
 | L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. | M | L2, M1 |
 | L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. | M | L2 |
 
@@ -77,13 +78,13 @@ Small items to pick up while touching the area; none blocks a feature.
 - T2 Mission card still transitions `border-color` though the glow now uses `box-shadow`.
 - T3 Tests: missing half-width/full-width cases for answers; stale e2e comments; the red-flash e2e reads two halves in sequence and could flake; the meter geometry test checks endpoints but not corner shape.
 - T4 Insight card: the global `.lbl` margin leaks into the label, and the heading may be announced as one word.
-- T5 No unit test for a `ContentSource` without `insights`; an invalid insights file blocks all content (same as lessons), decide whether that is wanted once imported content exists (L2 makes it matter).
+- T5 **Decided in L2.** Invalid bundled deck or lessons still block; invalid bundled insights degrade to none with a `Session.warnings` entry; a stored or imported lexicon that fails is skipped and reported. The source-without-insights test exists.
 - T6 Slice 2 leftovers: Cue SVG slightly off-centre, duplicate title and `aria-label`, duplicate `data-testid="stats"`, "Go to mission" sits inside the setup panel.
 - T7 Random gradient id in the meter; fine now, replace with a stable per-instance id.
 
 ## Suggested order
 
-L1 → M1 and L2 in parallel (M3 alongside M1) → L3 → L4 → M2 → I1 → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 should be decided inside L2.
+L1 → M1 and L2 in parallel (M3 alongside M1) → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
