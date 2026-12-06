@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { conjugationItems } from '../src/activities/conjugation/lexicon';
 import { conjugate } from '../src/activities/conjugation/rules';
-import { bundledSource } from '../src/content/bundled';
+import { bundledOrder, bundledSource } from '../src/content/bundled';
 import { parseLexicon } from '../src/core/lexicon';
 import { buildIndex } from '../src/core/lexicon-index';
 
@@ -83,5 +83,12 @@ describe('content/lexicon/core.json', () => {
     expect(snapshot).toHaveLength(94);
     const lex = parseLexicon(text, { sections: await sections() });
     for (const [id, gloss] of snapshot) expect(lex.words.find((w) => w.id === id)?.glosses[0], id).toBe(gloss);
+  });
+});
+
+describe('content/lexicon/order.json', () => {
+  test('pins exactly the first ten verbs of core.json, so the opening stage stays put', async () => {
+    const lex = parseLexicon(text, { sections: await sections() });
+    expect(bundledOrder().pin).toEqual(lex.words.slice(0, 10).map((w) => w.id));
   });
 });
