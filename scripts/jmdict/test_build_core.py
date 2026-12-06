@@ -1,4 +1,5 @@
 import gzip
+import json
 import importlib.util
 import os
 import shutil
@@ -203,6 +204,86 @@ class Furigana(unittest.TestCase):
     def test_build_word_carries_the_furigana_only_when_there_is_a_written_form(self):
         self.assertEqual(word(item())['furigana'], [['食', 'た'], ['べる']])
         self.assertNotIn('furigana', word(item(id=1296400, headword='有る', reading='ある', written=None, legacy=None)))
+
+
+ITEMS = [
+    {'id': 1157170, 'headword': '為る', 'reading': 'する', 'masu': 'します', 'legacy': 'suru'},
+    {'id': 1296400, 'headword': '有る', 'reading': 'ある', 'masu': 'あります', 'legacy': 'aru'},
+    {'id': 1358280, 'headword': '食べる', 'reading': 'たべる', 'written': '食べる', 'masu': 'たべます', 'legacy': 'taberu'},
+]
+CREDIT = {
+    'id': 'jmdict', 'name': 'JMdict', 'licence': 'CC BY-SA 4.0',
+    'attribution': 'Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.',
+    'url': 'https://www.edrdg.org/jmdict/j_jmdict.html',
+}
+
+
+class Assemble(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.list = os.path.join(self.dir, 'list.json')
+        self.out = os.path.join(self.dir, 'out', 'core.json')
+        os.makedirs(os.path.dirname(self.out))
+
+    def write_list(self, items):
+        with open(self.list, 'w', encoding='utf-8') as f:
+            json.dump(items, f, ensure_ascii=False)
+
+    def run_main(self, *extra, out=None):
+        return bc.main(['--jmdict', FRAGMENT, '--list', self.list, '--out', out or self.out, *extra])
+
+    def test_build_lexicon_shape_and_order(self):
+        entries, date = bc.read_entries(FRAGMENT, {i['id'] for i in ITEMS})
+        lex = bc.build_lexicon(ITEMS, entries, date, 3)
+        self.assertEqual(lex['format'], 'kotoburst-lexicon')
+        self.assertEqual(lex['version'], 1)
+        self.assertEqual(lex['source'], {'id': 'core', 'title': 'kotoburst core verbs (JMdict 2026-12-06)', 'revision': 3, 'credits': [CREDIT]})
+        self.assertEqual([w['id'] for w in lex['words']], ['jm1157170', 'jm1296400', 'jm1358280'])
+        self.assertEqual([w['meta'] for w in lex['words']], [{'rank': 0}, {'rank': 1}, {'rank': 2}])
+
+    def test_main_writes_a_deterministic_utf8_file(self):
+        self.write_list(ITEMS)
+        self.assertEqual(self.run_main('--revision', '2'), 0)
+        first = open(self.out, 'rb').read()
+        self.assertTrue(first.endswith(b'\n'))
+        text = first.decode('utf-8')
+        self.assertIn('食べる', text)  # not \u-escaped
+        self.assertEqual(json.loads(text)['source']['revision'], 2)
+        self.assertEqual(self.run_main('--revision', '2'), 0)
+        self.assertEqual(open(self.out, 'rb').read(), first)
+
+    def test_a_failing_item_returns_non_zero_and_leaves_no_file(self):
+        self.write_list(ITEMS + [{'id': 1358280, 'headword': '飲む', 'reading': 'のむ', 'masu': 'のみます'}])
+        self.assertNotEqual(self.run_main(), 0)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+
+    def test_a_failure_keeps_a_previous_output(self):
+        self.write_list(ITEMS)
+        self.assertEqual(self.run_main(), 0)
+        before = open(self.out, 'rb').read()
+        self.write_list([{'id': 42, 'headword': 'あ', 'reading': 'あ', 'masu': 'あ'}])
+        self.assertNotEqual(self.run_main(), 0)
+        self.assertEqual(open(self.out, 'rb').read(), before)
+
+    def test_an_id_missing_from_the_dump_fails_naming_it(self):
+        self.write_list([{'id': 42, 'headword': 'あ', 'reading': 'あ', 'masu': 'あ'}])
+        self.assertNotEqual(self.run_main(), 0)
+
+    def test_duplicate_ids_in_the_list_fail(self):
+        self.write_list([ITEMS[0], ITEMS[0]])
+        self.assertNotEqual(self.run_main(), 0)
+
+    def test_an_item_missing_a_required_field_fails(self):
+        self.write_list([{'id': 1157170, 'headword': '為る', 'reading': 'する'}])  # no masu
+        self.assertNotEqual(self.run_main(), 0)
+
+    def test_an_output_inside_the_dump_directory_is_refused(self):
+        self.write_list(ITEMS)
+        inside = os.path.join(os.path.dirname(FRAGMENT), 'should-not-exist.json')
+        self.addCleanup(lambda: os.path.exists(inside) and os.remove(inside))
+        self.assertNotEqual(self.run_main(out=inside), 0)
+        self.assertFalse(os.path.exists(inside))
 
 
 if __name__ == '__main__':

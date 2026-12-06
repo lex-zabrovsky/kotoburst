@@ -8,10 +8,14 @@ repo, and nothing but --out is written. Standard library only; `-I` keeps the cu
 directory and this directory off sys.path, so this file has no sibling imports.
 See docs/superpowers/specs/2026-12-06-jmdict-verbs-design.md.
 """
+import argparse
 import gzip
 import io
+import json
+import os
 import re
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 ENTITY_DECL = re.compile(r'<!ENTITY\s+(\S+)\s+("[^"]*"|\'[^\']*\')\s*>')
@@ -184,3 +188,94 @@ def build_word(entry, item):
     if item.get('legacy'):
         word['legacyIds'] = [f'core:{item["legacy"]}']
     return word
+
+
+JMDICT_CREDIT = {
+    'id': 'jmdict',
+    'name': 'JMdict',
+    'licence': 'CC BY-SA 4.0',
+    'attribution': 'Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.',
+    'url': 'https://www.edrdg.org/jmdict/j_jmdict.html',
+}
+REQUIRED = {'id': int, 'headword': str, 'reading': str, 'masu': str}
+
+
+def build_lexicon(items, entries, date, revision):
+    """The lexicon document: words in list order, `meta.rank` the list position."""
+    words = []
+    for rank, item in enumerate(items):
+        if item['id'] not in entries:
+            raise ValueError(f'entry {item["id"]} ({item["headword"]}) is not in the dump')
+        word = build_word(entries[item['id']], item)
+        word['meta'] = {'rank': rank}
+        words.append(word)
+    return {
+        'format': 'kotoburst-lexicon',
+        'version': 1,
+        'source': {
+            'id': 'core',
+            'title': f'kotoburst core verbs (JMdict {date})',
+            'revision': revision,
+            'credits': [dict(JMDICT_CREDIT)],
+        },
+        'words': words,
+    }
+
+
+def check_items(items):
+    if not isinstance(items, list) or not items:
+        raise ValueError('the list must be a non-empty array')
+    seen = set()
+    for n, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise ValueError(f'list[{n}]: must be an object')
+        for key, kind in REQUIRED.items():
+            if not isinstance(item.get(key), kind) or isinstance(item.get(key), bool) or item.get(key) in ('', 0):
+                raise ValueError(f'list[{n}].{key}: required, a non-empty {kind.__name__}')
+        for key in ('written', 'legacy'):
+            if item.get(key) is not None and not isinstance(item[key], str):
+                raise ValueError(f'list[{n}].{key}: must be a string')
+        if item['id'] in seen:
+            raise ValueError(f'list[{n}]: duplicate id {item["id"]}')
+        seen.add(item['id'])
+
+
+def _inside(path, directory):
+    path, directory = os.path.realpath(path), os.path.realpath(directory)
+    return os.path.commonpath([path, directory]) == directory
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description='Build the core verb lexicon from JMdict and a curated list.')
+    ap.add_argument('--jmdict', required=True)
+    ap.add_argument('--list', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--revision', type=int, default=1)
+    args = ap.parse_args(argv)
+    tmp = None
+    try:
+        if _inside(args.out, os.path.dirname(os.path.abspath(args.jmdict))):
+            raise ValueError('--out is inside the directory of the JMdict dump; write outside it')
+        with open(args.list, encoding='utf-8') as f:
+            items = json.load(f)
+        check_items(items)
+        entries, date = read_entries(args.jmdict, {i['id'] for i in items})
+        lex = build_lexicon(items, entries, date, args.revision)
+        out_dir = os.path.dirname(os.path.abspath(args.out))
+        fd, tmp = tempfile.mkstemp(dir=out_dir, prefix='.build-core-', suffix='.tmp')
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(lex, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        os.replace(tmp, args.out)
+        tmp = None
+    except (ValueError, OSError, json.JSONDecodeError, ET.ParseError) as e:
+        print(f'build_core: {e}', file=sys.stderr)
+        return 1
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
