@@ -186,6 +186,20 @@ class BuildWord(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '1358280'):
             word(item(reading='のむ'))
 
+    def test_senses_choose_which_senses_supply_glosses_and_pos(self):
+        base = dict(id=9000003, headword='試す', reading='ためす', written=None, legacy=None)
+        self.assertEqual(word(item(**base))['glosses'], ['first'])  # absent means [1]
+        self.assertEqual(word(item(**base, senses=[1]))['glosses'], ['first'])
+        w = word(item(**base, senses=[2, 1]))
+        self.assertEqual(w['glosses'], ['second', 'second b', 'first'])
+        self.assertEqual([t['t'] for t in w['tags'] if t['t'].startswith('pos:')], ['pos:v5u'])
+
+    def test_senses_that_do_not_work_fail_naming_the_entry(self):
+        base = dict(id=9000003, headword='試す', reading='ためす', written=None, legacy=None)
+        for senses in ([2, 3], [4], [5]):  # group changes; no pos; no such sense
+            with self.assertRaisesRegex(ValueError, '9000003', msg=str(senses)):
+                word(item(**base, senses=senses))
+
     def test_a_kana_headword_pins_only_an_entry_that_has_no_kanji_form(self):
         # ある has the kanji form 有る, so pinning it as 'ある' is too loose: any entry reading ある would pass.
         with self.assertRaisesRegex(ValueError, '1296400'):
@@ -318,6 +332,14 @@ class Assemble(unittest.TestCase):
     def test_an_item_missing_a_required_field_fails(self):
         self.write_list([{'id': 1157170, 'headword': '為る', 'reading': 'する'}])  # no masu
         self.assertNotEqual(self.run_main(), 0)
+
+    def test_a_malformed_senses_value_fails(self):
+        base = {'id': 9000003, 'headword': '試す', 'reading': 'ためす', 'masu': 'ためします'}
+        for bad in ([], [1, 1], [1, 2, 3, 4], [0], [-1], [1.5], [True], '1', 1, None):
+            self.write_list([dict(base, senses=bad)])
+            self.assertNotEqual(self.run_main(), 0, msg=repr(bad))
+        self.write_list([dict(base, senses=[2, 1])])
+        self.assertEqual(self.run_main(), 0)
 
     def test_an_output_inside_the_dump_directory_is_refused(self):
         self.write_list(ITEMS)

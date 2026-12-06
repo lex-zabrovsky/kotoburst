@@ -158,4 +158,29 @@
 <gloss>conflicting codes (test entry)</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>9000003</ent_seq>
+<k_ele>
+<keb>試す</keb>
+</k_ele>
+<r_ele>
+<reb>ためす</reb>
+</r_ele>
+<sense>
+<pos>&v5u;</pos>
+<gloss>first</gloss>
+</sense>
+<sense>
+<pos>&v5u;</pos>
+<gloss>second</gloss>
+<gloss>second b</gloss>
+</sense>
+<sense>
+<pos>&v1;</pos>
+<gloss>other group</gloss>
+</sense>
+<sense>
+<gloss>no pos</gloss>
+</sense>
+</entry>
 </JMdict>
