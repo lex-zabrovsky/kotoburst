@@ -6,6 +6,17 @@ export interface Unresolved {
   reason: string;
 }
 
+/**
+ * Which `src` wins a single-valued namespace, highest first; a `src` not listed ranks below every listed one.
+ * Community JLPT lists rank below JMdict and KANJIDIC2 data (backlog design notes).
+ */
+export const TAG_PRECEDENCE: Readonly<Record<string, readonly string[]>> = {
+  jlpt: ['jmdict', 'kanjidic2'],
+  grade: ['kanjidic2'],
+};
+/** Namespaces with one effective value per entity; every other namespace is the union over sources. */
+export const SINGLE_VALUED: ReadonlySet<string> = new Set(['jlpt', 'grade']);
+
 /** In-memory view over loaded lexicons: quads indexed by subject, kind, tag and link type. */
 export interface LexiconIndex {
   /** Source ids in load order. */
@@ -20,12 +31,20 @@ export interface LexiconIndex {
    * then `meta.rank`, then file order; a shared id keeps its first position.
    */
   ids(kind: Kind): string[];
-  /** First source in load order that states `pred` for `id` wins (L3 adds tag precedence). */
+  /** First source in load order that states `pred` for `id` wins. */
   value(id: string, pred: string): QuadObject | undefined;
   /** Union over all sources, without duplicates. */
   all(id: string, pred: string): QuadObject[];
-  /** What the earliest source that states `pred` for `id` says; later sources add nothing (L3 adds tag precedence). */
+  /** What the earliest source that states `pred` for `id` says; later sources add nothing (for glosses; tags go through `tags`). */
   first(id: string, pred: string): QuadObject[];
+  /**
+   * The effective `ns:value` tags of `id` in a namespace. A single-valued namespace (`SINGLE_VALUED`) gives the one
+   * tag whose `src` ranks highest in `TAG_PRECEDENCE`, ties to the earliest source and then the first in file order;
+   * any other namespace gives the union over sources in load order, without duplicates.
+   */
+  tags(id: string, ns: string): string[];
+  /** The first `meta.rank` stated for `id`, with the load position of its source; ranks compare only within a source. */
+  rank(id: string): { source: number; rank: number } | undefined;
   withTag(tag: string): string[];
   linksFrom(type: string, id: string): string[];
   linksTo(type: string, id: string): string[];
@@ -47,6 +66,7 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
   const tags = new Map<string, string[]>();
   const tagged = new Set<string>();
   const legacy = new Map<string, string>();
+  const ranks = new Map<string, { source: number; rank: number }>();
 
   for (const [li, lex] of lexicons.entries()) {
     const rank = new Map<string, number>();
@@ -58,7 +78,10 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
       if (q.p === 'kind') {
         own.push({ id: q.s, kind: q.o as Kind });
         if (!kinds.has(q.s)) kinds.set(q.s, q.o as Kind);
-      } else if (q.p === 'meta.rank') rank.set(q.s, q.o as number);
+      } else if (q.p === 'meta.rank') {
+        rank.set(q.s, q.o as number);
+        if (!ranks.has(q.s)) ranks.set(q.s, { source: li, rank: q.o as number });
+      }
       else if (q.p === 'tag') {
         if (!tagged.has(`${q.o as string}\u0000${q.s}`)) {
           tagged.add(`${q.o as string}\u0000${q.s}`);
@@ -119,6 +142,18 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
       const stated = (quads.get(id) ?? []).filter((q) => q.p === pred);
       return stated.filter((q) => lexOf.get(q) === lexOf.get(stated[0]!)).map((q) => q.o);
     },
+    tags: (id, ns) => {
+      const mine = (quads.get(id) ?? []).filter((q) => q.p === 'tag' && (q.o as string).startsWith(`${ns}:`));
+      if (!SINGLE_VALUED.has(ns)) return [...new Set(mine.map((q) => q.o as string))];
+      const order = TAG_PRECEDENCE[ns] ?? [];
+      const prec = (q: Quad) => { const i = order.indexOf(q.src); return i < 0 ? order.length : i; };
+      let best: Quad | undefined;
+      for (const q of mine) {
+        if (!best || prec(q) < prec(best) || (prec(q) === prec(best) && lexOf.get(q)! < lexOf.get(best)!)) best = q;
+      }
+      return best ? [best.o as string] : [];
+    },
+    rank: (id) => ranks.get(id),
     withTag: (tag) => [...(tags.get(tag) ?? [])],
     linksFrom: (type, id) => [...(from.get(`${type}\u0000${id}`) ?? [])],
     linksTo: (type, id) => [...(to.get(`${type}\u0000${id}`) ?? [])],
