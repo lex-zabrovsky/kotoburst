@@ -1,6 +1,6 @@
 # Choosing JMdict senses per verb (M1 follow-up): design
 
-Status: draft for approval. Date: 2026-12-06. Branch `m1c-gloss-senses`. A small change to M1 (`2026-12-06-jmdict-verbs-design.md`); items marked **[call]** are the writer's decisions.
+Status: approved and built (branch `m1c-gloss-senses`). Date: 2026-12-06. Branch `m1c-gloss-senses`. A small change to M1 (`2026-12-06-jmdict-verbs-design.md`); items marked **[call]** are the writer's decisions.
 
 ## Why
 
