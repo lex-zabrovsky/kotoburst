@@ -13,6 +13,7 @@
 <!ENTITY vi "intransitive verb">
 <!ENTITY n "noun (common) (futsuumeishi)">
 <!ENTITY uk "word usually written using kana alone">
+<!ENTITY sK "search-only kanji form">
 ]>
 <JMdict>
 <!-- JMdict created: 2026-12-06 -->
@@ -62,6 +63,7 @@
 </k_ele>
 <k_ele>
 <keb>喰べる</keb>
+<ke_inf>&sK;</ke_inf>
 </k_ele>
 <r_ele>
 <reb>たべる</reb>

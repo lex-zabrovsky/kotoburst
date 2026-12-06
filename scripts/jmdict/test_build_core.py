@@ -32,6 +32,10 @@ class ReadEntries(unittest.TestCase):
         self.assertEqual(list(entries), [1358280])
         self.assertEqual(first_sense_pos(entries[1358280]), ['v1', 'vt'])
 
+    def test_entity_names_with_capital_letters_read_as_their_code(self):
+        entries, _ = bc.read_entries(FRAGMENT, {1358280})
+        self.assertEqual([e.text for e in entries[1358280].iter('ke_inf')], ['sK'])
+
     def test_reports_the_dump_date(self):
         _, date = bc.read_entries(FRAGMENT, {1358280})
         self.assertEqual(date, '2026-12-06')
@@ -69,6 +73,38 @@ class ReadEntries(unittest.TestCase):
 
     def test_an_external_entity_is_refused_and_nothing_is_read(self):
         path, d = self._hostile('<!ENTITY x SYSTEM "file://SECRET">\n', '&x;')
+        with self.assertRaises(ValueError):
+            bc.read_entries(path, {1})
+
+    def test_a_close_of_the_dtd_inside_a_comment_does_not_let_later_declarations_through(self):
+        path, d = self._hostile('<!-- ]> -->\n<!ENTITY q "INJECTED">\n', '&q;')
+        try:
+            entries, _ = bc.read_entries(path, {1})
+            text = ''.join(entries[1].itertext()) if 1 in entries else ''
+        except ValueError:
+            text = ''
+        self.assertNotIn('INJECTED', text)
+
+    def test_a_bomb_hidden_behind_a_comment_does_not_expand(self):
+        bomb = '<!-- ]> -->\n<!ENTITY a "aaaaaaaaaa">\n' + ''.join(
+            f'<!ENTITY {n} "{("&" + p + ";") * 10}">\n' for p, n in zip('abcdefghij', 'bcdefghijk')
+        )
+        path, d = self._hostile(bomb, '&k;')
+        start = time.time()
+        try:
+            entries, _ = bc.read_entries(path, {1})
+            text = ''.join(entries[1].itertext()) if 1 in entries else ''
+            self.assertLess(len(text), 10_000)
+        except ValueError:
+            pass
+        self.assertLess(time.time() - start, 5)
+
+    def test_a_doctype_or_entity_declaration_in_the_body_is_refused(self):
+        path, d = self._hostile('', 'x')
+        with open(path, encoding='utf-8') as f:
+            text = f.read().replace('<entry>', '<!ENTITY late "LATE"><entry>', 1)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
         with self.assertRaises(ValueError):
             bc.read_entries(path, {1})
 

@@ -18,8 +18,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-ENTITY_DECL = re.compile(r'<!ENTITY\s+(\S+)\s+("[^"]*"|\'[^\']*\')\s*>')
-ANY_ENTITY = re.compile(r'<!ENTITY\b')
+CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
 CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 
 
@@ -29,42 +28,43 @@ def _read_bytes(path):
     return gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data
 
 
-def _keep_codes(dtd):
-    """JMdict declares tag codes as entities whose text is a description ("Ichidan verb").
-    Make each entity expand to its own name, so `&v1;` reads `v1`. Anything else
-    (external or parameter entities) is refused rather than expanded."""
-    if re.search(r'<!ENTITY\s+%', dtd) or re.search(r'<!ENTITY\s+\S+\s+(SYSTEM|PUBLIC)\b', dtd):
-        raise ValueError('the DTD declares external or parameter entities')
-    out = ENTITY_DECL.sub(lambda m: f'<!ENTITY {m.group(1)} "{m.group(1)}">', dtd)
-    if len(ANY_ENTITY.findall(out)) != len(ENTITY_DECL.findall(dtd)):
-        raise ValueError('the DTD has an entity declaration this script does not understand')
-    return out
-
-
 def read_entries(path, ids):
-    """Return ({ent_seq: <entry> element}, dump date) for the requested ids."""
+    """Return ({ent_seq: <entry> element}, dump date) for the requested ids.
+
+    JMdict declares its tag codes as DTD entities whose text is a description ("Ichidan verb").
+    The dump's own DTD is never given to the XML parser: only the *names* of the declared codes are
+    read from it, and a DTD written here makes each name expand to itself (`&v1;` reads `v1`). So
+    nothing the dump's DTD says (a bomb, an external file, a declaration hidden behind a fake `]>`)
+    can ever be expanded."""
     text = _read_bytes(path).decode('utf-8')
-    head_end = text.find(']>')
-    if head_end < 0:
-        raise ValueError('no DTD found: this does not look like JMdict')
-    head, body = text[:head_end + 2], text[head_end + 2:]
-    m = CREATED.search(body[:200_000])
+    root_at = text.find('<JMdict>')
+    if root_at < 0:
+        raise ValueError('no <JMdict> element found: this does not look like JMdict')
+    prefix, body = text[:root_at], text[root_at:]
+    if re.search(r'<!ENTITY\s+%', prefix) or re.search(r'<!ENTITY\s+\S+\s+(SYSTEM|PUBLIC)\b', prefix):
+        raise ValueError('the DTD declares external or parameter entities')
+    m = CREATED.search(text[: root_at + 200_000])
     if not m:
         raise ValueError('the dump has no "JMdict created" date')
-    data = (_keep_codes(head) + body).encode('utf-8')
+    # A DTD we write ourselves: one declaration per code name, each expanding to the name itself.
+    names = sorted(set(CODE_DECL.findall(prefix)))
+    dtd = '<!DOCTYPE JMdict [\n' + ''.join(f'<!ENTITY {n} "{n}">\n' for n in names) + ']>\n'
     wanted = {}
     root = None
-    for event, elem in ET.iterparse(io.BytesIO(data), events=('start', 'end')):
-        if event == 'start':
-            if root is None:
-                root = elem
-            continue
-        if elem.tag != 'entry':
-            continue
-        seq = int(elem.findtext('ent_seq'))
-        root.remove(elem)
-        if seq in ids:
-            wanted[seq] = elem
+    try:
+        for event, elem in ET.iterparse(io.BytesIO((dtd + body).encode('utf-8')), events=('start', 'end')):
+            if event == 'start':
+                if root is None:
+                    root = elem
+                continue
+            if elem.tag != 'entry':
+                continue
+            seq = int(elem.findtext('ent_seq'))
+            root.remove(elem)
+            if seq in ids:
+                wanted[seq] = elem
+    except ET.ParseError as e:
+        raise ValueError(f'the dump is not well-formed JMdict: {e}') from None
     return wanted, m.group(1)
 
 
