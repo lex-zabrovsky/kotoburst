@@ -53,4 +53,35 @@ describe('content/lexicon/core.json', () => {
     for (const c of credits) expect(used.has(c), c).toBe(true);
     expect(lex.words.flatMap((w) => w.tags ?? []).some((t) => t.t.startsWith('jlpt:'))).toBe(false);
   });
+
+  const wordBy = async (reading: string, written?: string) => {
+    const lex = parseLexicon(text, { sections: await sections() });
+    return lex.words.find((w) => w.reading === reading && w.written === written)!;
+  };
+
+  test('six verbs use the senses a beginner needs: the deck meaning is their first two glosses', async () => {
+    expect((await wordBy('やすむ', '休む')).glosses.slice(0, 2)).toEqual(['to rest', 'to have a break']);
+    expect((await wordBy('もどる', '戻る')).glosses.slice(0, 2)).toEqual(['to return', 'to go back']);
+    const kiku = await wordBy('きく', '聞く');
+    expect(kiku.glosses.slice(0, 2)).toEqual(['to hear', 'to listen (e.g. to music)']);
+    expect(kiku.glosses).toContain('to ask');
+    expect((await wordBy('まがる', '曲がる')).glosses[0]).toBe('to turn');
+    expect((await wordBy('かよう', '通う')).glosses[0]).toBe('to go to (school, work, etc.)');
+  });
+
+  test('あげる is the giving verb, shown in kana', async () => {
+    const w = await wordBy('あげる');
+    expect(w.id).toBe('jm1352320');
+    expect(w.glosses[0]).toBe('to give');
+    expect(w.written).toBeUndefined();
+    expect(w.furigana).toBeUndefined();
+  });
+
+  test('every other word keeps the first gloss it had before senses could be chosen', async () => {
+    // A snapshot of the 94 words whose list entries have no `senses`; regenerate it with the data on purpose.
+    const snapshot: [string, string][] = JSON.parse(readFileSync('tests/fixtures/lexicon/core-first-glosses.json', 'utf8'));
+    expect(snapshot).toHaveLength(94);
+    const lex = parseLexicon(text, { sections: await sections() });
+    for (const [id, gloss] of snapshot) expect(lex.words.find((w) => w.id === id)?.glosses[0], id).toBe(gloss);
+  });
 });
