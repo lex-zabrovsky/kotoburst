@@ -1,6 +1,6 @@
 # Sequencing (L3): design
 
-Status: draft, awaiting owner approval. Date: 2026-12-06. Branch `l3-sequencing`. Ticket: L3 in `docs/backlog.md`. Builds on the L1 format spec (Tags, "Conflicts between sources") and `2026-12-06-app-switch-design.md`. **[call]** marks the writer's decisions; the rest was agreed with the owner.
+Status: approved and built (branch `l3-sequencing`). Date: 2026-12-06. Branch `l3-sequencing`. Ticket: L3 in `docs/backlog.md`. Builds on the L1 format spec (Tags, "Conflicts between sources") and `2026-12-06-app-switch-design.md`. **[call]** marks the writer's decisions; the rest was agreed with the owner.
 
 ## Intent
 

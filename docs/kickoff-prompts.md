@@ -1,6 +1,6 @@
 # Kick-off prompts
 
-Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for L3, L4, M2, M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
+Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for L4, M2, M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
 
 ## How we work (every ticket)
 
@@ -13,37 +13,13 @@ Paste one block into a fresh session in this repo (after `/clear`). Each starts 
 
 ---
 
-## L3: sequencing
-
-We are starting **L3: sequencing** in kotoburst (Epic L, `docs/backlog.md`). L1, L2, L2b and M1 are merged on `main`.
-
-**Read first:** `CLAUDE.md`, "How we work" at the top of `docs/kickoff-prompts.md`, `docs/backlog.md` (L3, the snapshot, the design notes), the L1 format spec (Tags, "Conflicts between sources"), `src/core/lexicon-index.ts`, `src/core/lexicon-source.ts` (`interimStages`), `src/activities/conjugation/lexicon.ts`, `src/core/drip.ts`, `src/core/status.ts`, `src/core/mission.ts` (how depth is used), `content/lexicon/core.json` and `core-verbs.list.json`, `scripts/jmdict/build_core.py`.
-
-**Where we are:** `main` is at the L2b merge (`f1cb236`). Suite: 486 unit, 39 script, 46 e2e tests, 0 type errors, build OK. The app runs on `core.json`: 100 verbs, one merged deck per activity (`conjugation-lexicon`), stages every 10 items, order = source load order, then `meta.rank` (the list order), then file order. That is an interim rule written to be replaced here.
-
-**Goal:** derive the learning order and the stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override, and implement the tag precedence rule the L1 spec left to L3 (single-valued namespaces: highest-ranking `src` wins, ties to the earliest source; multi-valued: union).
-
-**What the code already tells us (check it, then use it):**
-- **Depth is an item count in deck order** (`progress.depth['conjugation-lexicon']`, and `unlockedItems` slices `deck.items` to it). Reordering the deck changes which words an existing learner's pool holds. The first ten must stay first, or a learner at depth 10 silently swaps verbs; decide how order changes are kept safe (keep a stable prefix, store depth differently, or accept and migrate).
-- `core.json` has only `pos:` and `freq:` tags: no `jlpt:` (no recorded source), no kanji links yet (M2). So "level" and "kanji already seen" have nothing to read today; design for them without inventing data.
-- `freq:` is multi-valued and mixes markers from the kanji form and the reading, so six verbs carry two `nf` ranks (review follow-up R-M1-6): the rule must say which wins (probably the lowest).
-- `LexiconIndex.first/value/all` take "first source wins" or the union today; tag precedence belongs in the index, as data in code (per-namespace source ranking).
-- Where the owner override lives is open: a file in the repo (diffable, like the verb list), or a setting. It must not break the progress files.
-- `meta.rank` is the producer's order; decide whether it stays a tie-break or an input.
-
-**Not in L3:** queries beyond what sequencing needs (L4), KANJIDIC2 and kanji links (M2), Anki (I), a settings UI.
-
-**First reply:** a short echo of L3, anything in the code that changes it, and the one question that would change the design most (I expect: how an order change is kept safe for existing depth values).
-
----
-
 ## L4: activity queries
 
 We are starting **L4: activity queries** in kotoburst (Epic L). L3 is merged.
 
 **Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (L4, C1-C4), the L1 spec (Triple view, "How this stays open for kanji activity"), `src/core/lexicon-index.ts`, `src/core/lexicon-source.ts` (`DeckBuilder`), `src/activities/conjugation/lexicon.ts` (`conjugationItems`, `groupFromPos`), `tests/fixtures/lexicon/good/{full,anki-like}.json`.
 
-**Where we are:** `main` after L3. Today conjugation reads the lexicon through `conjugationItems(index, sections)`, an activity-specific adapter over `ids('word')`, `first(id, 'tag')`, `value`, written by hand for one activity.
+**Where we are:** `main` after L3. Today conjugation reads the lexicon through `conjugationItems(index, sections)`, an activity-specific adapter over `ids('word')`, `first(id, 'tag')`, `value`, written by hand for one activity. The index also has `tags(id, ns)` (tag precedence), `rank(id)` and `origin(id)`; `lexiconSource` orders each deck with `sequence` (`src/core/sequence.ts`) after the builder, so a query's order is not its deck order.
 
 **Goal:** a query shape on the index that conjugation uses ("verbs with a group, unlocked by a section") and that later activities reuse: listening (words with audio via `word-audio`/`sentence-audio` links), cloze (sentences linked to a word), kanji (by grade or frequency). The L1 spec's example is `all(kind: word, tag: pos:v5u)`.
 
@@ -76,7 +52,7 @@ We are starting **M2: KANJIDIC2 and kanji links** in kotoburst (Epic M). M1, M3,
 - Which kanji ship (those in the 100 verbs' `written` forms, or a grade list) is an owner decision.
 - Untrusted-data rules apply (see "How we work"); KANJIDIC2 has its own DTD.
 
-**Not in M2:** a kanji activity (C), sequencing "kanji already seen" (L3 reads what M2 produces).
+**Not in M2:** a kanji activity (C), feeding "kanji already seen" to sequencing (`sequence` takes an optional `needs(id)`; what produces it is decided with M2 or C).
 
 **First reply:** echo, what changes it, and the one question (I expect: the `jlpt` and `freq` mapping, or which kanji ship).
 
