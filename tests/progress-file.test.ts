@@ -110,3 +110,26 @@ describe('damaged files', () => {
     expect(() => parseAny('hello', c)).toThrow(ProgressParseError);
   });
 });
+
+describe('v3 file', () => {
+  const v3 = (): ProgressState => ({
+    cards: { 'conjugation:jm1358280.pos.f': { n: 3, ok: 2, streak: 1, box: 2, last: 100000 } },
+    lessons: ['conjugation:ru-verbs'],
+    depth: { 'conjugation-lexicon': 10 },
+  });
+  test('serialize defaults to v2 and writes v3 on request', () => {
+    expect(serializeProgress(v3()).split('\n')[0]).toBe('#kotoburst-db v2');
+    expect(serializeProgress(v3(), 3).split('\n')[0]).toBe('#kotoburst-db v3');
+  });
+  test('a v3 file round-trips through parseProgress and parseAny', async () => {
+    const text = serializeProgress(v3(), 3);
+    expect(parseProgress(text).state).toEqual(v3());
+    expect(parseAny(text, await ctx()).state).toEqual(v3());
+  });
+  test('v1 import with an empty scope writes source-independent card ids', async () => {
+    const c = await ctx();
+    const legacy = '#masu-db v1\nたべる.pos.f\t3\t2\t1\t2\t1abc\n';
+    const { state } = importLegacyV1(legacy, c.deck, c.activityId, '');
+    expect(Object.keys(state.cards)).toEqual(['conjugation:taberu.pos.f']);
+  });
+});
