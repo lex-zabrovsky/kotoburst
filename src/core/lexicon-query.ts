@@ -44,3 +44,27 @@ export function requiresSection(activity: string, sections: readonly string[]): 
     return { value: requires };
   };
 }
+
+export interface Reached {
+  /** The chain of link types that reached something. */
+  via: string[];
+  /** The entities at the end of that chain, each once, in link order. */
+  ids: string[];
+}
+
+/**
+ * Follows chains of link types forward from the entity (`[['word-audio'], ['word-sentence', 'sentence-audio']]`), in
+ * preference order. The first chain that reaches anything wins and later chains are not consulted; the activity
+ * decides what a longer route is worth. Links the index dropped (unloaded or wrong-kind ends) are not seen here.
+ */
+export function reach(paths: readonly (readonly string[])[]): Step<Reached> {
+  if (paths.length === 0 || paths.some((p) => p.length === 0)) throw new Error('reach: needs at least one chain, and no chain may be empty');
+  return (id, index) => {
+    for (const chain of paths) {
+      let at = [id];
+      for (const type of chain) at = [...new Set(at.flatMap((from) => index.linksFrom(type, from)))];
+      if (at.length > 0) return { value: { via: [...chain], ids: at } };
+    }
+    return { reason: `not linked via ${paths.map((p) => p.join(' > ')).join(' or ')}` };
+  };
+}
