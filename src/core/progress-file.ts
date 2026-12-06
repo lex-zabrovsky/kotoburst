@@ -137,3 +137,39 @@ export function parseAny(
   if (header === V1_HEADER) return importLegacyV1(text, ctx.deck, ctx.activityId, ctx.sourceId);
   throw new ProgressParseError('unrecognised progress file');
 }
+
+export interface MigrationMaps {
+  /** `<source>:<oldItemId>` (e.g. `core:taberu`) to the word id that replaces it. */
+  legacy: ReadonlyMap<string, string>;
+  /** Old deck id to new deck id, for `depth`. */
+  decks: Readonly<Record<string, string>>;
+}
+
+/**
+ * One-time move from `conjugation:<source>:<item>.<form>.<dir>` ids to source-independent ones.
+ * Idempotent; a card with no `legacyIds` match keeps its id and is reported, never dropped.
+ */
+export function migrateToV3(s: ProgressState, m: MigrationMaps): { state: ProgressState; warnings: string[] } {
+  const cards: Records = {};
+  const warnings: string[] = [];
+  for (const [id, rec] of Object.entries(s.cards)) {
+    const colon = id.indexOf(':');
+    const parts = id.slice(colon + 1).split('.');
+    const dir = parts.pop();
+    const form = parts.pop();
+    const middle = parts.join('.');
+    let next = id;
+    if (colon > 0 && form && dir && middle.includes(':')) {
+      const word = m.legacy.get(middle);
+      if (word) next = cardId(id.slice(0, colon), '', word, form, dir as 'f' | 'r');
+      else warnings.push(`card ${id}: no word has legacy id "${middle}", kept as is`);
+    }
+    putCard(cards, next, rec);
+  }
+  const depth: Record<string, number> = {};
+  for (const [d, n] of Object.entries(s.depth)) {
+    const key = m.decks[d] ?? d;
+    depth[key] = Math.max(depth[key] ?? 0, n);
+  }
+  return { state: { cards, lessons: [...s.lessons], depth }, warnings };
+}

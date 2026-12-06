@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  emptyProgress, importLegacyV1, mergeProgress, parseAny, parseProgress, ProgressParseError,
+  emptyProgress, importLegacyV1, mergeProgress, migrateToV3, parseAny, parseProgress, ProgressParseError,
   serializeProgress, type ProgressState,
 } from '../src/core/progress-file';
 import { bundledSource } from '../src/content/bundled';
@@ -131,5 +131,46 @@ describe('v3 file', () => {
     const legacy = '#masu-db v1\nたべる.pos.f\t3\t2\t1\t2\t1abc\n';
     const { state } = importLegacyV1(legacy, c.deck, c.activityId, '');
     expect(Object.keys(state.cards)).toEqual(['conjugation:taberu.pos.f']);
+  });
+});
+
+describe('migrateToV3', () => {
+  const maps = {
+    legacy: new Map([['core:taberu', 'jm1'], ['core:miru', 'jm2'], ['core:a', 'jm3'], ['core:b', 'jm3']]),
+    decks: { 'conjugation-core': 'conjugation-lexicon' },
+  };
+  const rec = (last: number, n = 1) => ({ n, ok: 1, streak: 1, box: 1 as const, last });
+  const state = (cards: ProgressState['cards']): ProgressState => ({
+    cards, lessons: ['conjugation:ru-verbs'], depth: { 'conjugation-core': 10 },
+  });
+
+  test('card ids go through legacyIds; records, lessons kept; deck depth moves', () => {
+    const { state: out, warnings } = migrateToV3(state({ 'conjugation:core:taberu.pos.f': rec(5) }), maps);
+    expect(warnings).toEqual([]);
+    expect(out.cards).toEqual({ 'conjugation:jm1.pos.f': rec(5) });
+    expect(out.lessons).toEqual(['conjugation:ru-verbs']);
+    expect(out.depth).toEqual({ 'conjugation-lexicon': 10 });
+  });
+  test('two legacy ids on one word keep the newer record', () => {
+    const { state: out } = migrateToV3(state({ 'conjugation:core:a.pos.f': rec(5), 'conjugation:core:b.pos.f': rec(9) }), maps);
+    expect(out.cards).toEqual({ 'conjugation:jm3.pos.f': rec(9) });
+  });
+  test('a card id with no legacy match is kept unchanged and warned about', () => {
+    const { state: out, warnings } = migrateToV3(state({ 'conjugation:core:gone.pos.f': rec(5) }), maps);
+    expect(out.cards).toEqual({ 'conjugation:core:gone.pos.f': rec(5) });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('conjugation:core:gone.pos.f');
+  });
+  test('an id already in v3 form is kept without a warning, and migrating twice changes nothing', () => {
+    const once = migrateToV3(state({ 'conjugation:core:taberu.pos.f': rec(5), 'conjugation:jm2.neg.r': rec(6) }), maps);
+    expect(once.warnings).toEqual([]);
+    const twice = migrateToV3(once.state, maps);
+    expect(twice.state).toEqual(once.state);
+    expect(twice.warnings).toEqual([]);
+  });
+  test('depth takes the larger value when the new deck key already has one', () => {
+    const s = state({});
+    s.depth['conjugation-lexicon'] = 20;
+    expect(migrateToV3(s, maps).state.depth).toEqual({ 'conjugation-lexicon': 20 });
   });
 });
