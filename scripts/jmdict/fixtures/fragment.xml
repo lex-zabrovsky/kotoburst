@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fragment shaped like JMdict_e; not JMdict data. -->
+<!DOCTYPE JMdict [
+<!ELEMENT JMdict (entry*)>
+<!ENTITY v1 "Ichidan verb">
+<!ENTITY v5aru "Godan verb - -aru special class">
+<!ENTITY v5k-s "Godan verb - Iku/Yuku special class">
+<!ENTITY v5r-i "Godan verb - irregular nu verb">
+<!ENTITY v5u "Godan verb with 'u' ending">
+<!ENTITY vk "Kuru verb - special class">
+<!ENTITY vs-i "suru verb - included">
+<!ENTITY vt "transitive verb">
+<!ENTITY vi "intransitive verb">
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY uk "word usually written using kana alone">
+<!ENTITY sK "search-only kanji form">
+]>
+<JMdict>
+<!-- JMdict created: 2026-12-06 -->
+<entry>
+<ent_seq>1157170</ent_seq>
+<k_ele>
+<keb>為る</keb>
+</k_ele>
+<r_ele>
+<reb>する</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to do</gloss>
+<gloss>to carry out</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1296400</ent_seq>
+<k_ele>
+<keb>有る</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf05</ke_pri>
+</k_ele>
+<r_ele>
+<reb>ある</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to be</gloss>
+<gloss>to exist</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1358280</ent_seq>
+<k_ele>
+<keb>食べる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf25</ke_pri>
+</k_ele>
+<k_ele>
+<keb>喰べる</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>たべる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf25</re_pri>
+</r_ele>
+<sense>
+<pos>&v1;</pos>
+<pos>&vt;</pos>
+<gloss>to eat</gloss>
+</sense>
+<sense>
+<pos>&v1;</pos>
+<pos>&vt;</pos>
+<gloss>to live on (e.g. a salary)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1358290</ent_seq>
+<k_ele>
+<keb>食べ過ぎ</keb>
+</k_ele>
+<r_ele>
+<reb>たべすぎ</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>overeating</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1547720</ent_seq>
+<k_ele>
+<keb>来る</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>nf16</ke_pri>
+</k_ele>
+<r_ele>
+<reb>くる</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&vk;</pos>
+<pos>&vi;</pos>
+<gloss>to come (spatially or temporally)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1578850</ent_seq>
+<k_ele>
+<keb>行く</keb>
+<ke_pri>ichi1</ke_pri>
+</k_ele>
+<r_ele>
+<reb>いく</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>ゆく</reb>
+</r_ele>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to go</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000001</ent_seq>
+<k_ele>
+<keb>為さる</keb>
+</k_ele>
+<r_ele>
+<reb>なさる</reb>
+</r_ele>
+<sense>
+<pos>&v5aru;</pos>
+<gloss>to do (honorific)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000002</ent_seq>
+<k_ele>
+<keb>混ぜる</keb>
+</k_ele>
+<r_ele>
+<reb>まぜる</reb>
+</r_ele>
+<sense>
+<pos>&v1;</pos>
+<pos>&v5u;</pos>
+<gloss>conflicting codes (test entry)</gloss>
+</sense>
+</entry>
+</JMdict>

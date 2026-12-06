@@ -1,0 +1,4655 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "core",
+    "title": "kotoburst core verbs (JMdict 2026-12-06)",
+    "revision": 1,
+    "credits": [
+      {
+        "id": "jmdict",
+        "name": "JMdict",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/jmdict/j_jmdict.html"
+      }
+    ]
+  },
+  "words": [
+    {
+      "id": "jm1157170",
+      "reading": "する",
+      "glosses": [
+        "to do",
+        "to carry out",
+        "to perform"
+      ],
+      "tags": [
+        {
+          "t": "pos:vs-i",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "irregulars"
+      },
+      "legacyIds": [
+        "core:suru"
+      ],
+      "meta": {
+        "rank": 0
+      }
+    },
+    {
+      "id": "jm1547720",
+      "reading": "くる",
+      "written": "来る",
+      "furigana": [
+        [
+          "来",
+          "く"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to come (spatially or temporally)",
+        "to approach",
+        "to arrive"
+      ],
+      "tags": [
+        {
+          "t": "pos:vk",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf16",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "irregulars"
+      },
+      "legacyIds": [
+        "core:kuru"
+      ],
+      "meta": {
+        "rank": 1
+      }
+    },
+    {
+      "id": "jm1578850",
+      "reading": "いく",
+      "written": "行く",
+      "furigana": [
+        [
+          "行",
+          "い"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to go",
+        "to move (towards)",
+        "to head (towards)",
+        "to leave (for)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k-s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:iku"
+      ],
+      "meta": {
+        "rank": 2
+      }
+    },
+    {
+      "id": "jm1296400",
+      "reading": "ある",
+      "glosses": [
+        "to be",
+        "to exist",
+        "to live"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r-i",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf23",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf05",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:aru"
+      ],
+      "meta": {
+        "rank": 3
+      }
+    },
+    {
+      "id": "jm1358280",
+      "reading": "たべる",
+      "written": "食べる",
+      "furigana": [
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べる"
+        ]
+      ],
+      "glosses": [
+        "to eat"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "legacyIds": [
+        "core:taberu"
+      ],
+      "meta": {
+        "rank": 4
+      }
+    },
+    {
+      "id": "jm1259290",
+      "reading": "みる",
+      "written": "見る",
+      "furigana": [
+        [
+          "見",
+          "み"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to see",
+        "to look",
+        "to watch",
+        "to view",
+        "to observe"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf14",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "legacyIds": [
+        "core:miru"
+      ],
+      "meta": {
+        "rank": 5
+      }
+    },
+    {
+      "id": "jm1169870",
+      "reading": "のむ",
+      "written": "飲む",
+      "furigana": [
+        [
+          "飲",
+          "の"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to drink",
+        "to swallow",
+        "to take (medicine)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf35",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf40",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:nomu"
+      ],
+      "meta": {
+        "rank": 6
+      }
+    },
+    {
+      "id": "jm1473740",
+      "reading": "かう",
+      "written": "買う",
+      "furigana": [
+        [
+          "買",
+          "か"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to buy",
+        "to purchase"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf10",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:kau"
+      ],
+      "meta": {
+        "rank": 7
+      }
+    },
+    {
+      "id": "jm1562350",
+      "reading": "はなす",
+      "written": "話す",
+      "furigana": [
+        [
+          "話",
+          "はな"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to talk",
+        "to speak",
+        "to converse",
+        "to chat"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf21",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:hanasu"
+      ],
+      "meta": {
+        "rank": 8
+      }
+    },
+    {
+      "id": "jm1606560",
+      "reading": "わかる",
+      "written": "分かる",
+      "furigana": [
+        [
+          "分",
+          "わ"
+        ],
+        [
+          "かる"
+        ]
+      ],
+      "glosses": [
+        "to understand",
+        "to comprehend",
+        "to grasp",
+        "to see",
+        "to get",
+        "to follow"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf39",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "legacyIds": [
+        "core:wakaru"
+      ],
+      "meta": {
+        "rank": 9
+      }
+    },
+    {
+      "id": "jm1198180",
+      "reading": "あう",
+      "written": "会う",
+      "furigana": [
+        [
+          "会",
+          "あ"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to meet",
+        "to encounter",
+        "to see",
+        "to come across",
+        "to run into"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf26",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf34",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 10
+      }
+    },
+    {
+      "id": "jm1542160",
+      "reading": "あそぶ",
+      "written": "遊ぶ",
+      "furigana": [
+        [
+          "遊",
+          "あそ"
+        ],
+        [
+          "ぶ"
+        ]
+      ],
+      "glosses": [
+        "to play (games, sports)",
+        "to enjoy oneself",
+        "to have a good time"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5b",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 11
+      }
+    },
+    {
+      "id": "jm1390930",
+      "reading": "あらう",
+      "written": "洗う",
+      "furigana": [
+        [
+          "洗",
+          "あら"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to wash",
+        "to cleanse",
+        "to rinse"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf23",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 12
+      }
+    },
+    {
+      "id": "jm1514320",
+      "reading": "あるく",
+      "written": "歩く",
+      "furigana": [
+        [
+          "歩",
+          "ある"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to walk"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 13
+      }
+    },
+    {
+      "id": "jm1587040",
+      "reading": "いう",
+      "written": "言う",
+      "furigana": [
+        [
+          "言",
+          "い"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to say",
+        "to utter",
+        "to declare"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf01",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 14
+      }
+    },
+    {
+      "id": "jm1577980",
+      "reading": "いる",
+      "glosses": [
+        "to be (of animate objects)",
+        "to exist"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 15
+      }
+    },
+    {
+      "id": "jm1465590",
+      "reading": "はいる",
+      "written": "入る",
+      "furigana": [
+        [
+          "入",
+          "はい"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to enter",
+        "to come in",
+        "to go in",
+        "to get in",
+        "to arrive"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 16
+      }
+    },
+    {
+      "id": "jm1465610",
+      "reading": "いれる",
+      "written": "入れる",
+      "furigana": [
+        [
+          "入",
+          "い"
+        ],
+        [
+          "れる"
+        ]
+      ],
+      "glosses": [
+        "to put in",
+        "to let in",
+        "to take in",
+        "to bring in",
+        "to insert",
+        "to install (e.g. software)",
+        "to set (a jewel, etc.)",
+        "to ink in (e.g. tattoo)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 17
+      }
+    },
+    {
+      "id": "jm1588120",
+      "reading": "うたう",
+      "written": "歌う",
+      "furigana": [
+        [
+          "歌",
+          "うた"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to sing"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf15",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 18
+      }
+    },
+    {
+      "id": "jm1378690",
+      "reading": "うまれる",
+      "written": "生まれる",
+      "furigana": [
+        [
+          "生",
+          "う"
+        ],
+        [
+          "まれる"
+        ]
+      ],
+      "glosses": [
+        "to be born"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 19
+      }
+    },
+    {
+      "id": "jm1223640",
+      "reading": "おきる",
+      "written": "起きる",
+      "furigana": [
+        [
+          "起",
+          "お"
+        ],
+        [
+          "きる"
+        ]
+      ],
+      "glosses": [
+        "to get up",
+        "to rise",
+        "to blaze up (fire)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf31",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 20
+      }
+    },
+    {
+      "id": "jm1236900",
+      "reading": "おしえる",
+      "written": "教える",
+      "furigana": [
+        [
+          "教",
+          "おし"
+        ],
+        [
+          "える"
+        ]
+      ],
+      "glosses": [
+        "to teach",
+        "to instruct"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf38",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 21
+      }
+    },
+    {
+      "id": "jm1180470",
+      "reading": "おす",
+      "written": "押す",
+      "furigana": [
+        [
+          "押",
+          "お"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to push",
+        "to thrust",
+        "to shove"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf08",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 22
+      }
+    },
+    {
+      "id": "jm1589350",
+      "reading": "おもう",
+      "written": "思う",
+      "furigana": [
+        [
+          "思",
+          "おも"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to think",
+        "to consider",
+        "to believe",
+        "to reckon"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf02",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 23
+      }
+    },
+    {
+      "id": "jm1174340",
+      "reading": "およぐ",
+      "written": "泳ぐ",
+      "furigana": [
+        [
+          "泳",
+          "およ"
+        ],
+        [
+          "ぐ"
+        ]
+      ],
+      "glosses": [
+        "to swim"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5g",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf20",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 24
+      }
+    },
+    {
+      "id": "jm1589600",
+      "reading": "おわる",
+      "written": "終わる",
+      "furigana": [
+        [
+          "終",
+          "お"
+        ],
+        [
+          "わる"
+        ]
+      ],
+      "glosses": [
+        "to end",
+        "to come to an end",
+        "to finish",
+        "to close",
+        "to be over"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf11",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 25
+      }
+    },
+    {
+      "id": "jm1221270",
+      "reading": "かえる",
+      "written": "帰る",
+      "furigana": [
+        [
+          "帰",
+          "かえ"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to return",
+        "to come home",
+        "to go home",
+        "to go back"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf37",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 26
+      }
+    },
+    {
+      "id": "jm1343950",
+      "reading": "かく",
+      "written": "書く",
+      "furigana": [
+        [
+          "書",
+          "か"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to write",
+        "to compose",
+        "to pen"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 27
+      }
+    },
+    {
+      "id": "jm1207610",
+      "reading": "かける",
+      "written": "掛ける",
+      "furigana": [
+        [
+          "掛",
+          "か"
+        ],
+        [
+          "ける"
+        ]
+      ],
+      "glosses": [
+        "to hang up (e.g. a coat, a picture on the wall)",
+        "to let hang",
+        "to suspend (from)",
+        "to hoist (e.g. sail)",
+        "to raise (e.g. flag)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf20",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 28
+      }
+    },
+    {
+      "id": "jm1411160",
+      "reading": "かす",
+      "written": "貸す",
+      "furigana": [
+        [
+          "貸",
+          "か"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to lend",
+        "to loan"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf31",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 29
+      }
+    },
+    {
+      "id": "jm1323560",
+      "reading": "かりる",
+      "written": "借りる",
+      "furigana": [
+        [
+          "借",
+          "か"
+        ],
+        [
+          "りる"
+        ]
+      ],
+      "glosses": [
+        "to borrow"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf13",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 30
+      }
+    },
+    {
+      "id": "jm1350110",
+      "reading": "けす",
+      "written": "消す",
+      "furigana": [
+        [
+          "消",
+          "け"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to erase",
+        "to rub out",
+        "to rub off",
+        "to cross out",
+        "to delete"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf27",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 31
+      }
+    },
+    {
+      "id": "jm1591110",
+      "reading": "きく",
+      "written": "聞く",
+      "furigana": [
+        [
+          "聞",
+          "き"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to hear"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 32
+      }
+    },
+    {
+      "id": "jm1423000",
+      "reading": "きる",
+      "written": "着る",
+      "furigana": [
+        [
+          "着",
+          "き"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to wear (from the shoulders down)",
+        "to put on"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf13",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 33
+      }
+    },
+    {
+      "id": "jm1384830",
+      "reading": "きる",
+      "written": "切る",
+      "furigana": [
+        [
+          "切",
+          "き"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to cut",
+        "to cut through",
+        "to perform (surgery)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf11",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 34
+      }
+    },
+    {
+      "id": "jm1449540",
+      "reading": "こたえる",
+      "written": "答える",
+      "furigana": [
+        [
+          "答",
+          "こた"
+        ],
+        [
+          "える"
+        ]
+      ],
+      "glosses": [
+        "to answer",
+        "to reply"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf34",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 35
+      }
+    },
+    {
+      "id": "jm1297210",
+      "reading": "さく",
+      "written": "咲く",
+      "furigana": [
+        [
+          "咲",
+          "さ"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to bloom",
+        "to flower",
+        "to blossom",
+        "to open"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 36
+      }
+    },
+    {
+      "id": "jm1420470",
+      "reading": "しる",
+      "written": "知る",
+      "furigana": [
+        [
+          "知",
+          "し"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to know",
+        "to be aware (of)",
+        "to be conscious (of)",
+        "to learn (of)",
+        "to find out",
+        "to discover"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf02",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 37
+      }
+    },
+    {
+      "id": "jm1334040",
+      "reading": "すむ",
+      "written": "住む",
+      "furigana": [
+        [
+          "住",
+          "す"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to live (of humans)",
+        "to reside",
+        "to inhabit",
+        "to dwell",
+        "to abide"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf47",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 38
+      }
+    },
+    {
+      "id": "jm1291800",
+      "reading": "すわる",
+      "written": "座る",
+      "furigana": [
+        [
+          "座",
+          "すわ"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to sit (down)",
+        "to have a seat",
+        "to be seated",
+        "to kneel (on the floor)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 39
+      }
+    },
+    {
+      "id": "jm1310730",
+      "reading": "しぬ",
+      "written": "死ぬ",
+      "furigana": [
+        [
+          "死",
+          "し"
+        ],
+        [
+          "ぬ"
+        ]
+      ],
+      "glosses": [
+        "to die",
+        "to pass away"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5n",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf46",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 40
+      }
+    },
+    {
+      "id": "jm1338240",
+      "reading": "でる",
+      "written": "出る",
+      "furigana": [
+        [
+          "出",
+          "で"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to leave",
+        "to exit",
+        "to go out",
+        "to come out",
+        "to get out"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf12",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 41
+      }
+    },
+    {
+      "id": "jm1338180",
+      "reading": "だす",
+      "written": "出す",
+      "furigana": [
+        [
+          "出",
+          "だ"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to take out",
+        "to get out"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf03",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 42
+      }
+    },
+    {
+      "id": "jm1597040",
+      "reading": "たつ",
+      "written": "立つ",
+      "furigana": [
+        [
+          "立",
+          "た"
+        ],
+        [
+          "つ"
+        ]
+      ],
+      "glosses": [
+        "to stand (up)",
+        "to rise",
+        "to get to one's feet",
+        "to stand on end (e.g. of hairs)",
+        "to stick up"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5t",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf21",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 43
+      }
+    },
+    {
+      "id": "jm1305990",
+      "reading": "つかう",
+      "written": "使う",
+      "furigana": [
+        [
+          "使",
+          "つか"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to use (a tool, method, etc.)",
+        "to make use of",
+        "to put to use"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf02",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 44
+      }
+    },
+    {
+      "id": "jm1597890",
+      "reading": "つくる",
+      "written": "作る",
+      "furigana": [
+        [
+          "作",
+          "つく"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to make",
+        "to produce",
+        "to manufacture",
+        "to build",
+        "to construct"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf04",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 45
+      }
+    },
+    {
+      "id": "jm1483740",
+      "reading": "つかれる",
+      "written": "疲れる",
+      "furigana": [
+        [
+          "疲",
+          "つか"
+        ],
+        [
+          "れる"
+        ]
+      ],
+      "glosses": [
+        "to get tired",
+        "to tire",
+        "to get fatigued",
+        "to become exhausted",
+        "to grow weary"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf29",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 46
+      }
+    },
+    {
+      "id": "jm1422970",
+      "reading": "つく",
+      "written": "着く",
+      "furigana": [
+        [
+          "着",
+          "つ"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to arrive at",
+        "to reach"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 47
+      }
+    },
+    {
+      "id": "jm1495770",
+      "reading": "つける",
+      "written": "付ける",
+      "furigana": [
+        [
+          "付",
+          "つ"
+        ],
+        [
+          "ける"
+        ]
+      ],
+      "glosses": [
+        "to attach",
+        "to join",
+        "to connect",
+        "to add",
+        "to append",
+        "to affix",
+        "to stick",
+        "to glue",
+        "to fasten",
+        "to sew on",
+        "to apply (ointment)",
+        "to put against"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 48
+      }
+    },
+    {
+      "id": "jm1328190",
+      "reading": "てつだう",
+      "written": "手伝う",
+      "furigana": [
+        [
+          "手伝",
+          "てつだ"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to help",
+        "to assist",
+        "to aid"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf46",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 49
+      }
+    },
+    {
+      "id": "jm1326980",
+      "reading": "とる",
+      "written": "取る",
+      "furigana": [
+        [
+          "取",
+          "と"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to take",
+        "to pick up",
+        "to grab",
+        "to catch",
+        "to hold"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf06",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 50
+      }
+    },
+    {
+      "id": "jm1298790",
+      "reading": "とる",
+      "written": "撮る",
+      "furigana": [
+        [
+          "撮",
+          "と"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to take (a photograph)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf22",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 51
+      }
+    },
+    {
+      "id": "jm1310620",
+      "reading": "とまる",
+      "written": "止まる",
+      "furigana": [
+        [
+          "止",
+          "と"
+        ],
+        [
+          "まる"
+        ]
+      ],
+      "glosses": [
+        "to stop (moving)",
+        "to come to a stop"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf13",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 52
+      }
+    },
+    {
+      "id": "jm1429700",
+      "reading": "とぶ",
+      "written": "飛ぶ",
+      "furigana": [
+        [
+          "飛",
+          "と"
+        ],
+        [
+          "ぶ"
+        ]
+      ],
+      "glosses": [
+        "to fly",
+        "to soar"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5b",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf21",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 53
+      }
+    },
+    {
+      "id": "jm1355120",
+      "reading": "のる",
+      "written": "乗る",
+      "furigana": [
+        [
+          "乗",
+          "の"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to get on (train, plane, bus, ship, etc.)",
+        "to get in",
+        "to board",
+        "to take",
+        "to embark"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf21",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 54
+      }
+    },
+    {
+      "id": "jm1589500",
+      "reading": "おりる",
+      "written": "降りる",
+      "furigana": [
+        [
+          "降",
+          "お"
+        ],
+        [
+          "りる"
+        ]
+      ],
+      "glosses": [
+        "to descend (e.g. a mountain)",
+        "to go down",
+        "to come down"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf10",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 55
+      }
+    },
+    {
+      "id": "jm1282790",
+      "reading": "ふる",
+      "written": "降る",
+      "furigana": [
+        [
+          "降",
+          "ふ"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to fall (of rain, snow, ash, etc.)",
+        "to come down"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf27",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 56
+      }
+    },
+    {
+      "id": "jm1352570",
+      "reading": "のぼる",
+      "written": "登る",
+      "furigana": [
+        [
+          "登",
+          "のぼ"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to ascend",
+        "to go up",
+        "to climb"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf16",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 57
+      }
+    },
+    {
+      "id": "jm1333070",
+      "reading": "ならう",
+      "written": "習う",
+      "furigana": [
+        [
+          "習",
+          "なら"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to take lessons in",
+        "to be taught",
+        "to learn (from a teacher)",
+        "to study (under a teacher)",
+        "to get training in"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf42",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 58
+      }
+    },
+    {
+      "id": "jm1416400",
+      "reading": "ぬぐ",
+      "written": "脱ぐ",
+      "furigana": [
+        [
+          "脱",
+          "ぬ"
+        ],
+        [
+          "ぐ"
+        ]
+      ],
+      "glosses": [
+        "to take off (clothes, shoes, etc.)",
+        "to undress"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5g",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf44",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 59
+      }
+    },
+    {
+      "id": "jm1360010",
+      "reading": "ねる",
+      "written": "寝る",
+      "furigana": [
+        [
+          "寝",
+          "ね"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to sleep (lying down)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf15",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 60
+      }
+    },
+    {
+      "id": "jm1266440",
+      "reading": "よぶ",
+      "written": "呼ぶ",
+      "furigana": [
+        [
+          "呼",
+          "よ"
+        ],
+        [
+          "ぶ"
+        ]
+      ],
+      "glosses": [
+        "to call out (to)",
+        "to call",
+        "to invoke"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5b",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf02",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 61
+      }
+    },
+    {
+      "id": "jm1456360",
+      "reading": "よむ",
+      "written": "読む",
+      "furigana": [
+        [
+          "読",
+          "よ"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to read"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf12",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 62
+      }
+    },
+    {
+      "id": "jm1410590",
+      "reading": "まつ",
+      "written": "待つ",
+      "furigana": [
+        [
+          "待",
+          "ま"
+        ],
+        [
+          "つ"
+        ]
+      ],
+      "glosses": [
+        "to wait"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5t",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf18",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 63
+      }
+    },
+    {
+      "id": "jm1315720",
+      "reading": "もつ",
+      "written": "持つ",
+      "furigana": [
+        [
+          "持",
+          "も"
+        ],
+        [
+          "つ"
+        ]
+      ],
+      "glosses": [
+        "to hold (in one's hand)",
+        "to take",
+        "to carry"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5t",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf08",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 64
+      }
+    },
+    {
+      "id": "jm1202450",
+      "reading": "あける",
+      "written": "開ける",
+      "furigana": [
+        [
+          "開",
+          "あ"
+        ],
+        [
+          "ける"
+        ]
+      ],
+      "glosses": [
+        "to open (a door, etc.)",
+        "to unwrap (e.g. parcel, package)",
+        "to unlock"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 65
+      }
+    },
+    {
+      "id": "jm1586270",
+      "reading": "あく",
+      "written": "開く",
+      "furigana": [
+        [
+          "開",
+          "あ"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to open (e.g. doors)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:spec1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 66
+      }
+    },
+    {
+      "id": "jm1508590",
+      "reading": "しめる",
+      "written": "閉める",
+      "furigana": [
+        [
+          "閉",
+          "し"
+        ],
+        [
+          "める"
+        ]
+      ],
+      "glosses": [
+        "to close",
+        "to shut"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 67
+      }
+    },
+    {
+      "id": "jm1436560",
+      "reading": "しまる",
+      "written": "閉まる",
+      "furigana": [
+        [
+          "閉",
+          "し"
+        ],
+        [
+          "まる"
+        ]
+      ],
+      "glosses": [
+        "to be shut",
+        "to close",
+        "to be closed"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf42",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf45",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 68
+      }
+    },
+    {
+      "id": "jm1307550",
+      "reading": "はじめる",
+      "written": "始める",
+      "furigana": [
+        [
+          "始",
+          "はじ"
+        ],
+        [
+          "める"
+        ]
+      ],
+      "glosses": [
+        "to start",
+        "to begin",
+        "to commence",
+        "to initiate",
+        "to originate"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf17",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 69
+      }
+    },
+    {
+      "id": "jm1307500",
+      "reading": "はじまる",
+      "written": "始まる",
+      "furigana": [
+        [
+          "始",
+          "はじ"
+        ],
+        [
+          "まる"
+        ]
+      ],
+      "glosses": [
+        "to begin",
+        "to start",
+        "to commence"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf28",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 70
+      }
+    },
+    {
+      "id": "jm1451150",
+      "reading": "はたらく",
+      "written": "働く",
+      "furigana": [
+        [
+          "働",
+          "はたら"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to work",
+        "to labor",
+        "to labour"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 71
+      }
+    },
+    {
+      "id": "jm1402540",
+      "reading": "はしる",
+      "written": "走る",
+      "furigana": [
+        [
+          "走",
+          "はし"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to run"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf10",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 72
+      }
+    },
+    {
+      "id": "jm1227560",
+      "reading": "やすむ",
+      "written": "休む",
+      "furigana": [
+        [
+          "休",
+          "やす"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to be absent",
+        "to take a day off"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf20",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 73
+      }
+    },
+    {
+      "id": "jm1228260",
+      "reading": "すう",
+      "written": "吸う",
+      "furigana": [
+        [
+          "吸",
+          "す"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to breathe in",
+        "to inhale",
+        "to smoke (a cigarette, etc.)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf34",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 74
+      }
+    },
+    {
+      "id": "jm1444680",
+      "reading": "わたる",
+      "written": "渡る",
+      "furigana": [
+        [
+          "渡",
+          "わた"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to cross over",
+        "to go across"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf41",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 75
+      }
+    },
+    {
+      "id": "jm1239730",
+      "reading": "まがる",
+      "written": "曲がる",
+      "furigana": [
+        [
+          "曲",
+          "ま"
+        ],
+        [
+          "がる"
+        ]
+      ],
+      "glosses": [
+        "to bend",
+        "to curve",
+        "to warp",
+        "to wind",
+        "to twist"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf28",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 76
+      }
+    },
+    {
+      "id": "jm1259210",
+      "reading": "みせる",
+      "written": "見せる",
+      "furigana": [
+        [
+          "見",
+          "み"
+        ],
+        [
+          "せる"
+        ]
+      ],
+      "glosses": [
+        "to show",
+        "to display"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf35",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 77
+      }
+    },
+    {
+      "id": "jm1259140",
+      "reading": "みえる",
+      "written": "見える",
+      "furigana": [
+        [
+          "見",
+          "み"
+        ],
+        [
+          "える"
+        ]
+      ],
+      "glosses": [
+        "to be seen",
+        "to be visible",
+        "to be in sight"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf16",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 78
+      }
+    },
+    {
+      "id": "jm1351360",
+      "reading": "わらう",
+      "written": "笑う",
+      "furigana": [
+        [
+          "笑",
+          "わら"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to laugh"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf22",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 79
+      }
+    },
+    {
+      "id": "jm1229840",
+      "reading": "なく",
+      "written": "泣く",
+      "furigana": [
+        [
+          "泣",
+          "な"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to cry",
+        "to shed tears",
+        "to weep",
+        "to sob"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 80
+      }
+    },
+    {
+      "id": "jm1519210",
+      "reading": "わすれる",
+      "written": "忘れる",
+      "furigana": [
+        [
+          "忘",
+          "わす"
+        ],
+        [
+          "れる"
+        ]
+      ],
+      "glosses": [
+        "to forget",
+        "to leave carelessly",
+        "to be forgetful of",
+        "to forget about",
+        "to forget (an article)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 81
+      }
+    },
+    {
+      "id": "jm1535880",
+      "reading": "もどる",
+      "written": "戻る",
+      "furigana": [
+        [
+          "戻",
+          "もど"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to turn back (e.g. half-way)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf44",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 82
+      }
+    },
+    {
+      "id": "jm1473950",
+      "reading": "うる",
+      "written": "売る",
+      "furigana": [
+        [
+          "売",
+          "う"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to sell"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf08",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 83
+      }
+    },
+    {
+      "id": "jm1402730",
+      "reading": "おくる",
+      "written": "送る",
+      "furigana": [
+        [
+          "送",
+          "おく"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to send",
+        "to dispatch",
+        "to forward",
+        "to transmit",
+        "to ship",
+        "to remit"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf06",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 84
+      }
+    },
+    {
+      "id": "jm1512130",
+      "reading": "かえす",
+      "written": "返す",
+      "furigana": [
+        [
+          "返",
+          "かえ"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to return (something)",
+        "to restore",
+        "to put back"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf20",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf18",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 85
+      }
+    },
+    {
+      "id": "jm1510790",
+      "reading": "かわる",
+      "written": "変わる",
+      "furigana": [
+        [
+          "変",
+          "か"
+        ],
+        [
+          "わる"
+        ]
+      ],
+      "glosses": [
+        "to change",
+        "to be transformed",
+        "to be altered",
+        "to vary"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf03",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 86
+      }
+    },
+    {
+      "id": "jm1281020",
+      "reading": "かんがえる",
+      "written": "考える",
+      "furigana": [
+        [
+          "考",
+          "かんが"
+        ],
+        [
+          "える"
+        ]
+      ],
+      "glosses": [
+        "to think (about, of)",
+        "to think over",
+        "to ponder",
+        "to contemplate",
+        "to reflect (on)",
+        "to meditate (on)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf10",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 87
+      }
+    },
+    {
+      "id": "jm1254180",
+      "reading": "きめる",
+      "written": "決める",
+      "furigana": [
+        [
+          "決",
+          "き"
+        ],
+        [
+          "める"
+        ]
+      ],
+      "glosses": [
+        "to decide",
+        "to choose",
+        "to determine",
+        "to make up one's mind",
+        "to resolve",
+        "to set one's heart on",
+        "to settle",
+        "to arrange",
+        "to set",
+        "to appoint",
+        "to fix"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf22",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 88
+      }
+    },
+    {
+      "id": "jm1289590",
+      "reading": "こまる",
+      "written": "困る",
+      "furigana": [
+        [
+          "困",
+          "こま"
+        ],
+        [
+          "る"
+        ]
+      ],
+      "glosses": [
+        "to be troubled",
+        "to have difficulty",
+        "to be in a fix",
+        "to be at a loss",
+        "to be stumped",
+        "to be embarrassed"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf30",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 89
+      }
+    },
+    {
+      "id": "jm1593670",
+      "reading": "さがす",
+      "written": "探す",
+      "furigana": [
+        [
+          "探",
+          "さが"
+        ],
+        [
+          "す"
+        ]
+      ],
+      "glosses": [
+        "to search for",
+        "to look for",
+        "to hunt for",
+        "to seek"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf16",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 90
+      }
+    },
+    {
+      "id": "jm1548370",
+      "reading": "たのむ",
+      "written": "頼む",
+      "furigana": [
+        [
+          "頼",
+          "たの"
+        ],
+        [
+          "む"
+        ]
+      ],
+      "glosses": [
+        "to request",
+        "to beg",
+        "to ask"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5m",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf08",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 91
+      }
+    },
+    {
+      "id": "jm1158880",
+      "reading": "ちがう",
+      "written": "違う",
+      "furigana": [
+        [
+          "違",
+          "ちが"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to differ (from)",
+        "to be different",
+        "to be distinct",
+        "to be unlike",
+        "to vary",
+        "to disagree (with)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf27",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 92
+      }
+    },
+    {
+      "id": "jm1432850",
+      "reading": "かよう",
+      "written": "通う",
+      "furigana": [
+        [
+          "通",
+          "かよ"
+        ],
+        [
+          "う"
+        ]
+      ],
+      "glosses": [
+        "to go to and from (a place)",
+        "to go back and forth between",
+        "to run between (e.g. bus, train, etc.)",
+        "to ply between"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vi",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf20",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 93
+      }
+    },
+    {
+      "id": "jm1206050",
+      "reading": "おぼえる",
+      "written": "覚える",
+      "furigana": [
+        [
+          "覚",
+          "おぼ"
+        ],
+        [
+          "える"
+        ]
+      ],
+      "glosses": [
+        "to memorize",
+        "to memorise",
+        "to commit to memory",
+        "to learn by heart",
+        "to bear in mind",
+        "to remember"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf26",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 94
+      }
+    },
+    {
+      "id": "jm1547450",
+      "reading": "あびる",
+      "written": "浴びる",
+      "furigana": [
+        [
+          "浴",
+          "あ"
+        ],
+        [
+          "びる"
+        ]
+      ],
+      "glosses": [
+        "to dash over oneself (e.g. water)",
+        "to take (e.g. shower)",
+        "to bask in (e.g. the sun)",
+        "to bathe in",
+        "to be flooded with (e.g. light)",
+        "to be covered in"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf09",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 95
+      }
+    },
+    {
+      "id": "jm1523940",
+      "reading": "みがく",
+      "written": "磨く",
+      "furigana": [
+        [
+          "磨",
+          "みが"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "glosses": [
+        "to polish",
+        "to shine",
+        "to burnish",
+        "to scour",
+        "to scrub",
+        "to brush (teeth)",
+        "to grind (e.g. a lens)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 96
+      }
+    },
+    {
+      "id": "jm1352320",
+      "reading": "あげる",
+      "written": "上げる",
+      "furigana": [
+        [
+          "上",
+          "あ"
+        ],
+        [
+          "げる"
+        ]
+      ],
+      "glosses": [
+        "to raise",
+        "to elevate"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf42",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 97
+      }
+    },
+    {
+      "id": "jm1269130",
+      "reading": "くれる",
+      "glosses": [
+        "to give",
+        "to let (one) have"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1-s",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "ru-verbs"
+      },
+      "meta": {
+        "rank": 98
+      }
+    },
+    {
+      "id": "jm1535910",
+      "reading": "もらう",
+      "glosses": [
+        "to receive",
+        "to take",
+        "to accept"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5u",
+          "src": "jmdict"
+        },
+        {
+          "t": "pos:vt",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf42",
+          "src": "jmdict"
+        }
+      ],
+      "requires": {
+        "conjugation": "u-verbs"
+      },
+      "meta": {
+        "rank": 99
+      }
+    }
+  ]
+}

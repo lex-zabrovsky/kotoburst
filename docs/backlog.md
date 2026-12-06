@@ -10,7 +10,7 @@ Goal: one normalized internal lexicon that every source feeds and every activity
 |---|---|---|---|
 | L1 | **Model and file format.** Entities, links, id rules (word ids from the JMdict entry id so the same word from two sources shares one progress record; character set safe for card ids), namespaced tags with provenance, `credits`, size limits, path-and-reason validation reusing the existing validators, good and bad fixtures. Spec, validators and fixtures only. **Done** (branch `l1-lexicon-format`; spec `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`, code `src/core/lexicon.ts`). Bundled ids map through `legacyIds` (`core:taberu`). | M | none |
 | L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. **Done** (branch `l2-lexicon-storage`; spec `docs/superpowers/specs/2026-12-06-lexicon-storage-source-design.md`). Machinery only: the app still reads `verbs.json` and writes progress v2; nothing uses the stored lexicons yet. | M | L1 |
-| L2b | **App switch to the lexicon-backed `core`.** Load `content/lexicon/core.json` as the bundled lexicon, run `migrateToV3` once on load, write progress v3, build the source with `lexiconSource`. Waits for M1 so the migration runs once against real JMdict ids, not the placeholders. Also: run `migrateToV3` on an imported v2 backup too, and pass version 3 to `serializeProgress` in `save` (it writes v2 by default); `save` merges with stored text, so old `conjugation:core:` lines are re-migrated on each load until a rewrite drops them; surface `Session.warnings` and ask for a reload when a tab loses its connection. | S | L2, M1 |
+| L2b | **App switch to the lexicon-backed `core`.** Load `content/lexicon/core.json` as the bundled lexicon, run `migrateToV3` once on load, write progress v3, build the source with `lexiconSource`. M1 is done, so `content/lexicon/core.json` has the real ids. Deck meanings become the first two JMdict glosses ("to do, to carry out", not "to do"); check the e2e tests and lesson text that quote them. Also: run `migrateToV3` on an imported v2 backup too, and pass version 3 to `serializeProgress` in `save` (it writes v2 by default); `save` merges with stored text, so old `conjugation:core:` lines are re-migrated on each load until a rewrite drops them; surface `Session.warnings` and ask for a reload when a tab loses its connection. | S | L2, M1 |
 | L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. | M | L2, M1 |
 | L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. | M | L2 |
 
@@ -20,9 +20,10 @@ Goal: build the curated base from open data with a script in the repo, not in th
 
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
-| M1 | **JMdict pipeline for verbs.** Entry id, readings and kanji forms, glosses, part of speech and verb group from the dictionary tags (`v1`→ru, `v5*`→u, `vk`/`vs-i`→irr), priority markers as frequency tags. Writes the L1 format and replaces the illustrative ids of the ten bundled verbs with real JMdict entry ids. Includes the top-100 N5 verbs with stages (the 10 opening verbs stay stage 1), checked by the existing conjugation test. | L | L1 |
+| M1 | **JMdict pipeline for verbs.** Entry id, readings and kanji forms, glosses, part of speech and verb group from the dictionary tags (`v1`→ru, `v5*`→u, `vk`/`vs-i`→irr), priority markers as frequency tags. Writes the L1 format and replaces the illustrative ids of the ten bundled verbs with real JMdict entry ids. Includes the top-100 N5 verbs with stages (the 10 opening verbs stay stage 1), checked by the existing conjugation test. **Done** (branch `m1-jmdict-verbs`; spec `docs/superpowers/specs/2026-12-06-jmdict-verbs-design.md`). The 100 verbs are a curated headword list, not a JMdict ranking (priority markers favour news vocabulary); script `scripts/jmdict/build_core.py`, list `content/lexicon/core-verbs.list.json`, output `content/lexicon/core.json`. Not read by the app until L2b. | L | L1 |
 | M2 | **KANJIDIC2 and kanji links** (grade, frequency, readings, word→kanji links). | M | M1 |
-| M3 | **Attribution and licence record.** JMdict and KANJIDIC2 fall under the EDRDG licence (CC BY-SA); record credits in the repo and in the lexicon. Check any community JLPT list and the exact UniDic release before using them. | S | M1 |
+| M3 | **Attribution and licence record.** JMdict and KANJIDIC2 fall under the EDRDG licence (CC BY-SA); record credits in the repo and in the lexicon. Check any community JLPT list and the exact UniDic release before using them. **Done** with M1: `docs/credits.md`; the checks are recorded as "not used yet". | S | M1 |
+| M4 | **Credits screen.** Show the attribution text from `docs/credits.md` and the lexicon's `credits[]` inside the app (hub settings or an About page). | S | L2b |
 
 ## Epic I: Import
 
@@ -41,7 +42,7 @@ Acceptance for L, M and I together: import a deck, see its verbs enter the missi
 
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
-| B1 | Moved into M1 (top-100 N5 verbs). | | |
+| B1 | Moved into M1 (about 100 beginner verbs from a curated list). | | |
 | B2 | **N4 verbs** as later stages, with any new rule exceptions surfaced in briefing topics or insights. | M | M1 |
 | B3 | **Question and example coverage for new patterns** (e.g. the honorific verbs), keeping the distinct-verb test green. | S | M1 |
 

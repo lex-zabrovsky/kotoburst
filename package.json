@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "test:mining": "python3 -B -I -m unittest discover -s scripts/jmdict -p \"test_*.py\""
   },
   "type": "module",
   "private": true,

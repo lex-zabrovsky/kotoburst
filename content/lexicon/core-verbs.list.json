@@ -1,0 +1,707 @@
+[
+ {
+  "id": 1157170,
+  "headword": "為る",
+  "reading": "する",
+  "masu": "します",
+  "legacy": "suru"
+ },
+ {
+  "id": 1547720,
+  "headword": "来る",
+  "reading": "くる",
+  "written": "来る",
+  "masu": "きます",
+  "legacy": "kuru"
+ },
+ {
+  "id": 1578850,
+  "headword": "行く",
+  "reading": "いく",
+  "written": "行く",
+  "masu": "いきます",
+  "legacy": "iku"
+ },
+ {
+  "id": 1296400,
+  "headword": "有る",
+  "reading": "ある",
+  "masu": "あります",
+  "legacy": "aru"
+ },
+ {
+  "id": 1358280,
+  "headword": "食べる",
+  "reading": "たべる",
+  "written": "食べる",
+  "masu": "たべます",
+  "legacy": "taberu"
+ },
+ {
+  "id": 1259290,
+  "headword": "見る",
+  "reading": "みる",
+  "written": "見る",
+  "masu": "みます",
+  "legacy": "miru"
+ },
+ {
+  "id": 1169870,
+  "headword": "飲む",
+  "reading": "のむ",
+  "written": "飲む",
+  "masu": "のみます",
+  "legacy": "nomu"
+ },
+ {
+  "id": 1473740,
+  "headword": "買う",
+  "reading": "かう",
+  "written": "買う",
+  "masu": "かいます",
+  "legacy": "kau"
+ },
+ {
+  "id": 1562350,
+  "headword": "話す",
+  "reading": "はなす",
+  "written": "話す",
+  "masu": "はなします",
+  "legacy": "hanasu"
+ },
+ {
+  "id": 1606560,
+  "headword": "分かる",
+  "reading": "わかる",
+  "written": "分かる",
+  "masu": "わかります",
+  "legacy": "wakaru"
+ },
+ {
+  "id": 1198180,
+  "headword": "会う",
+  "reading": "あう",
+  "written": "会う",
+  "masu": "あいます"
+ },
+ {
+  "id": 1542160,
+  "headword": "遊ぶ",
+  "reading": "あそぶ",
+  "written": "遊ぶ",
+  "masu": "あそびます"
+ },
+ {
+  "id": 1390930,
+  "headword": "洗う",
+  "reading": "あらう",
+  "written": "洗う",
+  "masu": "あらいます"
+ },
+ {
+  "id": 1514320,
+  "headword": "歩く",
+  "reading": "あるく",
+  "written": "歩く",
+  "masu": "あるきます"
+ },
+ {
+  "id": 1587040,
+  "headword": "言う",
+  "reading": "いう",
+  "written": "言う",
+  "masu": "いいます"
+ },
+ {
+  "id": 1577980,
+  "headword": "居る",
+  "reading": "いる",
+  "masu": "います"
+ },
+ {
+  "id": 1465590,
+  "headword": "入る",
+  "reading": "はいる",
+  "written": "入る",
+  "masu": "はいります"
+ },
+ {
+  "id": 1465610,
+  "headword": "入れる",
+  "reading": "いれる",
+  "written": "入れる",
+  "masu": "いれます"
+ },
+ {
+  "id": 1588120,
+  "headword": "歌う",
+  "reading": "うたう",
+  "written": "歌う",
+  "masu": "うたいます"
+ },
+ {
+  "id": 1378690,
+  "headword": "生まれる",
+  "reading": "うまれる",
+  "written": "生まれる",
+  "masu": "うまれます"
+ },
+ {
+  "id": 1223640,
+  "headword": "起きる",
+  "reading": "おきる",
+  "written": "起きる",
+  "masu": "おきます"
+ },
+ {
+  "id": 1236900,
+  "headword": "教える",
+  "reading": "おしえる",
+  "written": "教える",
+  "masu": "おしえます"
+ },
+ {
+  "id": 1180470,
+  "headword": "押す",
+  "reading": "おす",
+  "written": "押す",
+  "masu": "おします"
+ },
+ {
+  "id": 1589350,
+  "headword": "思う",
+  "reading": "おもう",
+  "written": "思う",
+  "masu": "おもいます"
+ },
+ {
+  "id": 1174340,
+  "headword": "泳ぐ",
+  "reading": "およぐ",
+  "written": "泳ぐ",
+  "masu": "およぎます"
+ },
+ {
+  "id": 1589600,
+  "headword": "終わる",
+  "reading": "おわる",
+  "written": "終わる",
+  "masu": "おわります"
+ },
+ {
+  "id": 1221270,
+  "headword": "帰る",
+  "reading": "かえる",
+  "written": "帰る",
+  "masu": "かえります"
+ },
+ {
+  "id": 1343950,
+  "headword": "書く",
+  "reading": "かく",
+  "written": "書く",
+  "masu": "かきます"
+ },
+ {
+  "id": 1207610,
+  "headword": "掛ける",
+  "reading": "かける",
+  "written": "掛ける",
+  "masu": "かけます"
+ },
+ {
+  "id": 1411160,
+  "headword": "貸す",
+  "reading": "かす",
+  "written": "貸す",
+  "masu": "かします"
+ },
+ {
+  "id": 1323560,
+  "headword": "借りる",
+  "reading": "かりる",
+  "written": "借りる",
+  "masu": "かります"
+ },
+ {
+  "id": 1350110,
+  "headword": "消す",
+  "reading": "けす",
+  "written": "消す",
+  "masu": "けします"
+ },
+ {
+  "id": 1591110,
+  "headword": "聞く",
+  "reading": "きく",
+  "written": "聞く",
+  "masu": "ききます"
+ },
+ {
+  "id": 1423000,
+  "headword": "着る",
+  "reading": "きる",
+  "written": "着る",
+  "masu": "きます"
+ },
+ {
+  "id": 1384830,
+  "headword": "切る",
+  "reading": "きる",
+  "written": "切る",
+  "masu": "きります"
+ },
+ {
+  "id": 1449540,
+  "headword": "答える",
+  "reading": "こたえる",
+  "written": "答える",
+  "masu": "こたえます"
+ },
+ {
+  "id": 1297210,
+  "headword": "咲く",
+  "reading": "さく",
+  "written": "咲く",
+  "masu": "さきます"
+ },
+ {
+  "id": 1420470,
+  "headword": "知る",
+  "reading": "しる",
+  "written": "知る",
+  "masu": "しります"
+ },
+ {
+  "id": 1334040,
+  "headword": "住む",
+  "reading": "すむ",
+  "written": "住む",
+  "masu": "すみます"
+ },
+ {
+  "id": 1291800,
+  "headword": "座る",
+  "reading": "すわる",
+  "written": "座る",
+  "masu": "すわります"
+ },
+ {
+  "id": 1310730,
+  "headword": "死ぬ",
+  "reading": "しぬ",
+  "written": "死ぬ",
+  "masu": "しにます"
+ },
+ {
+  "id": 1338240,
+  "headword": "出る",
+  "reading": "でる",
+  "written": "出る",
+  "masu": "でます"
+ },
+ {
+  "id": 1338180,
+  "headword": "出す",
+  "reading": "だす",
+  "written": "出す",
+  "masu": "だします"
+ },
+ {
+  "id": 1597040,
+  "headword": "立つ",
+  "reading": "たつ",
+  "written": "立つ",
+  "masu": "たちます"
+ },
+ {
+  "id": 1305990,
+  "headword": "使う",
+  "reading": "つかう",
+  "written": "使う",
+  "masu": "つかいます"
+ },
+ {
+  "id": 1597890,
+  "headword": "作る",
+  "reading": "つくる",
+  "written": "作る",
+  "masu": "つくります"
+ },
+ {
+  "id": 1483740,
+  "headword": "疲れる",
+  "reading": "つかれる",
+  "written": "疲れる",
+  "masu": "つかれます"
+ },
+ {
+  "id": 1422970,
+  "headword": "着く",
+  "reading": "つく",
+  "written": "着く",
+  "masu": "つきます"
+ },
+ {
+  "id": 1495770,
+  "headword": "付ける",
+  "reading": "つける",
+  "written": "付ける",
+  "masu": "つけます"
+ },
+ {
+  "id": 1328190,
+  "headword": "手伝う",
+  "reading": "てつだう",
+  "written": "手伝う",
+  "masu": "てつだいます"
+ },
+ {
+  "id": 1326980,
+  "headword": "取る",
+  "reading": "とる",
+  "written": "取る",
+  "masu": "とります"
+ },
+ {
+  "id": 1298790,
+  "headword": "撮る",
+  "reading": "とる",
+  "written": "撮る",
+  "masu": "とります"
+ },
+ {
+  "id": 1310620,
+  "headword": "止まる",
+  "reading": "とまる",
+  "written": "止まる",
+  "masu": "とまります"
+ },
+ {
+  "id": 1429700,
+  "headword": "飛ぶ",
+  "reading": "とぶ",
+  "written": "飛ぶ",
+  "masu": "とびます"
+ },
+ {
+  "id": 1355120,
+  "headword": "乗る",
+  "reading": "のる",
+  "written": "乗る",
+  "masu": "のります"
+ },
+ {
+  "id": 1589500,
+  "headword": "降りる",
+  "reading": "おりる",
+  "written": "降りる",
+  "masu": "おります"
+ },
+ {
+  "id": 1282790,
+  "headword": "降る",
+  "reading": "ふる",
+  "written": "降る",
+  "masu": "ふります"
+ },
+ {
+  "id": 1352570,
+  "headword": "登る",
+  "reading": "のぼる",
+  "written": "登る",
+  "masu": "のぼります"
+ },
+ {
+  "id": 1333070,
+  "headword": "習う",
+  "reading": "ならう",
+  "written": "習う",
+  "masu": "ならいます"
+ },
+ {
+  "id": 1416400,
+  "headword": "脱ぐ",
+  "reading": "ぬぐ",
+  "written": "脱ぐ",
+  "masu": "ぬぎます"
+ },
+ {
+  "id": 1360010,
+  "headword": "寝る",
+  "reading": "ねる",
+  "written": "寝る",
+  "masu": "ねます"
+ },
+ {
+  "id": 1266440,
+  "headword": "呼ぶ",
+  "reading": "よぶ",
+  "written": "呼ぶ",
+  "masu": "よびます"
+ },
+ {
+  "id": 1456360,
+  "headword": "読む",
+  "reading": "よむ",
+  "written": "読む",
+  "masu": "よみます"
+ },
+ {
+  "id": 1410590,
+  "headword": "待つ",
+  "reading": "まつ",
+  "written": "待つ",
+  "masu": "まちます"
+ },
+ {
+  "id": 1315720,
+  "headword": "持つ",
+  "reading": "もつ",
+  "written": "持つ",
+  "masu": "もちます"
+ },
+ {
+  "id": 1202450,
+  "headword": "開ける",
+  "reading": "あける",
+  "written": "開ける",
+  "masu": "あけます"
+ },
+ {
+  "id": 1586270,
+  "headword": "開く",
+  "reading": "あく",
+  "written": "開く",
+  "masu": "あきます"
+ },
+ {
+  "id": 1508590,
+  "headword": "閉める",
+  "reading": "しめる",
+  "written": "閉める",
+  "masu": "しめます"
+ },
+ {
+  "id": 1436560,
+  "headword": "閉まる",
+  "reading": "しまる",
+  "written": "閉まる",
+  "masu": "しまります"
+ },
+ {
+  "id": 1307550,
+  "headword": "始める",
+  "reading": "はじめる",
+  "written": "始める",
+  "masu": "はじめます"
+ },
+ {
+  "id": 1307500,
+  "headword": "始まる",
+  "reading": "はじまる",
+  "written": "始まる",
+  "masu": "はじまります"
+ },
+ {
+  "id": 1451150,
+  "headword": "働く",
+  "reading": "はたらく",
+  "written": "働く",
+  "masu": "はたらきます"
+ },
+ {
+  "id": 1402540,
+  "headword": "走る",
+  "reading": "はしる",
+  "written": "走る",
+  "masu": "はしります"
+ },
+ {
+  "id": 1227560,
+  "headword": "休む",
+  "reading": "やすむ",
+  "written": "休む",
+  "masu": "やすみます"
+ },
+ {
+  "id": 1228260,
+  "headword": "吸う",
+  "reading": "すう",
+  "written": "吸う",
+  "masu": "すいます"
+ },
+ {
+  "id": 1444680,
+  "headword": "渡る",
+  "reading": "わたる",
+  "written": "渡る",
+  "masu": "わたります"
+ },
+ {
+  "id": 1239730,
+  "headword": "曲がる",
+  "reading": "まがる",
+  "written": "曲がる",
+  "masu": "まがります"
+ },
+ {
+  "id": 1259210,
+  "headword": "見せる",
+  "reading": "みせる",
+  "written": "見せる",
+  "masu": "みせます"
+ },
+ {
+  "id": 1259140,
+  "headword": "見える",
+  "reading": "みえる",
+  "written": "見える",
+  "masu": "みえます"
+ },
+ {
+  "id": 1351360,
+  "headword": "笑う",
+  "reading": "わらう",
+  "written": "笑う",
+  "masu": "わらいます"
+ },
+ {
+  "id": 1229840,
+  "headword": "泣く",
+  "reading": "なく",
+  "written": "泣く",
+  "masu": "なきます"
+ },
+ {
+  "id": 1519210,
+  "headword": "忘れる",
+  "reading": "わすれる",
+  "written": "忘れる",
+  "masu": "わすれます"
+ },
+ {
+  "id": 1535880,
+  "headword": "戻る",
+  "reading": "もどる",
+  "written": "戻る",
+  "masu": "もどります"
+ },
+ {
+  "id": 1473950,
+  "headword": "売る",
+  "reading": "うる",
+  "written": "売る",
+  "masu": "うります"
+ },
+ {
+  "id": 1402730,
+  "headword": "送る",
+  "reading": "おくる",
+  "written": "送る",
+  "masu": "おくります"
+ },
+ {
+  "id": 1512130,
+  "headword": "返す",
+  "reading": "かえす",
+  "written": "返す",
+  "masu": "かえします"
+ },
+ {
+  "id": 1510790,
+  "headword": "変わる",
+  "reading": "かわる",
+  "written": "変わる",
+  "masu": "かわります"
+ },
+ {
+  "id": 1281020,
+  "headword": "考える",
+  "reading": "かんがえる",
+  "written": "考える",
+  "masu": "かんがえます"
+ },
+ {
+  "id": 1254180,
+  "headword": "決める",
+  "reading": "きめる",
+  "written": "決める",
+  "masu": "きめます"
+ },
+ {
+  "id": 1289590,
+  "headword": "困る",
+  "reading": "こまる",
+  "written": "困る",
+  "masu": "こまります"
+ },
+ {
+  "id": 1593670,
+  "headword": "探す",
+  "reading": "さがす",
+  "written": "探す",
+  "masu": "さがします"
+ },
+ {
+  "id": 1548370,
+  "headword": "頼む",
+  "reading": "たのむ",
+  "written": "頼む",
+  "masu": "たのみます"
+ },
+ {
+  "id": 1158880,
+  "headword": "違う",
+  "reading": "ちがう",
+  "written": "違う",
+  "masu": "ちがいます"
+ },
+ {
+  "id": 1432850,
+  "headword": "通う",
+  "reading": "かよう",
+  "written": "通う",
+  "masu": "かよいます"
+ },
+ {
+  "id": 1206050,
+  "headword": "覚える",
+  "reading": "おぼえる",
+  "written": "覚える",
+  "masu": "おぼえます"
+ },
+ {
+  "id": 1547450,
+  "headword": "浴びる",
+  "reading": "あびる",
+  "written": "浴びる",
+  "masu": "あびます"
+ },
+ {
+  "id": 1523940,
+  "headword": "磨く",
+  "reading": "みがく",
+  "written": "磨く",
+  "masu": "みがきます"
+ },
+ {
+  "id": 1352320,
+  "headword": "上げる",
+  "reading": "あげる",
+  "written": "上げる",
+  "masu": "あげます"
+ },
+ {
+  "id": 1269130,
+  "headword": "呉れる",
+  "reading": "くれる",
+  "masu": "くれます"
+ },
+ {
+  "id": 1535910,
+  "headword": "貰う",
+  "reading": "もらう",
+  "masu": "もらいます"
+ }
+]

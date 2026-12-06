@@ -3,7 +3,7 @@
   "version": 1,
   "source": {
     "id": "core",
-    "title": "kotoburst core verbs (illustrative ids, M1 replaces them)",
+    "title": "kotoburst core verbs (test fixture with placeholder ids; real data is content/lexicon/core.json)",
     "revision": 1,
     "credits": [
       {
