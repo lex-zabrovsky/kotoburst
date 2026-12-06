@@ -139,6 +139,16 @@ describe('progress migration to v3', () => {
     expect((await store.load()).cards['conjugation:jm1358280.pos.f']).toEqual(rec(9000));
   });
 
+  test('a failed v2 to v3 rewrite does not fail the load: the migrated state is returned and the v2 file stays', async () => {
+    const original = v2Text(legacy());
+    const { store } = await open(original);
+    store.setMigration(migrate);
+    store.save = async () => { throw new Error('QuotaExceededError'); };
+    const s = await store.load();
+    expect(s.cards).toEqual({ 'conjugation:jm1358280.pos.f': rec(5000) });
+    expect(await store.readRaw('progress')).toBe(original);
+  });
+
   test('a card with no legacy match survives the rewrite', async () => {
     const { store } = await open(v2Text(legacy({ cards: { 'conjugation:core:ghost.pos.f': rec(1) } })));
     store.setMigration(migrate);

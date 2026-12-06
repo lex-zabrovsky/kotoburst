@@ -243,7 +243,13 @@ export class IndexedDbStore implements Store {
     if (!this.migrate) return state;
     state = this.migrate(state);
     // A v2 file is rewritten as v3 right away (save keeps the old text as a backup, once).
-    if (text.startsWith(V2_HEADER)) await this.save(state);
+    if (text.startsWith(V2_HEADER)) {
+      try {
+        await this.save(state);
+      } catch {
+        // Opportunistic: the v2 file is untouched (the write is one transaction), and the next save retries.
+      }
+    }
     return state;
   }
   /**
