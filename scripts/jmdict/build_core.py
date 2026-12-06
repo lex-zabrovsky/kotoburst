@@ -155,18 +155,27 @@ def align_furigana(written, reading):
 
 
 def build_word(entry, item):
-    """One L1 word from a JMdict entry, using the entry's first sense for glosses and parts of speech."""
+    """One L1 word from a JMdict entry. Glosses and parts of speech come from the senses the list
+    entry chooses (`senses`, 1-based, in the wanted order; the first sense by default)."""
     ident = item['id']
     _check_pin(entry, item)
-    sense = entry.find('sense')
-    codes = [p.text for p in sense.findall('pos')]
+    available = entry.findall('sense')
+    wanted = item.get('senses', [1])
+    chosen = []
+    for n in wanted:
+        if not 1 <= n <= len(available):
+            raise ValueError(f'entry {ident}: it has no sense {n} (it has {len(available)})')
+        if not available[n - 1].findall('pos'):
+            raise ValueError(f'entry {ident}: sense {n} has no part of speech')
+        chosen.append(available[n - 1])
+    codes = list(dict.fromkeys(p.text for sense in chosen for p in sense.findall('pos')))
     try:
         group = group_of(codes)
     except ValueError as e:
         raise ValueError(f'entry {ident} ({item["headword"]}): {e}') from None
-    glosses = [g.text for g in sense.findall('gloss')]
+    glosses = list(dict.fromkeys(g.text for sense in chosen for g in sense.findall('gloss')))
     if not glosses or len(glosses) > MAX_GLOSSES or any(not g or len(g) > MAX_GLOSS_CHARS for g in glosses):
-        raise ValueError(f'entry {ident}: its first sense needs 1-{MAX_GLOSSES} glosses of at most {MAX_GLOSS_CHARS} characters')
+        raise ValueError(f'entry {ident}: the chosen senses need 1-{MAX_GLOSSES} glosses of at most {MAX_GLOSS_CHARS} characters')
     pri = []
     for k in entry.findall('k_ele'):
         if k.findtext('keb') == item['headword']:
@@ -236,6 +245,11 @@ def check_items(items):
         for key in ('written', 'legacy'):
             if item.get(key) is not None and not isinstance(item[key], str):
                 raise ValueError(f'list[{n}].{key}: must be a string')
+        if 'senses' in item:
+            sn = item['senses']
+            if (not isinstance(sn, list) or not 1 <= len(sn) <= 3 or len(set(sn)) != len(sn)
+                    or any(not isinstance(x, int) or isinstance(x, bool) or x < 1 for x in sn)):
+                raise ValueError(f'list[{n}].senses: must be 1-3 distinct sense numbers starting at 1')
         if item['id'] in seen:
             raise ValueError(f'list[{n}]: duplicate id {item["id"]}')
         seen.add(item['id'])

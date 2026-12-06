@@ -1514,7 +1514,11 @@
         ]
       ],
       "glosses": [
-        "to hear"
+        "to hear",
+        "to ask",
+        "to enquire",
+        "to query",
+        "to listen (e.g. to music)"
       ],
       "tags": [
         {
@@ -3417,6 +3421,8 @@
         ]
       ],
       "glosses": [
+        "to rest",
+        "to have a break",
         "to be absent",
         "to take a day off"
       ],
@@ -3556,6 +3562,7 @@
         ]
       ],
       "glosses": [
+        "to turn",
         "to bend",
         "to curve",
         "to warp",
@@ -3824,6 +3831,8 @@
         ]
       ],
       "glosses": [
+        "to return",
+        "to go back",
         "to turn back (e.g. half-way)"
       ],
       "tags": [
@@ -4363,6 +4372,10 @@
         ]
       ],
       "glosses": [
+        "to go to (school, work, etc.)",
+        "to attend",
+        "to commute",
+        "to frequent",
         "to go to and from (a place)",
         "to go back and forth between",
         "to run between (e.g. bus, train, etc.)",
@@ -4543,17 +4556,8 @@
     {
       "id": "jm1352320",
       "reading": "あげる",
-      "written": "上げる",
-      "furigana": [
-        [
-          "上",
-          "あ"
-        ],
-        [
-          "げる"
-        ]
-      ],
       "glosses": [
+        "to give",
         "to raise",
         "to elevate"
       ],
