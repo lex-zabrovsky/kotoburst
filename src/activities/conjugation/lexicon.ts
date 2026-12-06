@@ -1,11 +1,7 @@
 import type { Item } from '../../core/content';
 import type { LexiconIndex } from '../../core/lexicon-index';
+import type { LeftOut } from '../../core/lexicon-source';
 import type { Group } from './rules';
-
-export interface LeftOut {
-  id: string;
-  reason: string;
-}
 
 const ACTIVITY = 'conjugation';
 
