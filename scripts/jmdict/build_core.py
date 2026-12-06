@@ -93,7 +93,8 @@ def group_of(codes):
 def _check_pin(entry, item):
     kebs = [k.text for k in entry.findall('k_ele/keb')]
     rebs = [r.text for r in entry.findall('r_ele/reb')]
-    ok_headword = item['headword'] in kebs or (item['headword'] == item['reading'] and item['reading'] in rebs)
+    # A kana headword pins an entry only when that entry has no kanji form at all; otherwise pin its kanji form.
+    ok_headword = item['headword'] in kebs or (not kebs and item['headword'] == item['reading'])
     if not ok_headword or item['reading'] not in rebs:
         raise ValueError(
             f'entry {item["id"]}: expected {item["headword"]} ({item["reading"]}) but the dump has '

@@ -186,6 +186,11 @@ class BuildWord(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '1358280'):
             word(item(reading='のむ'))
 
+    def test_a_kana_headword_pins_only_an_entry_that_has_no_kanji_form(self):
+        # ある has the kanji form 有る, so pinning it as 'ある' is too loose: any entry reading ある would pass.
+        with self.assertRaisesRegex(ValueError, '1296400'):
+            word(item(id=1296400, headword='ある', reading='ある', written=None, legacy=None))
+
     def test_entries_that_cannot_be_grouped_fail(self):
         with self.assertRaisesRegex(ValueError, '9000001'):
             word(item(id=9000001, headword='為さる', reading='なさる', written='為さる', legacy=None))
