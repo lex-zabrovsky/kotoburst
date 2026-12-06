@@ -43,6 +43,8 @@ export interface LexiconIndex {
    * any other namespace gives the union over sources in load order, without duplicates.
    */
   tags(id: string, ns: string): string[];
+  /** Load position of the first source that defines the word (any source stating `kind` for it). */
+  origin(id: string): number | undefined;
   /** The first `meta.rank` stated for `id`, with the load position of its source; ranks compare only within a source. */
   rank(id: string): { source: number; rank: number } | undefined;
   withTag(tag: string): string[];
@@ -67,6 +69,7 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
   const tagged = new Set<string>();
   const legacy = new Map<string, string>();
   const ranks = new Map<string, { source: number; rank: number }>();
+  const origins = new Map<string, number>();
 
   for (const [li, lex] of lexicons.entries()) {
     const rank = new Map<string, number>();
@@ -78,6 +81,7 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
       if (q.p === 'kind') {
         own.push({ id: q.s, kind: q.o as Kind });
         if (!kinds.has(q.s)) kinds.set(q.s, q.o as Kind);
+        if (!origins.has(q.s)) origins.set(q.s, li);
       } else if (q.p === 'meta.rank') {
         rank.set(q.s, q.o as number);
         if (!ranks.has(q.s)) ranks.set(q.s, { source: li, rank: q.o as number });
@@ -153,6 +157,7 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
       }
       return best ? [best.o as string] : [];
     },
+    origin: (id) => origins.get(id),
     rank: (id) => ranks.get(id),
     withTag: (tag) => [...(tags.get(tag) ?? [])],
     linksFrom: (type, id) => [...(from.get(`${type}\u0000${id}`) ?? [])],

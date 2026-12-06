@@ -7,12 +7,7 @@ import { lexiconSource } from '../src/core/lexicon-source';
 import { parseLexicon, validateLexicon, type Lexicon } from '../src/core/lexicon';
 import type { OrderFile } from '../src/core/order';
 
-// Ranked by file position, like the real core.json (ranked words sort before unranked ones).
-const core = (): Lexicon => {
-  const raw = JSON.parse(readFileSync('tests/fixtures/lexicon/good/core-verbs.json', 'utf8'));
-  raw.words.forEach((w: { meta?: object }, i: number) => { w.meta = { ...w.meta, rank: i }; });
-  return validateLexicon(raw);
-};
+const core = (): Lexicon => parseLexicon(readFileSync('tests/fixtures/lexicon/good/core-verbs.json', 'utf8'));
 const anki = (): Lexicon => parseLexicon(readFileSync('tests/fixtures/lexicon/good/anki-like.json', 'utf8'));
 const extra = (id: string, n: number, over: object = {}): Lexicon =>
   validateLexicon({

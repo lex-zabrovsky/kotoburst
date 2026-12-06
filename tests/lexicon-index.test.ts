@@ -123,4 +123,12 @@ describe('buildIndex: tag precedence and rank', () => {
     expect(idx.rank('nope')).toBeUndefined();
     expect(buildIndex([clex('ccc', [word('jm4', 'え', 'w')])]).rank('jm4')).toBeUndefined();
   });
+  test('origin is the load position of the first source that defines the word', () => {
+    const a = clex('aaa', [word('jm1', 'あ', 'x')]);
+    const b = clex('bbb', [word('jm1', 'あ', 'x'), word('jm2', 'い', 'y')]);
+    const idx = buildIndex([a, b]);
+    expect(idx.origin('jm1')).toBe(0);
+    expect(idx.origin('jm2')).toBe(1);
+    expect(idx.origin('nope')).toBeUndefined();
+  });
 });

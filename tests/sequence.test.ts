@@ -85,6 +85,35 @@ describe('sequence: pins, ranks and derived keys', () => {
   });
 });
 
+describe('sequence: sources keep their place', () => {
+  test('a later source never moves an earlier source\'s words, whatever its ranks and tags say', () => {
+    const index = build(
+      [{ id: 'jm1' }, { id: 'jm2' }, { id: 'jm3' }],
+      [{ id: 'jm4', rank: 0 }, { id: 'jm5', tags: ['jlpt:n5', 'freq:nf01'] }, { id: 'jm3', rank: 0 }],
+    );
+    expect(sequence(index, index.ids('word')).order).toEqual(['jm1', 'jm2', 'jm3', 'jm4', 'jm5']);
+  });
+  test('within a source, ranked words still come before unranked ones', () => {
+    const index = build([{ id: 'jm1', tags: ['jlpt:n5'] }, { id: 'jm2', rank: 3 }], [{ id: 'jm3', rank: 0 }]);
+    expect(sequence(index, index.ids('word')).order).toEqual(['jm2', 'jm1', 'jm3']);
+  });
+});
+
+describe('sequence: stages and ranked or pinned words', () => {
+  const levelled = (n: number, rank: boolean): W[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `jm${200 + i}`, ...(rank ? { rank: i } : {}), tags: [i % 2 ? 'jlpt:n4' : 'jlpt:n5'] }));
+  test('levels that alternate among ranked words cut no stage', () => {
+    expect(run(levelled(12, true)).stages).toEqual([10, 12]);
+  });
+  test('levels that alternate among pinned words cut no stage', () => {
+    const r = run(levelled(4, false), { pin: ['jm200', 'jm201', 'jm202', 'jm203'] });
+    expect(r.stages).toEqual([4]);
+  });
+  test('a level change between two derived words still cuts', () => {
+    expect(run(levelled(4, false)).stages).toEqual([2, 4]);
+  });
+});
+
 describe('sequence: needs', () => {
   const abcd = [{ id: 'jm1', rank: 0 }, { id: 'jm2', rank: 1 }, { id: 'jm3', rank: 2 }, { id: 'jm4', rank: 3 }];
   test('a word waits until the words it needs are placed', () => {
