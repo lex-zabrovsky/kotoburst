@@ -21,7 +21,7 @@ export function groupFromPos(pos: readonly string[]): Group | 'conflict' | undef
 }
 
 /**
- * Conjugation items from the lexicon, in the index's interim order. This is the activity-specific adapter
+ * Conjugation items from the lexicon, in the index's load order (`sequence` orders the deck). This is the activity-specific adapter
  * L4 turns into a general query; words that cannot be conjugated are reported, not guessed.
  */
 export function conjugationItems(index: LexiconIndex, sections: readonly string[]): { items: Item[]; leftOut: LeftOut[] } {

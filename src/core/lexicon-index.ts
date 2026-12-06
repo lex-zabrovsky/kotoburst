@@ -27,8 +27,8 @@ export interface LexiconIndex {
   readonly legacy: ReadonlyMap<string, string>;
   kind(id: string): Kind | undefined;
   /**
-   * Ids of a kind, each once. Interim order (L3 replaces it with a derived one): source load order,
-   * then `meta.rank`, then file order; a shared id keeps its first position.
+   * Ids of a kind, each once, in load order: source load order, then `meta.rank`, then file order; a shared id
+   * keeps its first position. This is not the learning order; `sequence` derives that.
    */
   ids(kind: Kind): string[];
   /** First source in load order that states `pred` for `id` wins. */

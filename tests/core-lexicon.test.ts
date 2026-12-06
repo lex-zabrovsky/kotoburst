@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { conjugationItems } from '../src/activities/conjugation/lexicon';
 import { conjugate } from '../src/activities/conjugation/rules';
+import { buildAppSource } from '../src/content/app-source';
 import { bundledOrder, bundledSource } from '../src/content/bundled';
 import { parseLexicon } from '../src/core/lexicon';
 import { buildIndex } from '../src/core/lexicon-index';
@@ -90,5 +91,16 @@ describe('content/lexicon/order.json', () => {
   test('pins exactly the first ten verbs of core.json, so the opening stage stays put', async () => {
     const lex = parseLexicon(text, { sections: await sections() });
     expect(bundledOrder().pin).toEqual(lex.words.slice(0, 10).map((w) => w.id));
+  });
+});
+
+describe('the derived order of the bundled lexicon', () => {
+  test('equals the order depth was counted in: core.json file order, a stage every ten, no pin warning', async () => {
+    const lex = parseLexicon(text, { sections: await sections() });
+    const src = await buildAppSource();
+    const deck = await src.deck('conjugation');
+    expect(deck.items.map((i) => i.id)).toEqual(lex.words.map((w) => w.id));
+    expect(deck.stages).toEqual(Array.from({ length: 10 }, (_, i) => (i + 1) * 10));
+    expect(src.warnings().filter((w) => w.includes('pinned'))).toEqual([]);
   });
 });
