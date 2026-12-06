@@ -1,6 +1,6 @@
 # Activity queries (L4): design
 
-Status: awaiting owner approval (a builder check found nothing blocking). Date: 2026-12-06. Branch `l4-activity-queries` (to create). Ticket: L4 in `docs/backlog.md`. Builds on the L1 format spec (Triple view, "How this stays open for kanji activity") and `2026-12-06-sequencing-design.md`. **[call]** marks the writer's decisions; the rest was agreed with the owner.
+Status: approved and built (branch `l4-activity-queries`). Date: 2026-12-06. Ticket: L4 in `docs/backlog.md`. Builds on the L1 format spec (Triple view, "How this stays open for kanji activity") and `2026-12-06-sequencing-design.md`. **[call]** marks the writer's decisions; the rest was agreed with the owner.
 
 ## Intent
 

@@ -4,11 +4,11 @@ No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M �
 
 ## Progress snapshot (2026-12-06)
 
-`main` is at the L3 merge (code last changed at `56d3504`). Suite: 530 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
+Branch `l4-activity-queries` (on top of the L3 merge; code last changed at `c7bb8be`). Suite: 545 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
-| L | L1, L2, L2b, L3 | **L4** | |
+| L | L1, L2, L2b, L3, L4 | | |
 | M | M1 (with the per-verb sense choice), M3 | **M2**, M4 | |
 | I | | I1 (needs the owner's real Anki deck), I2, I3 | I4 (after I1) |
 | B | | B2, B3 | |
@@ -44,7 +44,7 @@ Goal: one normalized internal lexicon that every source feeds and every activity
 | L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. **Done** (branch `l2-lexicon-storage`; spec `docs/superpowers/specs/2026-12-06-lexicon-storage-source-design.md`). Machinery only: the app still reads `verbs.json` and writes progress v2; nothing uses the stored lexicons yet. | M | L1 |
 | L2b | **App switch to the lexicon-backed `core`.** **Done** (branch `l2b-app-switch`; spec `docs/superpowers/specs/2026-12-06-app-switch-design.md`). The app reads `content/lexicon/core.json` (100 verbs, unlocked 10 at a time; meanings are the first two JMdict glosses), card ids are `conjugation:<wordId>.<form>.<dir>`, and the stores migrate old progress through `legacyIds` and write v3, keeping the first replaced v2 text under `progress.v2-backup`. Still open from the reviews: an imported v2 backup must also go through `migrateToV3` (E1); `verbs.json` and `bundledSource.deck` are now test-only fixtures and can go once those tests use the lexicon deck; surface `Session.warnings` and ask for a reload when a tab loses its connection (I3). | S | L2, M1 |
 | L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. **Done** (branch `l3-sequencing`; spec `docs/superpowers/specs/2026-12-06-sequencing-design.md`, code `src/core/sequence.ts`, `src/core/order.ts`, `LexiconIndex.tags/rank/origin`). Sort key: owner pins, then the source that defines the word (each source keeps its block), then that source's `meta.rank`, then `jlpt:` level, then the lowest `nf`. `core` keeps its curated order, so no depth was rewritten. Tag precedence is data in `lexicon-index.ts` (`jlpt`, `grade` single-valued; the rest are unions). "Kanji already seen" is a `needs` hook with no producer yet (M2/C decide what feeds it). Still open from the review: the `needs` pass is O(n²), its cycle warning is too broad, `buildAppSource({ core })` still applies the bundled pins, and tags a later source adds to an earlier source's unranked words reorder that block (I1 migrates depth then). | M | L2, M1 |
-| L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. | M | L2 |
+| L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. **Done** (branch `l4-activity-queries`; spec `docs/superpowers/specs/2026-12-06-activity-queries-design.md`, code `src/core/lexicon-query.ts`). `select(index, kind, steps)` walks the ids of a kind, runs named steps in order and returns `{ rows, leftOut }` (first reason wins; the query gives a set, `sequence` still orders the deck). Two generic steps ship: `requiresSection(activity, sections)` and `reach(paths)` (forward link chains in preference order, first chain that reaches anything wins). Conjugation is built on it and keeps `groupFromPos` and its `first(id, 'tag')` read of `pos`; listening is proven by a test-only consumer on the `full`, `anki-like` and `core-verbs` fixtures, no activity. Backward link steps (cloze) and tag-filter steps (kanji by grade) wait for the first consumer that needs them. | M | L2 |
 
 ## Epic M: Mining (offline)
 
@@ -117,7 +117,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b → L3. Next: L4 → M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3 → L4. Next: M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
