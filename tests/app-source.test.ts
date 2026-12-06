@@ -25,6 +25,12 @@ describe('buildAppSource', () => {
     expect(deck.items.slice(0, 10).map((i) => i.reading)).toEqual(old.items.map((i) => i.reading));
     expect(src.cardScope).toBe('');
   });
+  test('the order option replaces the bundled pins', async () => {
+    const plain = await (await buildAppSource({ order: { pin: [] } })).deck('conjugation');
+    const last = plain.items[99]!.id;
+    const pinned = await (await buildAppSource({ order: { pin: [last] } })).deck('conjugation');
+    expect(pinned.items[0]!.id).toBe(last);
+  });
   test('it carries the migration maps: legacy ids and the old deck id', async () => {
     const src = await buildAppSource();
     expect(src.migration?.legacy.get('core:taberu')).toBe('jm1358280');

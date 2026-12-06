@@ -4,11 +4,11 @@ No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M �
 
 ## Progress snapshot (2026-12-06)
 
-`main` is at the L2b merge (`f1cb236`). Suite: 486 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app now runs on the 100-verb lexicon (`content/lexicon/core.json`), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
+`main` is at the L3 merge (code last changed at `56d3504`). Suite: 530 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
-| L | L1, L2, L2b | **L3**, L4 | |
+| L | L1, L2, L2b, L3 | **L4** | |
 | M | M1 (with the per-verb sense choice), M3 | **M2**, M4 | |
 | I | | I1 (needs the owner's real Anki deck), I2, I3 | I4 (after I1) |
 | B | | B2, B3 | |
@@ -16,7 +16,7 @@ No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M �
 | D | | D1, D3 | D2 (after D1) |
 | E | | E1, E2 | E3 (after E2) |
 
-Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses` and `l2b-app-switch` are merged and can be deleted.
+Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch` and `l3-sequencing` are merged and can be deleted.
 
 ### Open questions for the owner
 
@@ -29,7 +29,7 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 Pick these up while touching the area; none blocks a ticket.
 
 - **L2 (store, index, session):** R-L2-1 `loadAll` throws on a stored record that is not an object instead of skipping it. R-L2-2 a tab whose connection was closed by an upgrade loses persistence silently (needs a reload prompt; I3). R-L2-3 `Session` drops `source.warnings()` when `deck()` throws, so the error screen loses the cause.
-- **M1 (script):** R-M1-1 the `--out`-inside-the-dump check resolves `--out` but not `--jmdict`, so a symlinked dump directory bypasses it. R-M1-2 the output file is created mode 0600. R-M1-3 `written` is never checked against the entry's kanji forms. R-M1-4 an ambiguous furigana alignment takes the first split instead of failing. R-M1-5 malformed entries or a truncated `.gz` give a traceback, not a `build_core:` message. R-M1-6 an entry with different `ke_pri` and `re_pri` gets two `nf` markers (L3 decides which wins). R-M1-7 `group_of` accepts a trailing newline; an empty `written` counts as absent.
+- **M1 (script):** R-M1-1 the `--out`-inside-the-dump check resolves `--out` but not `--jmdict`, so a symlinked dump directory bypasses it. R-M1-2 the output file is created mode 0600. R-M1-3 `written` is never checked against the entry's kanji forms. R-M1-4 an ambiguous furigana alignment takes the first split instead of failing. R-M1-5 malformed entries or a truncated `.gz` give a traceback, not a `build_core:` message. R-M1-6 an entry with different `ke_pri` and `re_pri` gets two `nf` markers (five verbs; L3 settled it: the lowest `nf` counts). R-M1-7 `group_of` accepts a trailing newline; an empty `written` counts as absent.
 - **M1c (senses):** R-M1c-1 `"senses": [[1]]` gives a traceback (type check runs after `set()`). R-M1c-2 `core.json` changed but `source.revision` stayed 1; bump it with the next regeneration. R-M1c-3 the 94-gloss snapshot test needs hand edits when another verb gets `senses` or the dump is refreshed.
 - **L2b (app switch):** R-L2b-1 a card with no `legacyIds` match warns on every load. R-L2b-2 a tab still running the L2 build could write `core:` ids that migrate over newer history; prefer the record with more answers on a collision if that build ever shipped. R-L2b-3 the v3 rewrite drops progress lines it cannot parse (only the first v2 backup keeps them). R-L2b-4 the fallback in-memory store after a failed load gets no migration. R-L2b-5 `deck()` is lazy, so a bad bundled deck is found only after the v3 rewrite (the backup covers it). R-L2b-6 `core.json` adds about 81 KB, unminified, to the bundle.
 - **Cleanup:** `content/conjugation/verbs.json` and `bundledSource.deck` are now test-only fixtures; remove them when those tests use the lexicon deck.
@@ -43,7 +43,7 @@ Goal: one normalized internal lexicon that every source feeds and every activity
 | L1 | **Model and file format.** Entities, links, id rules (word ids from the JMdict entry id so the same word from two sources shares one progress record; character set safe for card ids), namespaced tags with provenance, `credits`, size limits, path-and-reason validation reusing the existing validators, good and bad fixtures. Spec, validators and fixtures only. **Done** (branch `l1-lexicon-format`; spec `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`, code `src/core/lexicon.ts`). Bundled ids map through `legacyIds` (`core:taberu`). | M | none |
 | L2 | **Storage and the lexicon-backed `ContentSource`.** Save the lexicon in IndexedDB (memory fallback, like progress); sources keep their own ids; remove a source without touching its progress. Also from L1: progress file v3 with source-independent card ids (`conjugation:<wordId>.<form>.<dir>`, v2 import still works) and the one-time migration through `legacyIds`; enforce the `revision` rule; report unresolved external links. Decide T5 here. **Done** (branch `l2-lexicon-storage`; spec `docs/superpowers/specs/2026-12-06-lexicon-storage-source-design.md`). Machinery only: the app still reads `verbs.json` and writes progress v2; nothing uses the stored lexicons yet. | M | L1 |
 | L2b | **App switch to the lexicon-backed `core`.** **Done** (branch `l2b-app-switch`; spec `docs/superpowers/specs/2026-12-06-app-switch-design.md`). The app reads `content/lexicon/core.json` (100 verbs, unlocked 10 at a time; meanings are the first two JMdict glosses), card ids are `conjugation:<wordId>.<form>.<dir>`, and the stores migrate old progress through `legacyIds` and write v3, keeping the first replaced v2 text under `progress.v2-backup`. Still open from the reviews: an imported v2 backup must also go through `migrateToV3` (E1); `verbs.json` and `bundledSource.deck` are now test-only fixtures and can go once those tests use the lexicon deck; surface `Session.warnings` and ask for a reload when a tab loses its connection (I3). | S | L2, M1 |
-| L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. | M | L2, M1 |
+| L3 | **Sequencing.** Derive the learning order and stages from tags (level, then frequency, then prerequisites such as "kanji already seen"), with an owner override. **Done** (branch `l3-sequencing`; spec `docs/superpowers/specs/2026-12-06-sequencing-design.md`, code `src/core/sequence.ts`, `src/core/order.ts`, `LexiconIndex.tags/rank/origin`). Sort key: owner pins, then the source that defines the word (each source keeps its block), then that source's `meta.rank`, then `jlpt:` level, then the lowest `nf`. `core` keeps its curated order, so no depth was rewritten. Tag precedence is data in `lexicon-index.ts` (`jlpt`, `grade` single-valued; the rest are unions). "Kanji already seen" is a `needs` hook with no producer yet (M2/C decide what feeds it). Still open from the review: the `needs` pass is O(n²), its cycle warning is too broad, `buildAppSource({ core })` still applies the bundled pins, and tags a later source adds to an earlier source's unranked words reorder that block (I1 migrates depth then). | M | L2, M1 |
 | L4 | **Activity queries.** Conjugation asks the lexicon for verbs with a group; the query shape is what later activities (listening, cloze, kanji) reuse. | M | L2 |
 
 ## Epic M: Mining (offline)
@@ -117,10 +117,11 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b. Next: L3 → L4 → M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3. Next: L4 → M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
 - Classification is derived by enrichment, not hand-set: namespaced tags such as `jlpt:n5`, `freq:nf03`, `pos:v5u`, each with its source recorded so a rule can say which source wins.
 - There has been no official JLPT list since 2010, so N5-N1 comes from community lists: an approximate band, ranked below JMdict and KANJIDIC2 frequency data, and needing its own licence check.
+- Tag precedence (L3): a single-valued namespace (`jlpt`, `grade`) takes the tag whose `src` ranks highest in `TAG_PRECEDENCE`, ties to the earliest source; other namespaces are unions. Conjugation still reads `pos` and `gloss` from the first source that states them, so an import cannot change a bundled verb's group. The owner override is the bundled `content/lexicon/order.json` (`pin`), not a setting.
 - The unknown-key policy for lexicon files (reject, so typos like `requries` are caught) and the character set for ids were settled in L1; see the lexicon format spec.

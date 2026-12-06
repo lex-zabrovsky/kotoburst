@@ -1,9 +1,11 @@
 import { validateDeck, validateInsights, validateLessons, type ContentSource } from '../core/content';
 import { parseLexicon, type Lexicon } from '../core/lexicon';
+import { parseOrder, type OrderFile } from '../core/order';
 import conjugationDeck from '../../content/conjugation/verbs.json';
 import conjugationLessons from '../../content/conjugation/lessons.json';
 import conjugationInsights from '../../content/conjugation/insights.json';
 import coreLexiconText from '../../content/lexicon/core.json?raw';
+import orderText from '../../content/lexicon/order.json?raw';
 
 const BUNDLED: Record<string, { deck: unknown; lessons: unknown; insights?: unknown }> = {
   conjugation: { deck: conjugationDeck, lessons: conjugationLessons, insights: conjugationInsights },
@@ -29,4 +31,9 @@ export const bundledSource: ContentSource = {
 export async function bundledLexicon(): Promise<Lexicon> {
   const sections = (await bundledSource.lessons('conjugation')).map((s) => s.id);
   return parseLexicon(coreLexiconText, { sections: { conjugation: sections } });
+}
+
+/** The owner's order override for the bundled lexicon: the first ten verbs stay first. */
+export function bundledOrder(): OrderFile {
+  return parseOrder(orderText);
 }

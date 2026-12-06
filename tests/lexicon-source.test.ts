@@ -3,8 +3,9 @@ import { describe, expect, test } from 'vitest';
 import { conjugationItems } from '../src/activities/conjugation/lexicon';
 import { bundledSource } from '../src/content/bundled';
 import { validateDeck } from '../src/core/content';
-import { interimStages, lexiconSource } from '../src/core/lexicon-source';
+import { lexiconSource } from '../src/core/lexicon-source';
 import { parseLexicon, validateLexicon, type Lexicon } from '../src/core/lexicon';
+import type { OrderFile } from '../src/core/order';
 
 const core = (): Lexicon => parseLexicon(readFileSync('tests/fixtures/lexicon/good/core-verbs.json', 'utf8'));
 const anki = (): Lexicon => parseLexicon(readFileSync('tests/fixtures/lexicon/good/anki-like.json', 'utf8'));
@@ -17,14 +18,17 @@ const extra = (id: string, n: number, over: object = {}): Lexicon =>
       tags: [{ t: 'pos:v5m', src: 'jmdict' }], requires: { conjugation: 'u-verbs' }, meta: { rank: i }, ...over,
     })),
   });
-const make = (lexicons: Lexicon[], skipped: { id: string; reason: string }[] = []) =>
-  lexiconSource({ bundled: bundledSource, lexicons, builders: { conjugation: conjugationItems }, skipped });
-
-describe('interimStages', () => {
-  test.each([[25, [10, 20, 25]], [10, [10]], [3, [3]], [20, [10, 20]]])('%i items -> %j', (n, stages) => {
-    expect(interimStages(n)).toEqual(stages);
+const make = (lexicons: Lexicon[], skipped: { id: string; reason: string }[] = [], order?: OrderFile) =>
+  lexiconSource({ bundled: bundledSource, lexicons, builders: { conjugation: conjugationItems }, skipped, order });
+const leveled = (levels: (string | undefined)[]): Lexicon =>
+  validateLexicon({
+    format: 'kotoburst-lexicon', version: 1,
+    source: { id: 'lvl', title: 'lvl', revision: 1, credits: [{ id: 'jmdict', name: 'J', licence: 'L', attribution: 'A' }] },
+    words: levels.map((l, i) => ({
+      id: `jm${7001 + i}`, reading: 'のむ', glosses: ['to drink'], requires: { conjugation: 'u-verbs' },
+      tags: [{ t: 'pos:v5m', src: 'jmdict' }, ...(l ? [{ t: `jlpt:${l}`, src: 'jmdict' }] : [])],
+    })),
   });
-});
 
 describe('lexiconSource', () => {
   test('core verbs give the lexicon deck: own id, ten items, one stage, a valid Deck', async () => {
@@ -66,5 +70,23 @@ describe('lexiconSource', () => {
   });
   test('an activity without a builder is named in the error', async () => {
     await expect(make([core()]).deck('kanji')).rejects.toThrow('kanji');
+  });
+});
+
+describe('lexiconSource: sequencing', () => {
+  test('pinned words come first and the stages follow the deck length', async () => {
+    const deck = await make([core(), extra('xxx', 15)], [], { pin: ['jm50014', 'jm50013'] }).deck('conjugation');
+    expect(deck.items.slice(0, 2).map((i) => i.id)).toEqual(['jm50014', 'jm50013']);
+    expect(deck.stages).toEqual([10, 20, 25]);
+  });
+  test('a pinned word that is not in the deck is reported', async () => {
+    const src = make([core()], [], { pin: ['jm1'] });
+    await src.deck('conjugation');
+    expect(src.warnings()).toContain('conjugation: pinned word "jm1" is not in the deck');
+  });
+  test('unranked words follow their levels, and a level change cuts a stage the deck accepts', async () => {
+    const deck = await make([leveled(['n4', 'n5', 'n4'])]).deck('conjugation');
+    expect(deck.items.map((i) => i.id)).toEqual(['jm7002', 'jm7001', 'jm7003']);
+    expect(deck.stages).toEqual([1, 3]);
   });
 });

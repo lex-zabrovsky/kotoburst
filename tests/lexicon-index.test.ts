@@ -81,3 +81,54 @@ describe('buildIndex: size', () => {
     expect(idx.withTag('pos:v1')).toHaveLength(30_000);
   });
 });
+
+describe('buildIndex: tag precedence and rank', () => {
+  const credits = ['jmdict', 'kanjidic2', 'community'].map((id) => ({ id, name: id, licence: 'L', attribution: 'A' }));
+  const clex = (id: string, words: object[]): Lexicon =>
+    validateLexicon({ format: 'kotoburst-lexicon', version: 1, source: { id, title: id, revision: 1, credits }, words });
+  const tag = (t: string, src = 'jmdict') => ({ t, src });
+
+  test('multi-valued namespaces are the union over sources in load order, without duplicates', () => {
+    const a = clex('aaa', [word('jm1', 'あ', 'x', { tags: [tag('pos:v1'), tag('freq:nf05'), tag('x-foo:one')] })]);
+    const b = clex('bbb', [word('jm1', 'あ', 'x', { tags: [tag('pos:v1', 'community'), tag('pos:vt'), tag('x-foo:two')] })]);
+    const idx = buildIndex([a, b]);
+    expect(idx.tags('jm1', 'pos')).toEqual(['pos:v1', 'pos:vt']);
+    expect(idx.tags('jm1', 'freq')).toEqual(['freq:nf05']);
+    expect(idx.tags('jm1', 'x-foo')).toEqual(['x-foo:one', 'x-foo:two']);
+    expect(idx.tags('jm1', 'jlpt')).toEqual([]);
+    expect(idx.tags('nope', 'pos')).toEqual([]);
+  });
+  test('a single-valued namespace takes the tag whose src ranks highest', () => {
+    const w = word('jm1', 'あ', 'x', { tags: [tag('jlpt:n5', 'kanjidic2'), tag('jlpt:n4', 'jmdict')] });
+    expect(buildIndex([clex('aaa', [w])]).tags('jm1', 'jlpt')).toEqual(['jlpt:n4']);
+  });
+  test('a src that is not listed ranks below every listed one', () => {
+    const w = word('jm1', 'あ', 'x', { tags: [tag('jlpt:n3', 'community'), tag('jlpt:n5', 'kanjidic2')] });
+    expect(buildIndex([clex('aaa', [w])]).tags('jm1', 'jlpt')).toEqual(['jlpt:n5']);
+  });
+  test('ties go to the earliest source, and within one file to the first tag', () => {
+    const a = clex('aaa', [word('jm1', 'あ', 'x', { tags: [tag('jlpt:n5')] }), word('jm2', 'い', 'y', { tags: [tag('jlpt:n3'), tag('jlpt:n2')] })]);
+    const b = clex('bbb', [word('jm1', 'あ', 'x', { tags: [tag('jlpt:n4')] })]);
+    const idx = buildIndex([a, b]);
+    expect(idx.tags('jm1', 'jlpt')).toEqual(['jlpt:n5']);
+    expect(idx.tags('jm2', 'jlpt')).toEqual(['jlpt:n3']);
+  });
+  test('rank is the first source that states a meta.rank, with its load position', () => {
+    const a = clex('aaa', [word('jm1', 'あ', 'x', { meta: { rank: 3 } }), word('jm2', 'い', 'y'), word('jm3', 'う', 'z', { meta: { rank: 9 } })]);
+    const b = clex('bbb', [word('jm1', 'あ', 'x', { meta: { rank: 0 } }), word('jm2', 'い', 'y', { meta: { rank: 7 } })]);
+    const idx = buildIndex([a, b]);
+    expect(idx.rank('jm1')).toEqual({ source: 0, rank: 3 });
+    expect(idx.rank('jm2')).toEqual({ source: 1, rank: 7 });
+    expect(idx.rank('jm3')).toEqual({ source: 0, rank: 9 });
+    expect(idx.rank('nope')).toBeUndefined();
+    expect(buildIndex([clex('ccc', [word('jm4', 'え', 'w')])]).rank('jm4')).toBeUndefined();
+  });
+  test('origin is the load position of the first source that defines the word', () => {
+    const a = clex('aaa', [word('jm1', 'あ', 'x')]);
+    const b = clex('bbb', [word('jm1', 'あ', 'x'), word('jm2', 'い', 'y')]);
+    const idx = buildIndex([a, b]);
+    expect(idx.origin('jm1')).toBe(0);
+    expect(idx.origin('jm2')).toBe(1);
+    expect(idx.origin('nope')).toBeUndefined();
+  });
+});
