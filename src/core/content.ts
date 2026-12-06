@@ -1,4 +1,5 @@
 import type { Group } from '../activities/conjugation/rules';
+import type { MigrationMaps } from './progress-file';
 import { fail, ID_RULE, isObj, nonEmpty, strArray, validId } from './validate';
 
 export interface Item {
@@ -59,6 +60,8 @@ export interface ContentSource {
   insights?(activityId: string): Promise<Insight[]>;
   /** Scope segment of card ids; defaults to `id`. '' gives source-independent ids (`conjugation:<wordId>.<form>.<dir>`). */
   cardScope?: string;
+  /** How progress written under older card ids moves to this source's ids (see `migrateToV3`). */
+  migration?: MigrationMaps;
   /** Problems found while loading that did not stop it (skipped files, unresolved links). */
   warnings?(): string[];
 }

@@ -1,11 +1,12 @@
 import { conjugationActivity } from '../activities/conjugation';
 import type { Activity } from '../core/activity';
 import type { ContentSource, Deck, Insight, LessonSection } from '../core/content';
-import { emptyProgress, type ProgressState } from '../core/progress-file';
+import { emptyProgress, migrateToV3, type MigrationMaps, type ProgressState } from '../core/progress-file';
 import { DEFAULT_SETTINGS, parseSettings, toggleForm, type Settings } from '../core/settings';
 import { dashboard, type Dashboard } from '../core/dashboard';
 import { activityStatus, type ActivityStatus } from '../core/status';
-import { MemoryStore, openStore, type ProgressStore } from '../core/store';
+import { MemoryStore, openStore, type LexiconStore, type ProgressStore } from '../core/store';
+import { buildAppSource } from '../content/app-source';
 import { bundledSource } from '../content/bundled';
 import type { FormId } from '../activities/conjugation/rules';
 
@@ -41,10 +42,25 @@ export class Session {
   async init(o: { open?: () => Promise<ProgressStore>; source?: ContentSource } = {}): Promise<void> {
     this.settings = readSettings();
     let store: ProgressStore;
-    let progress: ProgressState;
     try {
       store = await (o.open ?? openStore)();
+    } catch {
+      store = new MemoryStore();
+    }
+    // Content first: its legacy ids are what old progress is migrated with.
+    let source: ContentSource | null = o.source ?? null;
+    try {
+      source ??= await buildAppSource(await this.storedLexicons(store));
+    } catch (e) {
+      this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    const maps = source?.migration;
+    const migrate = maps ? (s: ProgressState) => this.migrated(s, maps) : null;
+    if (migrate) store.setMigration?.(migrate);
+    let progress: ProgressState;
+    try {
       progress = await store.load();
+      if (migrate) progress = migrate(progress);
     } catch {
       // The database opened but would not read (lost connection, damaged profile): keep going in memory.
       store = new MemoryStore();
@@ -53,7 +69,28 @@ export class Session {
     this.store = store;
     this.persistent = store.persistent;
     this.progress = progress;
-    const source = o.source ?? bundledSource;
+    if (source && !this.error) await this.loadContent(source);
+    this.ready = true;
+  }
+
+  /** Stored lexicons, if the store keeps any; a store that cannot read them only costs a warning. */
+  private async storedLexicons(store: ProgressStore) {
+    try {
+      return (await (store as Partial<LexiconStore>).loadAll?.()) ?? { lexicons: [], skipped: [] };
+    } catch (e) {
+      this.warnings.push(`Imported content could not be read: ${e instanceof Error ? e.message : String(e)}`);
+      return { lexicons: [], skipped: [] };
+    }
+  }
+
+  /** The pure migration, with its warnings recorded once each. */
+  private migrated(s: ProgressState, maps: MigrationMaps): ProgressState {
+    const { state, warnings } = migrateToV3(s, maps);
+    for (const w of warnings) if (!this.warnings.includes(w)) this.warnings.push(w);
+    return state;
+  }
+
+  private async loadContent(source: ContentSource): Promise<void> {
     this.sourceId = source.cardScope ?? source.id;
     try {
       for (const a of this.activities) {
@@ -71,7 +108,6 @@ export class Session {
     } catch (e) {
       this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;
     }
-    this.ready = true;
   }
 
   /** Titles of lesson sections, for messages like "read X to unlock missions". */
