@@ -1,6 +1,6 @@
 # Kick-off prompts
 
-Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for L4, M2, M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
+Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for M2, M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
 
 ## How we work (every ticket)
 
@@ -9,29 +9,7 @@ Paste one block into a fresh session in this repo (after `/clear`). Each starts 
 - **Branches:** one per ticket (`l3-...`); merge to `main` locally only when the owner says so. When merged, update the ticket's row in `docs/backlog.md`, the progress snapshot, and any design note that changed.
 - **Untrusted data:** downloaded files go in their own new, empty directory outside the repo and are never committed; scripts live elsewhere, take paths as arguments, and Python runs as `python3 -I`. `scripts/jmdict/build_core.py` is the model: single file (with `-I` there is no sibling import), the dump's DTD is never given to the XML parser, list-driven, deterministic output, tests in `scripts/jmdict/test_build_core.py` (`npm run test:mining`).
 - **Reply shape:** the first reply is a short echo of the ticket, anything in the code that changes it, and the one question that would change the design most. Do not start building before the design is approved.
-- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Licences: `docs/credits.md`.
-
----
-
-## L4: activity queries
-
-We are starting **L4: activity queries** in kotoburst (Epic L). L3 is merged.
-
-**Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (L4, C1-C4), the L1 spec (Triple view, "How this stays open for kanji activity"), `src/core/lexicon-index.ts`, `src/core/lexicon-source.ts` (`DeckBuilder`), `src/activities/conjugation/lexicon.ts` (`conjugationItems`, `groupFromPos`), `tests/fixtures/lexicon/good/{full,anki-like}.json`.
-
-**Where we are:** `main` after L3. Today conjugation reads the lexicon through `conjugationItems(index, sections)`, an activity-specific adapter over `ids('word')`, `first(id, 'tag')`, `value`, written by hand for one activity. The index also has `tags(id, ns)` (tag precedence), `rank(id)` and `origin(id)`; `lexiconSource` orders each deck with `sequence` (`src/core/sequence.ts`) after the builder, so a query's order is not its deck order.
-
-**Goal:** a query shape on the index that conjugation uses ("verbs with a group, unlocked by a section") and that later activities reuse: listening (words with audio via `word-audio`/`sentence-audio` links), cloze (sentences linked to a word), kanji (by grade or frequency). The L1 spec's example is `all(kind: word, tag: pos:v5u)`.
-
-**What the code already tells us:**
-- Only one activity exists, so a general API risks guessing. Prove the shape with two real consumers: conjugation, plus a second one written against the `full` and `anki-like` fixtures (words with sentences, audio, pictures, kanji links) without building an activity.
-- Links are indexed both ways (`linksFrom`, `linksTo`); unresolved and wrong-kind links are already dropped and reported, so queries need not re-check.
-- `groupFromPos` encodes a JMdict rule (`v5aru` is left out); that stays activity knowledge, not query knowledge.
-- Keep what is left out reportable (`leftOut` with a reason), as in `conjugationItems`.
-
-**Not in L4:** a kanji activity (C), new UI, storage changes.
-
-**First reply:** echo, what in the code changes it, and the one question (I expect: which second consumer proves the shape).
+- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Activity queries: `2026-12-06-activity-queries-design.md`. Licences: `docs/credits.md`.
 
 ---
 
@@ -41,7 +19,7 @@ We are starting **M2: KANJIDIC2 and kanji links** in kotoburst (Epic M). M1, M3,
 
 **Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (M2, C1-C4), the L1 spec (Kanji, Links, Tags, Ids), `docs/credits.md`, `scripts/jmdict/build_core.py` and its tests, `src/core/lexicon.ts` (`TAG_NAMESPACES`, `LINK_TYPES`), `src/content/app-source.ts`, `content/lexicon/core.json`.
 
-**Where we are:** `main` after L4. `core.json` has 100 words with `written` and furigana but no kanji entities and no `word-kanji` links.
+**Where we are:** `main` after L4 (`select`, `requiresSection` and `reach` in `src/core/lexicon-query.ts`; conjugation is built on them). `core.json` has 100 words with `written` and furigana but no kanji entities and no `word-kanji` links.
 
 **Goal:** an offline script (same discipline as M1) that turns KANJIDIC2 into kanji entities (`kj-<hex codepoint>`, `char`, `meanings`, `on`, `kun`, tags) for the kanji used by the core words, and adds `word-kanji` links.
 

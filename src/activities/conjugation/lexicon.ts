@@ -1,5 +1,6 @@
 import type { Item } from '../../core/content';
 import type { LexiconIndex } from '../../core/lexicon-index';
+import { requiresSection, select, type Step } from '../../core/lexicon-query';
 import type { LeftOut } from '../../core/lexicon-source';
 import type { Group } from './rules';
 
@@ -20,31 +21,28 @@ export function groupFromPos(pos: readonly string[]): Group | 'conflict' | undef
   return [...groups][0];
 }
 
+const group: Step<Group> = (id, index) => {
+  const pos = index.first(id, 'tag').map(String).filter((t) => t.startsWith('pos:')).map((t) => t.slice(4));
+  const g = groupFromPos(pos);
+  if (g === undefined) return { reason: 'no verb group in its pos tags' };
+  if (g === 'conflict') return { reason: `pos tags disagree on the verb group (${pos.join(', ')})` };
+  return { value: g };
+};
+
 /**
- * Conjugation items from the lexicon, in the index's load order (`sequence` orders the deck). This is the activity-specific adapter
- * L4 turns into a general query; words that cannot be conjugated are reported, not guessed.
+ * Conjugation items from the lexicon, in the index's load order (`sequence` orders the deck). Built on `select`: the shared
+ * query walks the words and reports each miss; the verb-group rule stays here. `pos` is read from the first source that
+ * states it, so a later source cannot change a word's group. Words that cannot be conjugated are reported, not guessed.
  */
 export function conjugationItems(index: LexiconIndex, sections: readonly string[]): { items: Item[]; leftOut: LeftOut[] } {
-  const items: Item[] = [];
-  const leftOut: LeftOut[] = [];
-  for (const id of index.ids('word')) {
-    const pos = index.first(id, 'tag').map(String).filter((t) => t.startsWith('pos:')).map((t) => t.slice(4));
-    const group = groupFromPos(pos);
-    const requires = index.value(id, `requires.${ACTIVITY}`);
-    if (group === undefined) leftOut.push({ id, reason: 'no verb group in its pos tags' });
-    else if (group === 'conflict') leftOut.push({ id, reason: `pos tags disagree on the verb group (${pos.join(', ')})` });
-    else if (typeof requires !== 'string') leftOut.push({ id, reason: `no requires.${ACTIVITY}` });
-    else if (!sections.includes(requires)) leftOut.push({ id, reason: `requires unknown section "${requires}"` });
-    else {
-      items.push({
-        id,
-        reading: String(index.value(id, 'reading')),
-        kanji: String(index.value(id, 'written') ?? ''),
-        meaning: index.first(id, 'gloss').slice(0, 2).join(', '),
-        group,
-        requires,
-      });
-    }
-  }
+  const { rows, leftOut } = select(index, 'word', { group, requires: requiresSection(ACTIVITY, sections) });
+  const items = rows.map((r): Item => ({
+    id: r.id,
+    reading: String(index.value(r.id, 'reading')),
+    kanji: String(index.value(r.id, 'written') ?? ''),
+    meaning: index.first(r.id, 'gloss').slice(0, 2).join(', '),
+    group: r.group,
+    requires: r.requires,
+  }));
   return { items, leftOut };
 }

@@ -63,6 +63,12 @@ describe('conjugationItems', () => {
     expect(leftOut[2]!.reason).toMatch(/requires/);
     expect(leftOut[3]!.reason).toContain('u-verbz');
   });
+  test('a word that fails the group and requires reports the group reason', () => {
+    const { items, leftOut } = conjugationItems(buildIndex([lex('aaa', [verb('jm1', ['vs'], { requires: undefined })])]), SECTIONS);
+    expect(items).toEqual([]);
+    expect(leftOut).toHaveLength(1);
+    expect(leftOut[0]!.reason).toMatch(/group/);
+  });
   test('a later source cannot change the group or the meaning of a word the first source describes', () => {
     const a = lex('aaa', [verb('jm1', ['v1'], { glosses: ['to eat'] })]);
     const b = lex('bbb', [verb('jm1', ['v5u'], { glosses: ['to devour'] })]);
