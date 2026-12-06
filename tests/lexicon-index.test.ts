@@ -1,0 +1,62 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { buildIndex } from '../src/core/lexicon-index';
+import { parseLexicon, validateLexicon, type Lexicon } from '../src/core/lexicon';
+
+const fixture = (f: string): Lexicon => parseLexicon(readFileSync(`tests/fixtures/lexicon/good/${f}.json`, 'utf8'));
+const source = (id: string) => ({ id, title: id, revision: 1, credits: [] });
+const lex = (id: string, words: object[], extra: object = {}): Lexicon =>
+  validateLexicon({ format: 'kotoburst-lexicon', version: 1, source: source(id), words, ...extra });
+const word = (id: string, reading: string, gloss: string, extra: object = {}) => ({ id, reading, glosses: [gloss], ...extra });
+
+describe('buildIndex: ids and values', () => {
+  test('ids follow source order, then meta.rank, then file order', () => {
+    const a = lex('aaa', [word('aaa-x', 'あ', 'x'), word('aaa-y', 'い', 'y', { meta: { rank: 0 } }), word('aaa-z', 'う', 'z', { meta: { rank: 5 } })]);
+    const b = lex('bbb', [word('bbb-w', 'え', 'w', { meta: { rank: 0 } })]);
+    expect(buildIndex([a, b]).ids('word')).toEqual(['aaa-y', 'aaa-z', 'aaa-x', 'bbb-w']);
+  });
+  test('a word in two sources appears once, first source wins scalars, lists are the union', () => {
+    const a = lex('aaa', [word('jm1', 'あ', 'one')]);
+    const b = lex('bbb', [word('jm1', 'い', 'uno')]);
+    const idx = buildIndex([a, b]);
+    expect(idx.ids('word')).toEqual(['jm1']);
+    expect(idx.value('jm1', 'reading')).toBe('あ');
+    expect(idx.all('jm1', 'gloss')).toEqual(['one', 'uno']);
+    expect(idx.sources).toEqual(['aaa', 'bbb']);
+  });
+  test('withTag and kind lookups, and the legacy map', () => {
+    const idx = buildIndex([fixture('core-verbs')]);
+    expect(idx.withTag('pos:v1').length).toBeGreaterThan(0);
+    expect(idx.kind(idx.ids('word')[0]!)).toBe('word');
+    expect(idx.kind('nope')).toBeUndefined();
+    const taberu = idx.legacy.get('core:taberu')!;
+    expect(idx.value(taberu, 'reading')).toBe('たべる');
+    expect(idx.withTag('pos:v1')).toContain(taberu);
+  });
+});
+
+describe('buildIndex: links', () => {
+  test('links keep array order forwards and reverse backwards', () => {
+    const idx = buildIndex([fixture('core-verbs'), fixture('anki-like')]);
+    expect(idx.linksFrom('word-sentence', 'kaishi-ocha')).toEqual(['kaishi-s1']);
+    expect(idx.linksTo('word-sentence', 'kaishi-s1').sort()).toEqual(['jm9000007', 'kaishi-ocha']);
+    expect(idx.unresolved).toEqual([]);
+  });
+  test('a link to a word no loaded lexicon defines is reported and left out; loading it resolves the link', () => {
+    const alone = buildIndex([fixture('anki-like')]);
+    expect(alone.unresolved).toHaveLength(1);
+    expect(alone.unresolved[0]).toMatchObject({ source: 'kaishi', link: { from: 'jm9000007' } });
+    expect(alone.linksTo('word-sentence', 'kaishi-s1')).toEqual(['kaishi-ocha']);
+  });
+  test('an id of another source that resolves to the wrong kind is reported with both kinds', () => {
+    const a = lex('aaa', [word('aaa-w', 'あ', 'w')]);
+    const b = lex('bbb', [word('bbb-w', 'い', 'w')], {
+      sentences: [{ id: 'bbb-s', text: 'テスト' }],
+      links: [{ type: 'word-sentence', from: 'bbb-w', to: 'aaa-w' }],
+    });
+    const idx = buildIndex([a, b]);
+    expect(idx.unresolved).toHaveLength(1);
+    expect(idx.unresolved[0]!.reason).toMatch(/word.*sentence/);
+    expect(idx.linksFrom('word-sentence', 'bbb-w')).toEqual([]);
+  });
+});
