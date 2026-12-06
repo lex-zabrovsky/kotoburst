@@ -1,6 +1,38 @@
 # kotoburst backlog
 
-No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** L1, L2, L2b and M1, M3 are done; the next ticket is L3. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
+No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** See the progress snapshot below for what is done and what is ready. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
+
+## Progress snapshot (2026-12-06)
+
+`main` is at the L2b merge (`f1cb236`). Suite: 486 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app now runs on the 100-verb lexicon (`content/lexicon/core.json`), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
+
+| Epic | Done | Ready next (needs met) | Waiting |
+|---|---|---|---|
+| L | L1, L2, L2b | **L3**, L4 | |
+| M | M1 (with the per-verb sense choice), M3 | **M2**, M4 | |
+| I | | I1 (needs the owner's real Anki deck), I2, I3 | I4 (after I1) |
+| B | | B2, B3 | |
+| C | | C1 | C2-C4 |
+| D | | D1, D3 | D2 (after D1) |
+| E | | E1, E2 | E3 (after E2) |
+
+Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses` and `l2b-app-switch` are merged and can be deleted.
+
+### Open questions for the owner
+
+- Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the L2b review's tab-mixing note matters (R-L2b-2).
+- The EDRDG licence must be re-read before any release: the version CC BY-SA applies (4.0 or 3.0) and what the in-app attribution must name and link (M4 does this).
+- The JMdict dump used is dated 2026-12-06 and lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/pub/Nihongo/JMdict_e.gz`), which may change glosses and priority markers; `core-first-glosses.json` will flag that.
+
+### Review follow-ups (deferred minors from the Opus reviews)
+
+Pick these up while touching the area; none blocks a ticket.
+
+- **L2 (store, index, session):** R-L2-1 `loadAll` throws on a stored record that is not an object instead of skipping it. R-L2-2 a tab whose connection was closed by an upgrade loses persistence silently (needs a reload prompt; I3). R-L2-3 `Session` drops `source.warnings()` when `deck()` throws, so the error screen loses the cause.
+- **M1 (script):** R-M1-1 the `--out`-inside-the-dump check resolves `--out` but not `--jmdict`, so a symlinked dump directory bypasses it. R-M1-2 the output file is created mode 0600. R-M1-3 `written` is never checked against the entry's kanji forms. R-M1-4 an ambiguous furigana alignment takes the first split instead of failing. R-M1-5 malformed entries or a truncated `.gz` give a traceback, not a `build_core:` message. R-M1-6 an entry with different `ke_pri` and `re_pri` gets two `nf` markers (L3 decides which wins). R-M1-7 `group_of` accepts a trailing newline; an empty `written` counts as absent.
+- **M1c (senses):** R-M1c-1 `"senses": [[1]]` gives a traceback (type check runs after `set()`). R-M1c-2 `core.json` changed but `source.revision` stayed 1; bump it with the next regeneration. R-M1c-3 the 94-gloss snapshot test needs hand edits when another verb gets `senses` or the dump is refreshed.
+- **L2b (app switch):** R-L2b-1 a card with no `legacyIds` match warns on every load. R-L2b-2 a tab still running the L2 build could write `core:` ids that migrate over newer history; prefer the record with more answers on a collision if that build ever shipped. R-L2b-3 the v3 rewrite drops progress lines it cannot parse (only the first v2 backup keeps them). R-L2b-4 the fallback in-memory store after a failed load gets no migration. R-L2b-5 `deck()` is lazy, so a bad bundled deck is found only after the v3 rewrite (the backup covers it). R-L2b-6 `core.json` adds about 81 KB, unminified, to the bundle.
+- **Cleanup:** `content/conjugation/verbs.json` and `bundledSource.deck` are now test-only fixtures; remove them when those tests use the lexicon deck.
 
 ## Epic L: Lexicon core (CURRENT)
 
@@ -85,7 +117,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-L1 → M1 and L2 in parallel (M3 alongside M1) → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b. Next: L3 → L4 → M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
