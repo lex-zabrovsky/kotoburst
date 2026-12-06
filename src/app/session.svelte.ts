@@ -31,8 +31,11 @@ export class Session {
   decks = $state<Record<string, Deck>>({});
   lessons = $state<Record<string, LessonSection[]>>({});
   insights = $state<Record<string, Insight[]>>({});
+  /** Problems that did not stop the app: skipped files, unresolved links, optional content that failed. */
+  warnings = $state<string[]>([]);
   readonly activities: Activity[] = [conjugationActivity];
-  readonly sourceId = bundledSource.id;
+  /** Scope segment of card ids: the source's `cardScope`, else its id ('' means source-independent ids). */
+  sourceId: string = bundledSource.id;
   private store: ProgressStore | null = null;
 
   async init(o: { open?: () => Promise<ProgressStore>; source?: ContentSource } = {}): Promise<void> {
@@ -51,12 +54,20 @@ export class Session {
     this.persistent = store.persistent;
     this.progress = progress;
     const source = o.source ?? bundledSource;
+    this.sourceId = source.cardScope ?? source.id;
     try {
       for (const a of this.activities) {
         this.decks[a.id] = await source.deck(a.id);
         this.lessons[a.id] = await source.lessons(a.id);
-        this.insights[a.id] = (await source.insights?.(a.id)) ?? [];
+        // Insights are general rules above the briefing, not gating: losing them must not block missions (T5).
+        try {
+          this.insights[a.id] = (await source.insights?.(a.id)) ?? [];
+        } catch (e) {
+          this.insights[a.id] = [];
+          this.warnings.push(`Insights for ${a.id} could not be loaded: ${e instanceof Error ? e.message : String(e)}`);
+        }
       }
+      this.warnings.push(...(source.warnings?.() ?? []));
     } catch (e) {
       this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;
     }
