@@ -1,11 +1,16 @@
 import { parseLexicon, type Lexicon, type LexiconContext } from './lexicon';
-import { emptyProgress, mergeProgress, parseProgress, serializeProgress, type ProgressState } from './progress-file';
+import { emptyProgress, mergeProgress, parseProgress, serializeProgress, V2_HEADER, type ProgressState } from './progress-file';
 
 export interface ProgressStore {
   /** False when progress only lives in memory and will be lost on reload. */
   readonly persistent: boolean;
   load(): Promise<ProgressState>;
   save(s: ProgressState): Promise<void>;
+  /**
+   * Move progress to source-independent ids (see `migrateToV3`): applied to what is loaded and to what is
+   * stored before a save merges, after which the store writes v3. Without it files are read and written as v2.
+   */
+  setMigration?(fn: (s: ProgressState) => ProgressState): void;
 }
 
 /** Thrown when a lexicon file has a lower revision than the stored one and the downgrade was not confirmed. */
@@ -90,11 +95,17 @@ export class MemoryStore implements Store {
   async remove(sourceId: string) {
     return this.lexicons.delete(sourceId);
   }
+  private migrate: ((s: ProgressState) => ProgressState) | null = null;
+  setMigration(fn: (s: ProgressState) => ProgressState): void {
+    this.migrate = fn;
+  }
   async load(): Promise<ProgressState> {
-    return this.text ? parseProgress(this.text).state : emptyProgress();
+    if (!this.text) return emptyProgress();
+    const state = parseProgress(this.text).state;
+    return this.migrate ? this.migrate(state) : state;
   }
   async save(s: ProgressState): Promise<void> {
-    this.text = serializeProgress(s);
+    this.text = this.migrate ? serializeProgress(this.migrate(s), 3) : serializeProgress(s);
   }
 }
 
@@ -103,6 +114,7 @@ const KV = 'kv';
 const LEX = 'lexicons';
 const DB_VERSION = 2;
 const KEY = 'progress';
+const V2_BACKUP = 'progress.v2-backup';
 
 const done = <T>(req: IDBRequest<T>) =>
   new Promise<T>((res, rej) => {
@@ -213,15 +225,26 @@ export class IndexedDbStore implements Store {
     await done(this.db.transaction(KV, 'readwrite').objectStore(KV).put(text, key));
   }
 
+  private migrate: ((s: ProgressState) => ProgressState) | null = null;
+  setMigration(fn: (s: ProgressState) => ProgressState): void {
+    this.migrate = fn;
+  }
+
   async load(): Promise<ProgressState> {
     const text = await this.readRaw(KEY);
     if (!text) return emptyProgress();
+    let state: ProgressState;
     try {
-      return parseProgress(text).state;
+      state = parseProgress(text).state;
     } catch {
       await this.writeRaw(`${KEY}.corrupt`, text);
       return emptyProgress();
     }
+    if (!this.migrate) return state;
+    state = this.migrate(state);
+    // A v2 file is rewritten as v3 right away (save keeps the old text as a backup, once).
+    if (text.startsWith(V2_HEADER)) await this.save(state);
+    return state;
   }
   /**
    * Merge into what is stored, in one transaction, so a second tab holding stale state
@@ -238,15 +261,23 @@ export class IndexedDbStore implements Store {
     const get = os.get(KEY);
     get.onsuccess = () => {
       const stored = get.result as string | undefined;
-      let next = s;
+      const migrate = this.migrate;
+      let next = migrate ? migrate(s) : s;
       if (stored) {
         try {
-          next = mergeProgress(parseProgress(stored).state, s);
+          const old = parseProgress(stored).state;
+          next = mergeProgress(migrate ? migrate(old) : old, next);
+          if (migrate && stored.startsWith(V2_HEADER)) {
+            const backup = os.get(V2_BACKUP);
+            backup.onsuccess = () => {
+              if (backup.result === undefined) os.put(stored, V2_BACKUP);
+            };
+          }
         } catch {
           os.put(stored, `${KEY}.corrupt`);
         }
       }
-      os.put(serializeProgress(next), KEY);
+      os.put(migrate ? serializeProgress(next, 3) : serializeProgress(next), KEY);
     };
     await finished;
   }
