@@ -63,6 +63,13 @@ describe('conjugationItems', () => {
     expect(leftOut[2]!.reason).toMatch(/requires/);
     expect(leftOut[3]!.reason).toContain('u-verbz');
   });
+  test('a later source cannot change the group or the meaning of a word the first source describes', () => {
+    const a = lex('aaa', [verb('jm1', ['v1'], { glosses: ['to eat'] })]);
+    const b = lex('bbb', [verb('jm1', ['v5u'], { glosses: ['to devour'] })]);
+    const { items, leftOut } = conjugationItems(buildIndex([a, b]), SECTIONS);
+    expect(leftOut).toEqual([]);
+    expect(items).toMatchObject([{ id: 'jm1', group: 'ru', meaning: 'to eat' }]);
+  });
   test('a word shared by two sources is one item built from the first', () => {
     const a = lex('aaa', [verb('jm1', ['v1'], { reading: 'あああ' })]);
     const b = lex('bbb', [verb('jm1', ['v1'], { reading: 'いいい' })]);

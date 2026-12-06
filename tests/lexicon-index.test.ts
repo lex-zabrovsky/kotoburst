@@ -24,6 +24,14 @@ describe('buildIndex: ids and values', () => {
     expect(idx.all('jm1', 'gloss')).toEqual(['one', 'uno']);
     expect(idx.sources).toEqual(['aaa', 'bbb']);
   });
+  test('first() returns what the earliest source that states the predicate says, not the union', () => {
+    const a = lex('aaa', [word('jm1', 'あ', 'one')]);
+    const b = lex('bbb', [word('jm1', 'あ', 'uno', { tags: [{ t: 'pos:v5u', src: 'bbb' }] })]);
+    const idx = buildIndex([a, b]);
+    expect(idx.first('jm1', 'gloss')).toEqual(['one']);
+    expect(idx.first('jm1', 'tag')).toEqual(['pos:v5u']); // aaa has none, so bbb is the first to say
+    expect(idx.first('jm1', 'nope')).toEqual([]);
+  });
   test('withTag and kind lookups, and the legacy map', () => {
     const idx = buildIndex([fixture('core-verbs')]);
     expect(idx.withTag('pos:v1').length).toBeGreaterThan(0);

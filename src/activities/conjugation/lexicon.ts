@@ -28,7 +28,7 @@ export function conjugationItems(index: LexiconIndex, sections: readonly string[
   const items: Item[] = [];
   const leftOut: LeftOut[] = [];
   for (const id of index.ids('word')) {
-    const pos = index.all(id, 'tag').map(String).filter((t) => t.startsWith('pos:')).map((t) => t.slice(4));
+    const pos = index.first(id, 'tag').map(String).filter((t) => t.startsWith('pos:')).map((t) => t.slice(4));
     const group = groupFromPos(pos);
     const requires = index.value(id, `requires.${ACTIVITY}`);
     if (group === undefined) leftOut.push({ id, reason: 'no verb group in its pos tags' });
@@ -40,7 +40,7 @@ export function conjugationItems(index: LexiconIndex, sections: readonly string[
         id,
         reading: String(index.value(id, 'reading')),
         kanji: String(index.value(id, 'written') ?? ''),
-        meaning: index.all(id, 'gloss').slice(0, 2).join(', '),
+        meaning: index.first(id, 'gloss').slice(0, 2).join(', '),
         group,
         requires,
       });

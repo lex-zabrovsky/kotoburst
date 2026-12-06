@@ -24,6 +24,8 @@ export interface LexiconIndex {
   value(id: string, pred: string): QuadObject | undefined;
   /** Union over all sources, without duplicates. */
   all(id: string, pred: string): QuadObject[];
+  /** What the earliest source that states `pred` for `id` says; later sources add nothing (L3 adds tag precedence). */
+  first(id: string, pred: string): QuadObject[];
   withTag(tag: string): string[];
   linksFrom(type: string, id: string): string[];
   linksTo(type: string, id: string): string[];
@@ -38,6 +40,7 @@ const same = (a: QuadObject, b: QuadObject) => a === b || JSON.stringify(a) === 
 
 export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
   const quads = new Map<string, Quad[]>();
+  const lexOf = new WeakMap<Quad, number>();
   const kinds = new Map<string, Kind>();
   const order: Record<Kind, string[]> = { word: [], kanji: [], sentence: [], media: [] };
   const ordered = new Set<string>();
@@ -45,12 +48,13 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
   const tagged = new Set<string>();
   const legacy = new Map<string, string>();
 
-  for (const lex of lexicons) {
+  for (const [li, lex] of lexicons.entries()) {
     const rank = new Map<string, number>();
     const own: { id: string; kind: Kind }[] = [];
     for (const q of toQuads(lex)) {
       if (LINK_TYPES.has(q.p)) continue;
       push(quads, q.s, q);
+      lexOf.set(q, li);
       if (q.p === 'kind') {
         own.push({ id: q.s, kind: q.o as Kind });
         if (!kinds.has(q.s)) kinds.set(q.s, q.o as Kind);
@@ -110,6 +114,10 @@ export function buildIndex(lexicons: readonly Lexicon[]): LexiconIndex {
       const out: QuadObject[] = [];
       for (const q of quads.get(id) ?? []) if (q.p === pred && !out.some((o) => same(o, q.o))) out.push(q.o);
       return out;
+    },
+    first: (id, pred) => {
+      const stated = (quads.get(id) ?? []).filter((q) => q.p === pred);
+      return stated.filter((q) => lexOf.get(q) === lexOf.get(stated[0]!)).map((q) => q.o);
     },
     withTag: (tag) => [...(tags.get(tag) ?? [])],
     linksFrom: (type, id) => [...(from.get(`${type}\u0000${id}`) ?? [])],
