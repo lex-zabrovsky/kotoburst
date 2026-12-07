@@ -439,6 +439,22 @@ class BuildLexicon(unittest.TestCase):
         ids = [e['id'] for sec in ('words', 'sentences', 'media') for e in self.lex[sec]]
         self.assertEqual(len(ids), len(set(ids)))
 
+    def test_alt_follows_jmdicts_restrictions_search_only_forms_and_kana_only_readings(self):
+        notes = [n(20, '私', 'わたし', 'I'), n(21, 'ありがとう', 'ありがとう', 'thanks')]
+        lex, report = build(notes)
+        words = {w['id']: w for w in lex['words']}
+        # わし belongs to 儂 only, ワタシ is the word's own reading in katakana, ﾜﾀｼ is search-only
+        self.assertEqual(words['jm9000004']['alt'], [{'written': '儂', 'reading': 'わたし'}, {'written': '儂', 'reading': 'わし'}])
+        self.assertEqual(words['jm9000005']['alt'], [{'written': '有難う', 'reading': 'ありがとう'}, {'reading': 'ありがと'}])
+        self.assertEqual(report['alt_skipped'], [])
+
+    def test_alt_cut_at_16_is_listed(self):
+        jm = mini_jm((5, [(f'漢{i}', 'かん') for i in range(18)], [['x']]))
+        notes = [n(7, '漢0', 'かん', 'x')]
+        lex, report = bd.build_lexicon(bd.match_notes(notes, jm, {}, set()), {'notes': notes, 'media': {}, 'version': 'x'}, jm, 1)
+        self.assertEqual(len(lex['words'][0]['alt']), 16)
+        self.assertEqual(report['truncated'], [{'word': 'jm5', 'field': 'alt', 'note': 7}])
+
     def test_a_spelling_the_lexicon_cannot_hold_stays_out_of_alt_and_is_listed(self):
         jm = mini_jm((5, [('死ぬ', 'しぬ'), ('死ぬ', 'ﾀﾋぬ'), ('死ぬ', 'すご〜い'), ('死ぬ', 'しぬる')], [['to die']]))
         notes = [n(1, '死ぬ', 'しぬ', 'to die')]
@@ -663,7 +679,7 @@ class ReadJmdict(unittest.TestCase):
         self.jm = bd.read_jmdict(JMDICT)
 
     def test_every_entry_is_kept_with_its_forms_and_senses(self):
-        self.assertEqual(len(self.jm['entries']), 8)
+        self.assertEqual(len(self.jm['entries']), 10)
         e = self.jm['entries'][1358280]
         self.assertEqual((e['kebs'], e['rebs']), (['食べる'], ['たべる']))
         self.assertEqual(e['senses'], [{'pos': ['v1'], 'glosses': ['to eat', 'to live on (e.g. a salary)']}])

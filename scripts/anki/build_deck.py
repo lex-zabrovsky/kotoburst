@@ -251,11 +251,21 @@ def _entry(elem):
     for sense in elem.findall('sense'):
         pos = [p.text for p in sense.findall('pos')] or pos  # a sense with no pos has the previous sense's
         senses.append({'pos': list(pos), 'glosses': [g.text for g in sense.findall('gloss') if g.text]})
+    reb_info = {
+        r.findtext('reb'): {
+            'restr': [x.text for x in r.findall('re_restr')],
+            'nokanji': r.find('re_nokanji') is not None,
+            'search_only': any(x.text == 'sk' for x in r.findall('re_inf')),
+        }
+        for r in elem.findall('r_ele')
+    }
     return {
         'kebs': [k.text for k in elem.findall('k_ele/keb')],
         'rebs': [r.text for r in elem.findall('r_ele/reb')],
         'senses': senses,
         'pri': pri,
+        'reb_info': reb_info,  # per reading: the spellings it is restricted to, kana-only, search-only
+        'sk_kebs': [k.findtext('keb') for k in elem.findall('k_ele') if any(x.text == 'sK' for x in k.findall('ke_inf'))],
     }
 
 
@@ -497,21 +507,39 @@ def _word_furigana(note, word, reading, report):
     return segments
 
 
-def _alt(entry, word, reading, wid, report):
-    """The entry's other spellings and readings, up to MAX_ALT, as `{written?, reading}`.
+def _alt(entry, word, reading, wid, note_id, report):
+    """The entry's other spellings and readings as `{written?, reading}`, at most MAX_ALT.
 
-    A form the lexicon cannot hold (half-width kana, a wave dash, an over-long spelling: JMdict keeps
-    search-only forms like these) stays out and is listed."""
-    used = {(word if KANJI_RE.search(word) else None, part) for part in reading.split('・')}
+    Only pairs JMdict allows: a reading restricted to some spellings (`re_restr`) is paired with those only, a
+    kana-only reading (`re_nokanji`) stands alone, search-only forms (`sk`, `sK`) are not spellings. A pair equal
+    to the word's own after folding katakana is left out. A form the lexicon cannot hold (half-width kana, a wave
+    dash, an over-long spelling) is listed under `alt_skipped`, and a cut at MAX_ALT under `truncated`."""
+    info, search_only_kebs = entry.get('reb_info', {}), set(entry.get('sk_kebs', []))
+    kebs = [k for k in entry['kebs'] if k not in search_only_kebs]
+    seen = {(fold(word) if KANJI_RE.search(word) else '', fold(part)) for part in reading.split('・')}
     pairs = []
-    for keb in entry['kebs'] or [None]:
-        for reb in entry['rebs']:
-            if (keb, reb) in used:
-                continue
-            if not KANA_RE.fullmatch(reb) or len(keb or '') > MAX_FORM:
-                report['alt_skipped'].append({'word': wid, 'written': keb, 'reading': reb} if keb else {'word': wid, 'reading': reb})
-                continue
-            pairs.append({'written': keb, 'reading': reb} if keb else {'reading': reb})
+
+    def offer(written, reb):
+        key = (fold(written or ''), fold(reb))
+        if key in seen:
+            return
+        seen.add(key)
+        if not KANA_RE.fullmatch(reb) or len(written or '') > MAX_FORM:
+            report['alt_skipped'].append({'word': wid, 'written': written, 'reading': reb} if written else {'word': wid, 'reading': reb})
+        else:
+            pairs.append({'written': written, 'reading': reb} if written else {'reading': reb})
+
+    readings = [r for r in entry['rebs'] if not info.get(r, {}).get('search_only')]
+    for keb in kebs:
+        for reb in readings:
+            i = info.get(reb, {})
+            if not i.get('nokanji') and (not i.get('restr') or keb in i['restr']):
+                offer(keb, reb)
+    for reb in readings:
+        if info.get(reb, {}).get('nokanji') or not kebs:
+            offer(None, reb)
+    if len(pairs) > MAX_ALT:
+        report['truncated'].append({'word': wid, 'field': 'alt', 'note': note_id})
     return pairs[:MAX_ALT]
 
 
@@ -541,7 +569,7 @@ def _jmdict_word(wid, members, jm, report):
         segments = _word_furigana(note, word, reading, report)
         if segments:
             out['furigana'] = segments
-    alt = _alt(entry, word, reading, wid, report)
+    alt = _alt(entry, word, reading, wid, note['id'], report)
     if alt:
         out['alt'] = alt
     out['glosses'] = glosses

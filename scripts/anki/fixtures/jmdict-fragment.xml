@@ -9,6 +9,8 @@
 <!ENTITY n "noun (common) (futsuumeishi)">
 <!ENTITY pn "pronoun">
 <!ENTITY uk "word usually written using kana alone">
+<!ENTITY sk "search-only kana form">
+<!ENTITY sK "search-only kanji form">
 ]>
 <JMdict>
 <!-- JMdict created: 2026-12-06 -->
@@ -136,6 +138,50 @@
 <pos>&v5r;</pos>
 <gloss>to need</gloss>
 <gloss>to be required</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000004</ent_seq>
+<k_ele>
+<keb>私</keb>
+</k_ele>
+<k_ele>
+<keb>儂</keb>
+</k_ele>
+<r_ele>
+<reb>わたし</reb>
+</r_ele>
+<r_ele>
+<reb>ワタシ</reb>
+</r_ele>
+<r_ele>
+<reb>わし</reb>
+<re_restr>儂</re_restr>
+</r_ele>
+<r_ele>
+<reb>ﾜﾀｼ</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<sense>
+<pos>&pn;</pos>
+<gloss>I</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000005</ent_seq>
+<k_ele>
+<keb>有難う</keb>
+</k_ele>
+<r_ele>
+<reb>ありがとう</reb>
+</r_ele>
+<r_ele>
+<reb>ありがと</reb>
+<re_nokanji/>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>thanks</gloss>
 </sense>
 </entry>
 </JMdict>
