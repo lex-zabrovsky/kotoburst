@@ -27,7 +27,7 @@ const fail = (m: string): never => {
   throw new BundleError(`media bundle: ${m}`);
 };
 
-async function slice(blob: Blob, start: number, end: number): Promise<Uint8Array> {
+async function slice(blob: Blob, start: number, end: number): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(await blob.slice(start, end).arrayBuffer());
 }
 
@@ -98,7 +98,7 @@ export async function openBundle(blob: Blob): Promise<Map<string, BundleEntry>> 
   return entries;
 }
 
-export async function readMember(blob: Blob, e: BundleEntry): Promise<Uint8Array> {
+export async function readMember(blob: Blob, e: BundleEntry): Promise<Uint8Array<ArrayBuffer>> {
   const data = await slice(blob, e.offset, e.offset + e.size);
   if (data.length !== e.size) fail(`"${e.name}" is cut short`);
   return data;
