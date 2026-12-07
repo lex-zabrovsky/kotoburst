@@ -11,12 +11,14 @@ import tempfile
 import time
 import sys
 import unittest
+import unittest.mock
 import zipfile
 from compression import zstd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JMDICT = os.path.join(HERE, 'fixtures', 'jmdict-fragment.xml')
 SAMPLE = os.path.join(HERE, '..', '..', 'tests', 'fixtures', 'anki', 'kaishi-sample.json')
+SAMPLE_MEDIA = os.path.join(HERE, '..', '..', 'tests', 'fixtures', 'anki', 'kaishi-media-sample.zip')
 
 
 def load():
@@ -403,13 +405,16 @@ class MatchNotes(unittest.TestCase):
 
 
 SHA = lambda c: c * 40
-MEDIA = {
-    '食べる.mp3': {'size': 100, 'sha1': SHA('a')},
-    's1.mp3': {'size': 200, 'sha1': SHA('b')},
-    'eat.webp': {'size': 300, 'sha1': SHA('c')},
-    'big.png': {'size': 6_000_000, 'sha1': SHA('d')},
-    'anim.gif': {'size': 10, 'sha1': SHA('e')},
+FILES = {  # the sample deck's usable media, as invented bytes
+    '食べる.mp3': fake_file('audio/mpeg', 100, b'word'),
+    's1.mp3': fake_file('audio/mpeg', 200, b'sentence'),
+    'eat.webp': fake_file('image/webp', 300, b'picture'),
 }
+MEDIA = {name: {'size': len(data), 'sha1': hashlib.sha1(data).hexdigest()} for name, data in FILES.items()}
+MEDIA['big.png'] = {'size': 6_000_000, 'sha1': SHA('d')}  # declared only: refused by size before it is read
+MEDIA['anim.gif'] = {'size': 10, 'sha1': SHA('e')}
+ID = {name: 'kaishi-' + ('a' if name.endswith('.mp3') else 'p') + m['sha1'][:16] for name, m in MEDIA.items()}
+FILE_OF = {name: ('audio/' if name.endswith('.mp3') else 'img/') + m['sha1'][:16] + '.' + name.rsplit('.', 1)[1] for name, m in MEDIA.items()}
 
 
 def n(nid, word, reading, meaning, **more):
@@ -512,11 +517,11 @@ class BuildLexicon(unittest.TestCase):
 
     def test_shared_audio_is_one_entity_with_two_links_and_skipped_media_have_no_link(self):
         media = {m['id']: m for m in self.lex['media']}
-        self.assertEqual(sorted(media), ['kaishi-aaaaaaaaaaaaaaaaa', 'kaishi-abbbbbbbbbbbbbbbb', 'kaishi-pcccccccccccccccc'])
+        self.assertEqual(sorted(media), sorted(ID[n] for n in FILES))
         audio_links = [l for l in self.lex['links'] if l['type'] == 'sentence-audio']
-        self.assertEqual([(l['from'], l['to']) for l in audio_links], [('kaishi-s101', 'kaishi-abbbbbbbbbbbbbbbb'), ('kaishi-s103', 'kaishi-abbbbbbbbbbbbbbbb')])
-        self.assertIn({'type': 'word-audio', 'from': 'jm1358280', 'to': 'kaishi-aaaaaaaaaaaaaaaaa'}, self.lex['links'])
-        self.assertIn({'type': 'word-image', 'from': 'jm1358280', 'to': 'kaishi-pcccccccccccccccc'}, self.lex['links'])
+        self.assertEqual([(l['from'], l['to']) for l in audio_links], [('kaishi-s101', ID['s1.mp3']), ('kaishi-s103', ID['s1.mp3'])])
+        self.assertIn({'type': 'word-audio', 'from': 'jm1358280', 'to': ID['食べる.mp3']}, self.lex['links'])
+        self.assertIn({'type': 'word-image', 'from': 'jm1358280', 'to': ID['eat.webp']}, self.lex['links'])
         skipped = {(m['note'], m['name']): m['reason'] for m in self.report['media_skipped']}
         self.assertEqual(sorted(skipped), [(108, 'anim.gif'), (108, 'big.png'), (108, 'nowhere.png')])
         self.assertTrue(all(l['to'] in media or l['to'].startswith('jm') or l['to'].startswith('kaishi-s') for l in self.lex['links']))
@@ -593,11 +598,13 @@ class BuildLexicon(unittest.TestCase):
             build([n(7, 'ほげ', 'ほげ', 'x' * 201)])
 
 
-def synthetic_apkg(path):
-    """The sample deck: a welcome note with a version, then NOTES, due in list order."""
+def synthetic_apkg(path, bad=None):
+    """The sample deck: a welcome note with a version, then NOTES, due in list order. `bad` names a file
+    whose SHA-1 in the media map is wrong."""
     welcome = {'id': 1, 'due': 0, 'fields': {'Word': 'Welcome to Kaishi 1.5k! (version 9.9.9)<br>', 'Sentence': 'Hello'}}
     notes = [welcome] + [{'id': x['id'], 'due': i + 1, 'fields': x['fields']} for i, x in enumerate(NOTES[1:])]
-    make_apkg(path, notes, [(name, m['size'], m['sha1']) for name, m in MEDIA.items()])
+    entries = [(name, m['size'], SHA('f') if name == bad else m['sha1']) for name, m in MEDIA.items()]
+    make_apkg(path, notes, entries, members={i: FILES[name] for i, name in enumerate(MEDIA) if name in FILES})
 
 
 class Main(Base):
@@ -608,6 +615,7 @@ class Main(Base):
         synthetic_apkg(self.apkg)
         self.out = os.path.join(self.dir, 'out', 'kaishi.json')
         self.report = os.path.join(self.dir, 'out', 'report.json')
+        self.bundle = os.path.join(self.dir, 'out', 'media.zip')
         os.makedirs(os.path.dirname(self.out))
         self.overrides = os.path.join(self.dir, 'overrides.json')
         with open(self.overrides, 'w') as f:
@@ -679,6 +687,65 @@ class Main(Base):
     def test_the_output_is_the_committed_sample(self):
         self.assertEqual(self.run_main(), 0)
         self.assertEqual(self.read(self.out), self.read(SAMPLE))
+
+    def test_bundle_members_are_named_by_file_in_lexicon_order(self):
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0, self.stderr)
+        lex = json.loads(self.read(self.out))
+        with zipfile.ZipFile(self.bundle) as z:
+            self.assertEqual(z.namelist(), [m['file'] for m in lex['media']])
+            self.assertTrue(all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist()))
+            self.assertTrue(all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in z.infolist()))
+            self.assertEqual({n: z.read(FILE_OF[n]) for n in FILES}, FILES)
+
+    def test_shared_audio_is_one_member(self):
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0)
+        with zipfile.ZipFile(self.bundle) as z:
+            self.assertEqual(sorted(z.namelist()), sorted(FILE_OF[n] for n in FILES))
+
+    def test_a_failing_member_is_skipped_listed_and_unlinked(self):
+        synthetic_apkg(self.apkg, bad='食べる.mp3')
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0, self.stderr)
+        lex, report = json.loads(self.read(self.out)), json.loads(self.read(self.report))
+        ids = {m['id'] for m in lex['media']}
+        self.assertEqual(ids, {ID['s1.mp3'], ID['eat.webp']})
+        self.assertTrue(all(l['to'] in ids or not l['to'].startswith('kaishi-a') and not l['to'].startswith('kaishi-p') for l in lex['links']))
+        skipped = [m for m in report['media_skipped'] if m['name'] == '食べる.mp3']
+        self.assertEqual(len(skipped), 1)
+        self.assertIn('SHA-1', skipped[0]['reason'])
+        with zipfile.ZipFile(self.bundle) as z:
+            self.assertEqual(sorted(z.namelist()), sorted([FILE_OF['s1.mp3'], FILE_OF['eat.webp']]))
+
+    def test_the_bundle_is_deterministic(self):
+        other = os.path.join(self.dir, 'out', 'again.zip')
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0)
+        self.assertEqual(self.run_main('--media-out', other), 0)
+        self.assertEqual(self.read(self.bundle), self.read(other))
+
+    def test_a_run_that_fails_leaves_no_bundle_and_no_temp_file(self):
+        self.assertEqual(self.run_main('--media-out', self.bundle, '--revision', '0'), 1)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+        with unittest.mock.patch.object(bd, '_write_pair', side_effect=OSError('disk full')):  # fails with the bundle written
+            self.assertEqual(self.run_main('--media-out', self.bundle), 1)
+        self.assertIn('disk full', self.stderr)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+
+    def test_media_out_inside_an_input_directory_or_equal_to_another_output_is_refused(self):
+        inside = os.path.join(os.path.dirname(JMDICT), 'should-not-exist.zip')
+        self.addCleanup(lambda: os.path.exists(inside) and os.remove(inside))
+        for path in (inside, os.path.join(self.dir, 'deck', 'x.zip'), self.out, self.report):
+            self.assertEqual(self.run_main('--media-out', path), 1, path)
+            self.assertIn('--media-out', self.stderr)
+        self.assertFalse(os.path.exists(inside))
+
+    def test_without_media_out_the_lexicon_is_the_same_when_every_file_passes(self):
+        self.assertEqual(self.run_main(), 0)
+        plain = self.read(self.out)
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0)
+        self.assertEqual(self.read(self.out), plain)
+
+    def test_the_committed_bundle_is_the_script_output(self):
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0)
+        self.assertEqual(self.read(self.bundle), self.read(SAMPLE_MEDIA))
 
 
 class ParseFurigana(unittest.TestCase):
@@ -867,7 +934,7 @@ class ReadJmdict(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--write-sample']:  # regenerate tests/fixtures/anki/kaishi-sample.json
+    if sys.argv[1:2] == ['--write-sample']:  # regenerate tests/fixtures/anki/kaishi-sample.json [and kaishi-media-sample.zip]
         work = tempfile.mkdtemp()
         os.makedirs(os.path.join(work, 'deck'))
         synthetic_apkg(os.path.join(work, 'deck', 'deck.apkg'))
@@ -877,7 +944,7 @@ if __name__ == '__main__':
             json.dump({'words': [{'id': 'jm9000002'}]}, f)
         code = bd.main(['--apkg', os.path.join(work, 'deck', 'deck.apkg'), '--jmdict', JMDICT, '--out', sys.argv[2], '--report',
                         os.path.join(work, 'report.json'), '--overrides', os.path.join(work, 'overrides.json'),
-                        '--core', os.path.join(work, 'core.json')])
+                        '--core', os.path.join(work, 'core.json'), *(['--media-out', sys.argv[3]] if len(sys.argv) > 3 else [])])
         shutil.rmtree(work, ignore_errors=True)
         sys.exit(code)
     unittest.main()

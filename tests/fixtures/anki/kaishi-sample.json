@@ -285,24 +285,24 @@
   ],
   "media": [
     {
-      "id": "kaishi-abbbbbbbbbbbbbbbb",
+      "id": "kaishi-a12a8159a8f230039",
       "kind": "audio",
       "mime": "audio/mpeg",
-      "file": "audio/bbbbbbbbbbbbbbbb.mp3",
+      "file": "audio/12a8159a8f230039.mp3",
       "bytes": 200
     },
     {
-      "id": "kaishi-aaaaaaaaaaaaaaaaa",
+      "id": "kaishi-a5fed971d9bf3c799",
       "kind": "audio",
       "mime": "audio/mpeg",
-      "file": "audio/aaaaaaaaaaaaaaaa.mp3",
+      "file": "audio/5fed971d9bf3c799.mp3",
       "bytes": 100
     },
     {
-      "id": "kaishi-pcccccccccccccccc",
+      "id": "kaishi-p384d0cf53d5d23c8",
       "kind": "image",
       "mime": "image/webp",
-      "file": "img/cccccccccccccccc.webp",
+      "file": "img/384d0cf53d5d23c8.webp",
       "bytes": 300
     }
   ],
@@ -315,17 +315,17 @@
     {
       "type": "sentence-audio",
       "from": "kaishi-s101",
-      "to": "kaishi-abbbbbbbbbbbbbbbb"
+      "to": "kaishi-a12a8159a8f230039"
     },
     {
       "type": "word-audio",
       "from": "jm1358280",
-      "to": "kaishi-aaaaaaaaaaaaaaaaa"
+      "to": "kaishi-a5fed971d9bf3c799"
     },
     {
       "type": "word-image",
       "from": "jm1358280",
-      "to": "kaishi-pcccccccccccccccc"
+      "to": "kaishi-p384d0cf53d5d23c8"
     },
     {
       "type": "word-sentence",
@@ -340,7 +340,7 @@
     {
       "type": "sentence-audio",
       "from": "kaishi-s103",
-      "to": "kaishi-abbbbbbbbbbbbbbbb"
+      "to": "kaishi-a12a8159a8f230039"
     },
     {
       "type": "word-sentence",

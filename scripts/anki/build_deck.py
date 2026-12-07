@@ -498,8 +498,53 @@ def media_refs(field):
     return list(dict.fromkeys(names))
 
 
-def media_entity(name, deck_media):
-    """(entity, None) for a file the lexicon can declare, else (None, the reason it is left out)."""
+class MediaBundle:
+    """The verified media files of a deck, written as a store-only zip named by each entity's `file`.
+
+    Members are added in the order the lexicon first declares them, with a fixed timestamp, so the same deck
+    gives the same bytes. The zip is written to a temp file beside `out_path`; `close()` returns its path."""
+
+    def __init__(self, apkg_path, out_path):
+        self.src = zipfile.ZipFile(apkg_path)
+        fd, self.tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(out_path)), prefix='.build-deck-', suffix='.tmp')
+        self.fh = os.fdopen(fd, 'wb')
+        self.dst = zipfile.ZipFile(self.fh, 'w', zipfile.ZIP_STORED)
+        self.results = {}  # file -> None (in the bundle) or the reason it is not
+        self.files = self.bytes = 0
+
+    def add(self, entity, name, info):
+        """None when the entity's file is in the bundle, else the reason it is left out."""
+        file = entity['file']
+        if file not in self.results:
+            try:
+                data = read_media_file(self.src, name, info)
+            except ValueError as e:
+                self.results[file] = str(e)
+            else:
+                member = zipfile.ZipInfo(file, (1980, 1, 1, 0, 0, 0))
+                member.compress_type, member.create_system, member.external_attr = zipfile.ZIP_STORED, 3, 0o644 << 16
+                self.dst.writestr(member, data)
+                self.results[file] = None
+                self.files += 1
+                self.bytes += len(data)
+        return self.results[file]
+
+    def close(self):
+        self.src.close()
+        self.dst.close()
+        self.fh.close()
+        return self.tmp
+
+    def abort(self):
+        self.close()
+        if os.path.exists(self.tmp):
+            os.remove(self.tmp)
+
+
+def media_entity(name, deck_media, bundle=None):
+    """(entity, None) for a file the lexicon can declare, else (None, the reason it is left out).
+
+    With a `bundle`, the file must also pass `read_media_file` and is added to the bundle."""
     info = deck_media.get(name)
     if info is None:
         return None, 'not in the media map'
@@ -514,13 +559,18 @@ def media_entity(name, deck_media):
         return None, 'no valid SHA-1 in the media map'
     kind, mime, directory = MEDIA_TYPES[ext]
     digest = info['sha1'][:16]
-    return {
+    entity = {
         'id': f'kaishi-{"a" if kind == "audio" else "p"}{digest}',
         'kind': kind,
         'mime': mime,
         'file': f'{directory}/{digest}.{"jpg" if ext == "jpeg" else ext}',
         'bytes': info['size'],
-    }, None
+    }
+    if bundle is not None:
+        why = bundle.add(entity, name, info)
+        if why is not None:
+            return None, why
+    return entity, None
 
 
 def _own_forms(note):
@@ -722,7 +772,7 @@ def build_lexicon(results, deck, jm, revision):
 
     def attach(note, field, kind, source):
         for name in media_refs(note['fields'].get(field, '')):
-            entity, why = media_entity(name, deck['media']) if source else (None, 'no sentence')
+            entity, why = media_entity(name, deck['media'], deck.get('bundle')) if source else (None, 'no sentence')
             if entity is None:
                 report['media_skipped'].append({'note': note['id'], 'field': field, 'name': name, 'reason': why})
                 continue
@@ -800,8 +850,9 @@ def _core_ids(path):
     return {w['id'] for w in words}
 
 
-def _write_pair(files):
-    """Write [(path, dict)] atomically as a pair: every temp file is complete before any is moved into place."""
+def _write_pair(files, bundle=None):
+    """Write [(path, dict)] atomically as a pair: every temp file is complete before any is moved into place.
+    `bundle` is an optional finished (temp path, final path) that is moved with them, all or none."""
     temps = []
     try:
         for path, data in files:
@@ -810,6 +861,8 @@ def _write_pair(files):
             with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
                 f.write('\n')
+        if bundle:
+            temps.append(bundle)
         for tmp, path in temps:
             os.replace(tmp, path)
         temps = []
@@ -828,32 +881,47 @@ def main(argv):
     ap.add_argument('--overrides')
     ap.add_argument('--core', help='core.json: its word ids feed the "a candidate is in core" warning')
     ap.add_argument('--revision', type=int, default=1)
+    ap.add_argument('--media-out', help='write the deck\'s media, each file checked against the media map, as a store-only zip; '
+                    'the lexicon then declares only files the zip holds, so raise --revision when you switch this on or off')
     args = ap.parse_args(argv)
+    bundle, bundle_done = None, False
     try:
         if zstd is None:
             raise ValueError('Python 3.14 or newer is needed (compression.zstd)')
         if args.revision < 1:
             raise ValueError('--revision must be 1 or more')
-        for name in ('out', 'report', 'overrides'):
+        for name in ('out', 'report', 'overrides', 'media_out'):
             path = getattr(args, name)
             if path and any(_inside(path, os.path.dirname(os.path.abspath(i))) for i in (args.apkg, args.jmdict)):
-                raise ValueError(f'--{name} is inside the directory of an input; keep it elsewhere')
-        if os.path.realpath(args.out) == os.path.realpath(args.report):
-            raise ValueError('--out and --report are the same file')
+                raise ValueError(f'--{name.replace("_", "-")} is inside the directory of an input; keep it elsewhere')
+        outputs = [('out', args.out), ('report', args.report)] + ([('media-out', args.media_out)] if args.media_out else [])
+        for i, (a, pa) in enumerate(outputs):
+            for b, pb in outputs[i + 1:]:
+                if os.path.realpath(pa) == os.path.realpath(pb):
+                    raise ValueError(f'--{a} and --{b} are the same file')
         deck = read_deck(args.apkg)
         jm = read_jmdict(args.jmdict)
         overrides = load_overrides(args.overrides, deck['notes'], jm) if args.overrides else {}
         core_ids = _core_ids(args.core) if args.core else set()
-        lexicon, report = build_lexicon(match_notes(deck['notes'], jm, overrides, core_ids), deck, jm, args.revision)
+        matched = match_notes(deck['notes'], jm, overrides, core_ids)
+        if args.media_out:
+            bundle = deck['bundle'] = MediaBundle(args.apkg, args.media_out)
+        lexicon, report = build_lexicon(matched, deck, jm, args.revision)
         report['inputs'] = {'apkg_sha256': _sha256(args.apkg), 'apkg_bytes': os.path.getsize(args.apkg)}
-        _write_pair([(args.out, lexicon), (args.report, report)])
+        _write_pair([(args.out, lexicon), (args.report, report)], (bundle.close(), args.media_out) if bundle else None)
+        bundle_done = True
     except (ValueError, OSError, json.JSONDecodeError, ET.ParseError, sqlite3.Error, zipfile.BadZipFile) as e:
         print(f'build_deck: {e}', file=sys.stderr)
         return 1
+    finally:
+        if bundle is not None and not bundle_done:
+            bundle.abort()
     c = report['counts']
     print(f'build_deck: {c["notes"]} notes: {c["matched"]} matched, {c["meaning"]} by meaning, {c["override"]} by override, '
           f'{c["own"]} own words, {c["ignored"]} ignored; {c["merged"]} merged words; {c["words"]} words, {c["sentences"]} sentences, '
           f'{c["media"]} media ({c["media_skipped"]} skipped), {c["links"]} links')
+    if bundle:
+        print(f'build_deck: media bundle: {bundle.files} files, {bundle.bytes} bytes')
     return 0
 
 

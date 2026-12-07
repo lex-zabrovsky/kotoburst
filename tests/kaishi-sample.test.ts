@@ -23,7 +23,10 @@ describe('the Anki import sample', () => {
     expect(index.unresolved).toEqual([]);
     expect(index.sources).toEqual(['core', 'kanji', 'kaishi']);
     expect(index.linksFrom('word-sentence', 'jm1591110')).toEqual(['kaishi-s102', 'kaishi-s103']);
-    expect(index.linksTo('sentence-audio', 'kaishi-abbbbbbbbbbbbbbbb')).toEqual(['kaishi-s101', 'kaishi-s103']);
+    // The two sentences share one audio file; its id is derived from the invented bytes' SHA-1.
+    const [audio] = index.linksFrom('sentence-audio', 'kaishi-s101');
+    expect(audio).toMatch(/^kaishi-a[0-9a-f]{16}$/);
+    expect(index.linksTo('sentence-audio', audio!)).toEqual(['kaishi-s101', 'kaishi-s103']);
   });
 
   test('leaves the conjugation deck as it is and reports the imported verbs left out', async () => {
