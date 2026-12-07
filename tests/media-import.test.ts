@@ -2,7 +2,7 @@ import { IDBObjectStore, IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { BundleError } from '../src/core/media-bundle';
 import { IndexedDbStore, MediaSpaceError, openStore } from '../src/core/store';
-import { keys, lexText, mp3, type Made } from './helpers/media';
+import { keys, lexText, mp3, seed, type Made } from './helpers/media';
 import { makeZip } from './helpers/make-zip';
 
 const zipOf = (files: { file: string; data: Uint8Array }[], t = {}) => new Blob([makeZip(files.map((f) => ({ name: f.file, data: f.data })), t)]);
@@ -25,7 +25,7 @@ describe('importMedia', () => {
     const f = files(3);
     const { s } = await setup(f);
     const r = await s.importMedia('demo', zipOf(f), { storage: storage() });
-    expect(r).toEqual({ stored: 3, bytes: 120, missing: 0, rejected: [], ignored: 0, persistence: 'granted' });
+    expect(r).toEqual({ stored: 3, kept: 0, bytes: 120, missing: 0, rejected: [], ignored: 0, persistence: 'granted' });
     for (const m of f) {
       const blob = await s.getMedia('demo', `demo-${m.id}`);
       expect(blob?.type).toBe('audio/mpeg');
@@ -34,15 +34,33 @@ describe('importMedia', () => {
     expect(await s.mediaStatus('demo')).toEqual({ declared: 3, stored: 3, bytes: 120 });
   });
 
-  test('running it again is the same, and completes a partial earlier run', async () => {
+  test('running it again keeps what is stored and completes a partial earlier run', async () => {
     const f = files(4);
     const { s } = await setup(f);
     const first = await s.importMedia('demo', zipOf(f.slice(0, 2)));
-    expect([first.stored, first.missing]).toEqual([2, 2]);
+    expect([first.stored, first.kept, first.missing]).toEqual([2, 0, 2]);
     const second = await s.importMedia('demo', zipOf(f));
-    expect([second.stored, second.missing]).toEqual([4, 0]);
+    expect([second.stored, second.kept, second.missing, second.bytes]).toEqual([2, 2, 0, 80]);
     expect(await s.mediaStatus('demo')).toEqual({ declared: 4, stored: 4, bytes: 160 });
-    expect(await s.importMedia('demo', zipOf(f))).toEqual(second);
+    const third = await s.importMedia('demo', zipOf(f));
+    expect([third.stored, third.kept, third.bytes]).toEqual([0, 4, 0]);
+  });
+
+  test('a second run needs free space only for what is not stored yet', async () => {
+    const f = files(4);
+    const { s } = await setup(f);
+    await s.importMedia('demo', zipOf(f.slice(0, 2)));
+    const run = s.importMedia('demo', zipOf(f), { storage: storage({ usage: 920, quota: 1000 }) }); // 80 free: the two missing files
+    expect((await run).stored).toBe(2);
+  });
+
+  test('a stored file whose size differs from the lexicon is written again', async () => {
+    const [a] = files(1);
+    const { idb, s } = await setup([a!]);
+    await seed(idb, 'demo', [{ ...a!, bytes: 7 }]); // a stale record under the same key
+    const r = await s.importMedia('demo', zipOf([a!]));
+    expect([r.stored, r.kept]).toEqual([1, 0]);
+    expect((await s.getMedia('demo', 'demo-f000'))?.size).toBe(40);
   });
 
   test('missing and ignored files are counted and do not fail the import', async () => {
@@ -143,6 +161,11 @@ describe('importMedia when the browser refuses to store files', () => {
       transaction: () => {
         const t: Record<string, unknown> = { error: null, abort: () => undefined };
         t.objectStore = () => ({
+          openCursor: () => {
+            const rq: Record<string, unknown> = { result: null }; // nothing stored yet
+            queueMicrotask(() => (rq.onsuccess as () => void)());
+            return rq;
+          },
           get: () => {
             const rq: Record<string, unknown> = { result: lexicon };
             queueMicrotask(() => (rq.onsuccess as () => void)());

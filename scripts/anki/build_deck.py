@@ -24,6 +24,7 @@ import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 
 try:
     from compression import zstd
@@ -481,7 +482,10 @@ def read_media_file(z, name, info):
     if ext not in MEDIA_TYPES:
         raise ValueError(f'unsupported type ".{ext}"')
     # zstd can grow incompressible data a little; the cap still stops a member declaring far more than the file.
-    raw = _member(z, str(info['index']), size + size // 128 + 1024)
+    try:
+        raw = _member(z, str(info['index']), size + size // 128 + 1024)
+    except (zipfile.BadZipFile, EOFError, zlib.error) as e:  # the package's own CRC-32 or stream is damaged
+        raise ValueError(f'the member is corrupt ({e})') from None
     data = _unzstd(raw, size, 'the member')
     if len(data) != size:
         raise ValueError(f'the member holds {len(data)} bytes, the media map says {size} (size)')

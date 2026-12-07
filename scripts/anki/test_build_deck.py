@@ -275,6 +275,21 @@ class MediaMembers(Base):
                 bd.read_media_file(z, 'a.mp3', info)
         self.assertIn('no "7" member', str(cm.exception))
 
+    def test_a_member_damaged_in_the_package_is_refused_not_raised(self):
+        data = fake_file('audio/mpeg', 100)
+        z, info, name = self.deck(data)
+        z.close()
+        raw = bytearray(open(self.apkg, 'rb').read())
+        packed = zstd.compress(data)
+        at = bytes(raw).find(packed)
+        self.assertGreater(at, 0)
+        raw[at + len(packed) // 2] ^= 0xFF  # the zip's own CRC-32 no longer matches
+        open(self.apkg, 'wb').write(bytes(raw))
+        with zipfile.ZipFile(self.apkg) as damaged:
+            with self.assertRaises(ValueError) as cm:
+                bd.read_media_file(damaged, name, info)
+        self.assertIn('corrupt', str(cm.exception))
+
     def test_a_wrong_size_is_refused(self):
         self.refused('size', fake_file('audio/mpeg', 100), size=101)
 
@@ -736,6 +751,18 @@ class Main(Base):
             self.assertEqual(self.run_main('--media-out', path), 1, path)
             self.assertIn('--media-out', self.stderr)
         self.assertFalse(os.path.exists(inside))
+
+    def test_a_damaged_member_is_skipped_and_listed_not_a_failed_run(self):
+        raw = bytearray(self.read(self.apkg))
+        packed = zstd.compress(FILES['s1.mp3'])
+        raw[bytes(raw).find(packed) + len(packed) // 2] ^= 0xFF
+        with open(self.apkg, 'wb') as f:
+            f.write(raw)
+        self.assertEqual(self.run_main('--media-out', self.bundle), 0, self.stderr)
+        report = json.loads(self.read(self.report))
+        self.assertTrue(any(m['name'] == 's1.mp3' and 'corrupt' in m['reason'] for m in report['media_skipped']))
+        with zipfile.ZipFile(self.bundle) as z:
+            self.assertNotIn(FILE_OF['s1.mp3'], z.namelist())
 
     def test_without_media_out_the_lexicon_is_the_same_when_every_file_passes(self):
         self.assertEqual(self.run_main(), 0)

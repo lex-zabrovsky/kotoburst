@@ -61,6 +61,8 @@ export interface MediaImportResult {
   /** Files written by this run, and their bytes. */
   stored: number;
   bytes: number;
+  /** Files already stored with the declared `file` and size, left as they are (and not counted against the free space). */
+  kept: number;
   /** Declared files the bundle does not hold. */
   missing: number;
   /** Files in the bundle that failed their checks, with the check that failed (or why they could not be read). */
@@ -328,10 +330,16 @@ export class IndexedDbStore implements Store {
     if (!rec) throw new Error(`source "${sourceId}" has no stored lexicon: add the lexicon before its media`);
     const declared = parseLexicon(rec.text).media;
     const entries = await openBundle(bundle); // a refused bundle throws here, before anything is written
-    const todo = declared.filter((m) => entries.has(m.file));
+    const inBundle = declared.filter((m) => entries.has(m.file));
+    const have = await this.storedMedia(sourceId);
+    const isKept = (m: LexMedia) => {
+      const h = have.get(`${sourceId}/${m.id}`);
+      return h !== undefined && h.file === m.file && h.bytes === m.bytes;
+    };
+    const todo = inBundle.filter((m) => !isKept(m));
     const result: MediaImportResult = {
-      stored: 0, bytes: 0, missing: declared.length - todo.length, rejected: [],
-      ignored: entries.size - new Set(todo.map((m) => m.file)).size, persistence: 'unsupported',
+      stored: 0, kept: inBundle.length - todo.length, bytes: 0, missing: declared.length - inBundle.length, rejected: [],
+      ignored: entries.size - new Set(inBundle.map((m) => m.file)).size, persistence: 'unsupported',
     };
     const storage = o.storage;
     if (storage?.persist) result.persistence = (await storage.persist()) ? 'granted' : 'refused';
@@ -385,6 +393,23 @@ export class IndexedDbStore implements Store {
         : `the browser could not store the media (${e.detail}) after ${result.stored} files`;
     }
     return result;
+  }
+
+  /** The `file` and `bytes` of every media record stored for the source, by key. */
+  private async storedMedia(sourceId: string): Promise<Map<string, { file: string; bytes: number }>> {
+    const out = new Map<string, { file: string; bytes: number }>();
+    const cursor = this.db.transaction(MEDIA).objectStore(MEDIA).openCursor(mediaRange(sourceId));
+    await new Promise<void>((res, rej) => {
+      cursor.onerror = () => rej(cursor.error);
+      cursor.onsuccess = () => {
+        const c = cursor.result;
+        if (!c) return res();
+        const rec = c.value as MediaRecord;
+        out.set(String(c.key), { file: rec.file, bytes: rec.bytes });
+        c.continue();
+      };
+    });
+    return out;
   }
 
   /** One transaction: the files go in only while the source's lexicon is still the revision the import started with. */
