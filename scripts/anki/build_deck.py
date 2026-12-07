@@ -33,6 +33,7 @@ except ImportError:  # Python before 3.14
 MAX_COLLECTION = 256 * 1024 * 1024
 MAX_MEDIA_MAP = 16 * 1024 * 1024
 MAX_MEMBERS = 100_000
+MAX_STEPS = 500_000_000  # SQLite virtual-machine instructions one read of the collection may use
 PACKAGE_VERSION = 3  # the newest .apkg format: zstd collection and media map
 VERSION_RE = re.compile(r'\(version ([0-9][0-9.]*[0-9])\)')
 ACCEPT_SCORE = 0.5  # a candidate must score at least this, and lead the next by MARGIN, to win by meaning
@@ -145,7 +146,7 @@ def _media_map(raw):
     return media
 
 
-def _notes(raw):
+def _notes(raw, max_steps=MAX_STEPS):
     if raw[18:20] == b'\x02\x02':
         # Anki saves the collection in WAL mode, which an in-memory database cannot open: read it as a
         # rollback-journal file (the bytes are our own copy; the package is untouched).
@@ -154,6 +155,24 @@ def _notes(raw):
     try:
         db.deserialize(raw)
         db.execute('pragma query_only = on')
+        db.execute('pragma trusted_schema = off')
+        if hasattr(db, 'setconfig'):  # Python 3.12+: no unsafe SQL features, whatever the file's schema says
+            db.setconfig(sqlite3.SQLITE_DBCONFIG_DEFENSIVE, True)
+        period = max(1, min(1000, max_steps))
+        calls = [0]
+
+        def over_budget():
+            calls[0] += 1
+            return calls[0] * period > max_steps
+
+        db.set_progress_handler(over_budget, period)
+        # An attacker-made collection could hide a recursive view or a virtual table behind a table name.
+        kinds = {name: (kind, sql or '') for name, kind, sql in db.execute(
+            "select name, type, sql from sqlite_master where name in ('notes', 'fields', 'cards')")}
+        for name in ('notes', 'fields', 'cards'):
+            kind, sql = kinds.get(name, (None, ''))
+            if kind != 'table' or sql.lstrip().upper().startswith('CREATE VIRTUAL'):
+                raise ValueError(f'the collection\'s "{name}" is not an ordinary table')
         db.create_collation('unicase', lambda a, b: (a.lower() > b.lower()) - (a.lower() < b.lower()))
         types = [r[0] for r in db.execute("select distinct ntid from fields where name = 'Word'")]
         if not types:
@@ -177,7 +196,7 @@ def _notes(raw):
         db.close()
 
 
-def read_deck(path, *, max_collection=MAX_COLLECTION, max_media_map=MAX_MEDIA_MAP, max_members=MAX_MEMBERS):
+def read_deck(path, *, max_collection=MAX_COLLECTION, max_media_map=MAX_MEDIA_MAP, max_members=MAX_MEMBERS, max_steps=MAX_STEPS):
     """Return {'notes', 'media', 'version'} for a Kaishi `.apkg` in the newest package format.
 
     Notes come in learning order (the cards' `due`, then the note id). Media members are never read: the
@@ -198,7 +217,7 @@ def read_deck(path, *, max_collection=MAX_COLLECTION, max_media_map=MAX_MEDIA_MA
             media = _media_map(_unzstd(_member(z, 'media', max_media_map), max_media_map, 'the media map'))
     except (zipfile.BadZipFile, EOFError, OSError) as e:
         raise ValueError(f'not a readable .apkg: {e}') from None
-    notes = _notes(collection)
+    notes = _notes(collection, max_steps)
     version = next((m.group(1) for n in notes if (m := VERSION_RE.search(n['fields'].get('Word', '')))), 'unknown')
     return {'notes': notes, 'media': media, 'version': version}
 
@@ -299,7 +318,7 @@ def _score(wanted, offered):
 def _sense_score(wanted, glosses):
     """How well a sense fits the note's meaning: the larger of two overlaps. Recall: the share of the note's
     words found in the sense's glosses. Coverage: the share of one gloss's words found in the note, which
-    lets a long note meaning ("you (usually when one doesn't know the person)") settle on a short gloss ("you")."""
+    lets a long note meaning ("you (used toward someone you do not know)") settle on a short gloss ("you")."""
     recall = _score(wanted, _weights(' ; '.join(glosses)))
     coverage = 0.0
     for gloss in glosses:
@@ -388,7 +407,7 @@ def load_overrides(path, notes, jm):
 
 
 def parse_furigana(text, plain):
-    """Anki furigana (`子[こ] 供[ども]は`) as lexicon segments `[base]` / `[base, reading]`, or None.
+    """Anki furigana (`猫[ねこ]は`) as lexicon segments `[base]` / `[base, reading]`, or None.
 
     A base is the run of ideographs, digits or iteration marks right before `[reading]`; the single space
     before a base is Anki's delimiter and is dropped. None when a reading is not kana, a bracket is left

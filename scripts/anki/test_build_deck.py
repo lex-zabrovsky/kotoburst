@@ -58,7 +58,7 @@ def media_map(entries):
     return zstd.compress(body)
 
 
-def collection(notes, *, drop_word=False, other_note=True, wal=False):
+def collection(notes, *, drop_word=False, other_note=True, wal=False, hostile=None, rename=None):
     db = sqlite3.connect(':memory:')
     db.executescript(
         'create table notetypes (id integer primary key, name text);'
@@ -66,7 +66,7 @@ def collection(notes, *, drop_word=False, other_note=True, wal=False):
         'create table notes (id integer primary key, mid integer, flds text);'
         'create table cards (id integer primary key, nid integer, due integer);'
     )
-    names = [n for n in FIELDS if not (drop_word and n == 'Word')]
+    names = [(rename or {}).get(n, n) for n in FIELDS if not (drop_word and n == 'Word')]
     db.execute("insert into notetypes values (10, 'Kaishi 1.5k'), (11, 'Basic')")
     db.executemany('insert into fields values (10, ?, ?)', list(enumerate(names)))
     db.executemany('insert into fields values (11, ?, ?)', [(0, 'Front'), (1, 'Back')])
@@ -77,6 +77,10 @@ def collection(notes, *, drop_word=False, other_note=True, wal=False):
     if other_note:
         db.execute("insert into notes values (999, 11, 'front\x1fback')")
         db.execute('insert into cards (nid, due) values (999, -5)')
+    if hostile == 'view':  # `notes` as a view instead of a table
+        db.executescript("alter table notes rename to notes_real; create view notes as select id, mid, flds from notes_real;")
+    elif hostile == 'virtual':
+        db.executescript("drop table cards; create virtual table cards using fts5(nid, due);")
     db.commit()
     data = db.serialize()
     db.close()
@@ -146,6 +150,15 @@ class ReadDeck(Base):
 
     def test_a_deck_in_another_package_version_is_refused(self):
         self.refused(version_byte=2)
+
+    def test_a_notes_table_that_is_a_view_or_a_virtual_table_is_refused(self):
+        self.refused(hostile='view')
+        self.refused(hostile='virtual')
+
+    def test_a_query_that_runs_past_the_step_budget_is_refused(self):
+        make_apkg(self.apkg, [WELCOME])
+        with self.assertRaises(ValueError):
+            bd.read_deck(self.apkg, max_steps=1)
 
     def test_a_note_type_without_a_word_field_is_refused(self):
         self.refused(drop_word=True)
@@ -265,7 +278,7 @@ class MatchNotes(unittest.TestCase):
 
     def test_a_short_gloss_the_note_covers_settles_a_long_meaning(self):
         jm = mini_jm((1, [('貴方', 'あなた')], [['you']]), (2, [('彼方', 'あなた')], [['beyond', 'across', 'the other side']]))
-        r = bd.match_notes([note(1, 'あなた', 'あなた', "you (usually when one doesn't know the person)")], jm, {}, set())[0]
+        r = bd.match_notes([note(1, 'あなた', 'あなた', "you (used toward someone you do not know)")], jm, {}, set())[0]
         self.assertEqual((r['status'], r['entry']), ('meaning', 1))
 
     def test_two_entries_that_the_meaning_covers_equally_stay_ambiguous(self):
@@ -518,17 +531,19 @@ class Main(Base):
 class ParseFurigana(unittest.TestCase):
     def test_a_base_is_the_run_of_kanji_before_its_reading_and_delimiter_spaces_go(self):
         self.assertEqual(bd.parse_furigana(' 食[た]べます', '食べます'), [['食', 'た'], ['べます']])
-        self.assertEqual(bd.parse_furigana('<b>私[わたし]</b>はアンです。', '私はアンです。'), [['私', 'わたし'], ['はアンです。']])
+        self.assertEqual(bd.parse_furigana('<b>犬[いぬ]</b>は 庭[にわ]にいます。', '犬は庭にいます。'), [['犬', 'いぬ'], ['は'], ['庭', 'にわ'], ['にいます。']])
         self.assertEqual(
-            bd.parse_furigana('子[こ] 供[ども]は 親[おや]の 愛[あい]を<b>求[もと]めます</b>。', '子供は親の愛を求めます。'),
-            [['子', 'こ'], ['供', 'ども'], ['は'], ['親', 'おや'], ['の'], ['愛', 'あい'], ['を'], ['求', 'もと'], ['めます。']],
+            bd.parse_furigana('猫[ねこ]は 魚[さかな]を<b>食[た]べます</b>。', '猫は魚を食べます。'),
+            [['猫', 'ねこ'], ['は'], ['魚', 'さかな'], ['を'], ['食', 'た'], ['べます。']],
         )
+        self.assertEqual(bd.parse_furigana('山[やま] 田[だ]さんの<b>本[ほん]</b>を', '山田さんの本を'),
+                         [['山', 'やま'], ['田', 'だ'], ['さんの'], ['本', 'ほん'], ['を']])
         self.assertEqual(bd.parse_furigana('1000[せん] 円[えん]', '1000円'), [['1000', 'せん'], ['円', 'えん']])
         self.assertEqual(bd.parse_furigana('求[もと]める', '求める'), [['求', 'もと'], ['める']])
 
     def test_a_tag_between_kana_and_a_base_does_not_swallow_the_kana(self):
-        self.assertEqual(bd.parse_furigana('彼[かの] 女[じょ]は<b>人[にん] 形[ぎょう]</b>を', '彼女は人形を'),
-                         [['彼', 'かの'], ['女', 'じょ'], ['は'], ['人', 'にん'], ['形', 'ぎょう'], ['を']])
+        self.assertEqual(bd.parse_furigana('花[はな]が<b>大[おお]きい</b>。', '花が大きい。'),
+                         [['花', 'はな'], ['が'], ['大', 'おお'], ['きい。']])
 
     def test_furigana_that_does_not_rebuild_the_text_or_is_not_kana_gives_none(self):
         self.assertIsNone(bd.parse_furigana('私[わたし]は', '僕は'))
