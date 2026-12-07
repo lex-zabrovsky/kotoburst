@@ -1,13 +1,16 @@
+import gzip
 import importlib.util
 import os
 import shutil
 import sqlite3
 import tempfile
+import time
 import unittest
 import zipfile
 from compression import zstd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+JMDICT = os.path.join(HERE, 'fixtures', 'jmdict-fragment.xml')
 
 
 def load():
@@ -174,6 +177,100 @@ class ReadDeck(Base):
         self.assertIn('../evil.mp3', bd.read_deck(self.apkg)['media'])
         self.assertEqual(sorted(os.listdir(os.path.dirname(self.dir))), before)
         self.assertEqual(sorted(os.listdir(self.dir)), ['deck.apkg'])
+
+
+class ReadJmdict(unittest.TestCase):
+    def setUp(self):
+        self.jm = bd.read_jmdict(JMDICT)
+
+    def test_every_entry_is_kept_with_its_forms_and_senses(self):
+        self.assertEqual(len(self.jm['entries']), 8)
+        e = self.jm['entries'][1358280]
+        self.assertEqual((e['kebs'], e['rebs']), (['食べる'], ['たべる']))
+        self.assertEqual(e['senses'], [{'pos': ['v1'], 'glosses': ['to eat', 'to live on (e.g. a salary)']}])
+
+    def test_a_sense_without_pos_inherits_the_previous_senses(self):
+        senses = self.jm['entries'][1591110]['senses']
+        self.assertEqual([s['pos'] for s in senses], [['v5k'], ['v5k']])
+        self.assertEqual(senses[1]['glosses'], ['to ask', 'to enquire'])
+
+    def test_priority_markers_belong_to_the_form_that_carries_them(self):
+        self.assertEqual(self.jm['entries'][1358280]['pri'], {'食べる': ['ichi1', 'news2', 'nf25'], 'たべる': ['ichi1']})
+        self.assertEqual(self.jm['entries'][1586270]['pri'], {})
+
+    def test_forms_index_every_kanji_and_kana_spelling_with_every_reading(self):
+        forms = self.jm['forms']
+        self.assertEqual(forms[('食べる', 'たべる')], [1358280])
+        self.assertEqual(forms[('たべる', 'たべる')], [1358280])
+        self.assertEqual(forms[('聴く', 'きく')], [1591110])
+        self.assertEqual(forms[('空く', 'あく')], [1586270])
+        self.assertEqual((forms[('何', 'なに')], forms[('何', 'なん')], forms[('なん', 'なん')]), ([1188430], [1188430], [1188430]))
+        self.assertEqual(sorted(forms[('いる', 'いる')]), [9000002, 9000003])
+        self.assertEqual(forms[('あなた', 'あなた')], [9000001])
+
+    def test_the_dump_date_is_reported(self):
+        self.assertEqual(self.jm['date'], '2026-12-06')
+
+    def test_a_gzip_copy_reads_the_same(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        gz = os.path.join(d, 'JMdict_e.gz')
+        with open(JMDICT, 'rb') as f, gzip.open(gz, 'wb') as g:
+            g.write(f.read())
+        self.assertEqual(bd.read_jmdict(gz), self.jm)
+
+    def hostile(self, dtd_extra, body, late=''):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        path = os.path.join(d, 'hostile.xml')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(
+                '<?xml version="1.0"?>\n<!DOCTYPE JMdict [\n<!ENTITY v1 "Ichidan verb">\n' + dtd_extra + ']>\n<JMdict>\n'
+                '<!-- JMdict created: 2026-12-06 -->\n' + late + '<entry><ent_seq>1</ent_seq><r_ele><reb>あ</reb></r_ele>'
+                '<sense><pos>&v1;</pos><gloss>' + body + '</gloss></sense></entry>\n</JMdict>\n'
+            )
+        return path
+
+    def expanded(self, path):
+        start = time.time()
+        try:
+            text = ' '.join(g for s in bd.read_jmdict(path)['entries'][1]['senses'] for g in s['glosses'])
+        except (ValueError, KeyError):
+            text = ''
+        self.assertLess(time.time() - start, 5)
+        return text
+
+    def test_an_external_entity_is_refused_and_nothing_is_read(self):
+        secret = os.path.join(tempfile.mkdtemp(), 'secret.txt')
+        self.addCleanup(shutil.rmtree, os.path.dirname(secret), ignore_errors=True)
+        with open(secret, 'w') as f:
+            f.write('root:secret-content')
+        path = self.hostile(f'<!ENTITY x SYSTEM "file://{secret}">\n', '&x;')
+        with self.assertRaises(ValueError):
+            bd.read_jmdict(path)
+
+    def test_a_fake_dtd_close_inside_a_comment_lets_no_later_declaration_through(self):
+        self.assertNotIn('INJECTED', self.expanded(self.hostile('<!-- ]> -->\n<!ENTITY q "INJECTED">\n', '&q;')))
+
+    def test_a_bomb_does_not_expand(self):
+        bomb = '<!ENTITY a "aaaaaaaaaa">\n' + ''.join(
+            f'<!ENTITY {n} "{("&" + p + ";") * 10}">\n' for p, n in zip('abcdefghij', 'bcdefghijk')
+        )
+        self.assertLess(len(self.expanded(self.hostile(bomb, '&k;'))), 10_000)
+
+    def test_a_declaration_after_the_root_is_refused(self):
+        with self.assertRaises(ValueError):
+            bd.read_jmdict(self.hostile('', 'x', late='<!ENTITY late "LATE">'))
+
+    def test_a_file_that_is_not_jmdict_or_has_no_date_is_refused(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        for name, text in (('a.xml', '<other/>'), ('b.xml', '<JMdict><entry><ent_seq>1</ent_seq></entry></JMdict>')):
+            path = os.path.join(d, name)
+            with open(path, 'w') as f:
+                f.write(text)
+            with self.assertRaises(ValueError):
+                bd.read_jmdict(path)
 
 
 if __name__ == '__main__':

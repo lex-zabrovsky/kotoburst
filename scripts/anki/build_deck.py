@@ -10,9 +10,12 @@ read in memory by name, and the collection is opened from memory. Standard libra
 (`compression.zstd`); `-I` keeps the current directory and this directory off sys.path, so this file has no
 sibling imports. See docs/superpowers/specs/2026-12-07-anki-import-script-design.md.
 """
+import gzip
+import io
 import re
 import sqlite3
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 
 try:
@@ -25,6 +28,8 @@ MAX_MEDIA_MAP = 16 * 1024 * 1024
 MAX_MEMBERS = 100_000
 PACKAGE_VERSION = 3  # the newest .apkg format: zstd collection and media map
 VERSION_RE = re.compile(r'\(version ([0-9][0-9.]*[0-9])\)')
+CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
+CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 
 
 def _varint(data, i):
@@ -158,6 +163,71 @@ def read_deck(path, *, max_collection=MAX_COLLECTION, max_media_map=MAX_MEDIA_MA
     notes = _notes(collection)
     version = next((m.group(1) for n in notes if (m := VERSION_RE.search(n['fields'].get('Word', '')))), 'unknown')
     return {'notes': notes, 'media': media, 'version': version}
+
+
+def _read_bytes(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    return gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data
+
+
+def _entry(elem):
+    pri = {}
+    for tag, pri_tag, form in (('k_ele', 'ke_pri', 'keb'), ('r_ele', 're_pri', 'reb')):
+        for e in elem.findall(tag):
+            marks = [m.text for m in e.findall(pri_tag)]
+            if marks:
+                pri.setdefault(e.findtext(form), []).extend(m for m in marks if m not in pri.get(e.findtext(form), []))
+    senses, pos = [], []
+    for sense in elem.findall('sense'):
+        pos = [p.text for p in sense.findall('pos')] or pos  # a sense with no pos has the previous sense's
+        senses.append({'pos': list(pos), 'glosses': [g.text for g in sense.findall('gloss') if g.text]})
+    return {
+        'kebs': [k.text for k in elem.findall('k_ele/keb')],
+        'rebs': [r.text for r in elem.findall('r_ele/reb')],
+        'senses': senses,
+        'pri': pri,
+    }
+
+
+def read_jmdict(path):
+    """Return {'entries': {ent_seq: entry}, 'forms': {(spelling, reading): [ent_seq]}, 'date': 'YYYY-MM-DD'}.
+
+    JMdict declares its tag codes as DTD entities whose text is a description. The dump's own DTD is never
+    given to the XML parser: only the *names* of the declared codes are read from it, and a DTD written
+    here makes each name expand to itself (`&v1;` reads `v1`). So nothing the dump's DTD says (a bomb, an
+    external file, a declaration hidden behind a fake `]>`) can ever be expanded. Same approach as
+    scripts/jmdict/build_core.py."""
+    text = _read_bytes(path).decode('utf-8')
+    root_at = text.find('<JMdict>')
+    if root_at < 0:
+        raise ValueError('no <JMdict> element found: this does not look like JMdict')
+    prefix, body = text[:root_at], text[root_at:]
+    if re.search(r'<!ENTITY\s+%', prefix) or re.search(r'<!ENTITY\s+\S+\s+(SYSTEM|PUBLIC)\b', prefix):
+        raise ValueError('the DTD declares external or parameter entities')
+    if '<!ENTITY' in body or '<!DOCTYPE' in body:
+        raise ValueError('the body of the dump holds a doctype or an entity declaration')
+    created = CREATED.search(text[: root_at + 200_000])
+    if not created:
+        raise ValueError('the dump has no "JMdict created" date')
+    names = sorted(set(CODE_DECL.findall(prefix)))
+    dtd = '<!DOCTYPE JMdict [\n' + ''.join(f'<!ENTITY {n} "{n}">\n' for n in names) + ']>\n'
+    entries, forms = {}, {}
+    try:
+        for _, elem in ET.iterparse(io.BytesIO((dtd + body).encode('utf-8')), events=('end',)):
+            if elem.tag != 'entry':
+                continue
+            seq = int(elem.findtext('ent_seq'))
+            entries[seq] = entry = _entry(elem)
+            elem.clear()
+            for reb in entry['rebs']:
+                for spelling in dict.fromkeys([reb, *entry['kebs']]):
+                    found = forms.setdefault((spelling, reb), [])
+                    if seq not in found:
+                        found.append(seq)
+    except (ET.ParseError, ValueError) as e:
+        raise ValueError(f'the dump is not well-formed JMdict: {e}') from None
+    return {'entries': entries, 'forms': forms, 'date': created.group(1)}
 
 
 if __name__ == '__main__':

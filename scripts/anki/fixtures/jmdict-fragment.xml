@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fragment shaped like JMdict_e; not JMdict data. -->
+<!DOCTYPE JMdict [
+<!ELEMENT JMdict (entry*)>
+<!ENTITY v1 "Ichidan verb">
+<!ENTITY v5k "Godan verb with 'ku' ending">
+<!ENTITY v5r "Godan verb with 'ru' ending">
+<!ENTITY vs-i "suru verb - included">
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY pn "pronoun">
+<!ENTITY uk "word usually written using kana alone">
+]>
+<JMdict>
+<!-- JMdict created: 2026-12-06 -->
+<entry>
+<ent_seq>1358280</ent_seq>
+<k_ele>
+<keb>食べる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf25</ke_pri>
+</k_ele>
+<r_ele>
+<reb>たべる</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&v1;</pos>
+<gloss>to eat</gloss>
+<gloss>to live on (e.g. a salary)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1591110</ent_seq>
+<k_ele>
+<keb>聞く</keb>
+</k_ele>
+<k_ele>
+<keb>聴く</keb>
+</k_ele>
+<r_ele>
+<reb>きく</reb>
+</r_ele>
+<sense>
+<pos>&v5k;</pos>
+<gloss>to hear</gloss>
+<gloss>to listen (to)</gloss>
+</sense>
+<sense>
+<gloss>to ask</gloss>
+<gloss>to enquire</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1586270</ent_seq>
+<k_ele>
+<keb>開く</keb>
+</k_ele>
+<k_ele>
+<keb>空く</keb>
+</k_ele>
+<r_ele>
+<reb>あく</reb>
+</r_ele>
+<sense>
+<pos>&v5k;</pos>
+<gloss>to open</gloss>
+<gloss>to become available</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1157170</ent_seq>
+<k_ele>
+<keb>為る</keb>
+</k_ele>
+<r_ele>
+<reb>する</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to do</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1188430</ent_seq>
+<k_ele>
+<keb>何</keb>
+</k_ele>
+<r_ele>
+<reb>なに</reb>
+</r_ele>
+<r_ele>
+<reb>なん</reb>
+</r_ele>
+<sense>
+<pos>&pn;</pos>
+<gloss>what</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000001</ent_seq>
+<r_ele>
+<reb>あなた</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&pn;</pos>
+<gloss>you</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000002</ent_seq>
+<k_ele>
+<keb>居る</keb>
+</k_ele>
+<r_ele>
+<reb>いる</reb>
+</r_ele>
+<sense>
+<pos>&v1;</pos>
+<gloss>to be (of animate objects)</gloss>
+<gloss>to exist</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000003</ent_seq>
+<k_ele>
+<keb>要る</keb>
+</k_ele>
+<r_ele>
+<reb>いる</reb>
+</r_ele>
+<sense>
+<pos>&v5r;</pos>
+<gloss>to need</gloss>
+<gloss>to be required</gloss>
+</sense>
+</entry>
+</JMdict>
