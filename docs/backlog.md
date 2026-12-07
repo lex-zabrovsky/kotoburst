@@ -2,14 +2,14 @@
 
 No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** See the progress snapshot below for what is done and what is ready. The same state as a page: `docs/progress.html`. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
 
-## Progress snapshot (2026-12-06)
+## Progress snapshot (2026-12-07)
 
-`main` is at the L4 merge (code last changed at `c7bb8be`). Suite: 545 unit tests, 39 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`.
+Branch `m2-kanjidic2` (M2, not merged yet; code last changed at `033230d`) sits on `main` at the L4 merge. Suite: 562 unit tests, 74 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
 | L | L1, L2, L2b, L3, L4 | | |
-| M | M1 (with the per-verb sense choice), M3 | **M2**, M4 | |
+| M | M1 (with the per-verb sense choice), M2, M3 | M4 | |
 | I | | I1 (needs the owner's real Anki deck), I2, I3 | I4 (after I1) |
 | B | | B2, B3 | |
 | C | | C1 | C2-C4 |
@@ -22,6 +22,7 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 
 - Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the L2b review's tab-mixing note matters (R-L2b-2).
 - The EDRDG licence must be re-read before any release: the version CC BY-SA applies (4.0 or 3.0) and what the in-app attribution must name and link (M4 does this).
+- The KANJIDIC2 dump used (`database_version` 2026-341, created 2026-12-07) lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`), which may change meanings, readings and frequency bands.
 - The JMdict dump used is dated 2026-12-06 and lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/pub/Nihongo/JMdict_e.gz`), which may change glosses and priority markers; `core-first-glosses.json` will flag that.
 
 ### Review follow-ups (deferred minors from the Opus reviews)
@@ -30,7 +31,8 @@ Pick these up while touching the area; none blocks a ticket.
 
 - **L2 (store, index, session):** R-L2-1 `loadAll` throws on a stored record that is not an object instead of skipping it. R-L2-2 a tab whose connection was closed by an upgrade loses persistence silently (needs a reload prompt; I3). R-L2-3 `Session` drops `source.warnings()` when `deck()` throws, so the error screen loses the cause.
 - **M1 (script):** R-M1-1 the `--out`-inside-the-dump check resolves `--out` but not `--jmdict`, so a symlinked dump directory bypasses it. R-M1-2 the output file is created mode 0600. R-M1-3 `written` is never checked against the entry's kanji forms. R-M1-4 an ambiguous furigana alignment takes the first split instead of failing. R-M1-5 malformed entries or a truncated `.gz` give a traceback, not a `build_core:` message. R-M1-6 an entry with different `ke_pri` and `re_pri` gets two `nf` markers (five verbs; L3 settled it: the lowest `nf` counts). R-M1-7 `group_of` accepts a trailing newline; an empty `written` counts as absent.
-- **M1c (senses):** R-M1c-1 `"senses": [[1]]` gives a traceback (type check runs after `set()`). R-M1c-2 `core.json` changed but `source.revision` stayed 1; bump it with the next regeneration. R-M1c-3 the 94-gloss snapshot test needs hand edits when another verb gets `senses` or the dump is refreshed.
+- **M1c (senses):** R-M1c-1 `"senses": [[1]]` gives a traceback (type check runs after `set()`). R-M1c-2 `core.json` changed but `source.revision` stayed 1 (resolved by M2: revision 2). R-M1c-3 the 94-gloss snapshot test needs hand edits when another verb gets `senses` or the dump is refreshed.
+- **M2 (kanji):** R-M2-1 `on` and `kun` keep KANJIDIC2's notation (`い.く`, `-ゆき`, `なま-`), so a card must clean them for display (C1). R-M2-2 a kanji with more than 20 meanings or readings fails the run instead of being cut; a wider kanji set (a grade list) needs a truncation rule. R-M2-3 the `freq:kd1..kd5` bands and `grade` are stored but nothing reads them yet (C, or the `needs` producer for sequencing). R-M2-4 the kanji set is only the kanji in the core verbs' written forms; new verbs bring theirs on the next regeneration of both files. R-M2-5 `kanji.json` adds about 41 KB, unminified, to the bundle (with R-L2b-6).
 - **L2b (app switch):** R-L2b-1 a card with no `legacyIds` match warns on every load. R-L2b-2 a tab still running the L2 build could write `core:` ids that migrate over newer history; prefer the record with more answers on a collision if that build ever shipped. R-L2b-3 the v3 rewrite drops progress lines it cannot parse (only the first v2 backup keeps them). R-L2b-4 the fallback in-memory store after a failed load gets no migration. R-L2b-5 `deck()` is lazy, so a bad bundled deck is found only after the v3 rewrite (the backup covers it). R-L2b-6 `core.json` adds about 81 KB, unminified, to the bundle.
 - **Cleanup:** `content/conjugation/verbs.json` and `bundledSource.deck` are now test-only fixtures; remove them when those tests use the lexicon deck.
 
@@ -53,7 +55,7 @@ Goal: build the curated base from open data with a script in the repo, not in th
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
 | M1 | **JMdict pipeline for verbs.** Entry id, readings and kanji forms, glosses, part of speech and verb group from the dictionary tags (`v1`→ru, `v5*`→u, `vk`/`vs-i`→irr), priority markers as frequency tags. Writes the L1 format and replaces the illustrative ids of the ten bundled verbs with real JMdict entry ids. Includes the top-100 N5 verbs with stages (the 10 opening verbs stay stage 1), checked by the existing conjugation test. **Done** (branch `m1-jmdict-verbs`; spec `docs/superpowers/specs/2026-12-06-jmdict-verbs-design.md`). The 100 verbs are a curated headword list, not a JMdict ranking (priority markers favour news vocabulary); script `scripts/jmdict/build_core.py`, list `content/lexicon/core-verbs.list.json`, output `content/lexicon/core.json`. Not read by the app until L2b. A list entry may choose its JMdict senses (`senses`); six verbs do (休む, 戻る, 聞く, 曲がる, 通う, 上げる), spec `2026-12-06-jmdict-senses-design.md`. | L | L1 |
-| M2 | **KANJIDIC2 and kanji links** (grade, frequency, readings, word→kanji links). | M | M1 |
+| M2 | **KANJIDIC2 and kanji links.** **Done** (branch `m2-kanjidic2`; spec `docs/superpowers/specs/2026-12-07-kanjidic2-kanji-links-design.md`, script `scripts/kanjidic/build_kanji.py`). The 86 kanji of the core verbs' written forms are a second bundled lexicon `content/lexicon/kanji.json` (`kj-<hex>`, English meanings, on and kun readings, `grade:` and `freq:kd1..kd5` tags, all `src: kanjidic2`); `core.json` (revision 2) gains one `word-kanji` link per kanji of each written form, derived by `build_core.py`. `jlpt` is skipped (the old four-level scale), `freq` is banded 500-wide, and `kanji` is a reserved source id next to `core`. A kanji lexicon that fails to load is skipped with a warning. Not in M2: a kanji activity (C) and a producer for `sequence`'s `needs`. | M | M1 |
 | M3 | **Attribution and licence record.** JMdict and KANJIDIC2 fall under the EDRDG licence (CC BY-SA); record credits in the repo and in the lexicon. Check any community JLPT list and the exact UniDic release before using them. **Done** with M1: `docs/credits.md`; the checks are recorded as "not used yet". | S | M1 |
 | M4 | **Credits screen.** Show the attribution text from `docs/credits.md` and the lexicon's `credits[]` inside the app (hub settings or an About page). | S | L2b |
 
@@ -117,7 +119,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b → L3 → L4. Next: M2 → I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2. Next: I1 (M4 can go any time after L2b) → I2 → I3 → I4 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
