@@ -81,3 +81,10 @@ A lexicon can declare audio and pictures, and I1's script declares 4,345 of them
 ## Left to the builder
 
 File and function names; the exact magic-number rules and the mp3 frame-sync test; batch size for the writes; the central-directory cap value; the report's `media_skipped` keys; how the script maps a media-map entry to its zip member; the synthetic deck's media bytes; the commit split.
+
+## Built (follow-up note, 2026-12-07)
+
+- **The real deck (Kaishi 1.5k v2.4.3):** `--media-out` wrote 4,345 files, 116,067,657 bytes (a 116,620,979-byte zip) in about 4 s, none skipped; the same bytes and declared size as I1's lexicon. The app's reader and `importMedia` stored all 4,345 in Playwright's Chromium (3.5 s) and WebKit with a persistent profile (6.4 s); an mp3 played (2.4 s) and a webp decoded (800×800) from a blob URL in both. `persist()` was refused in both (headless).
+- **Found in WebKit:** an ephemeral session (like Safari's private browsing) cannot store a `Blob` in IndexedDB (`UnknownError: Error preparing Blob/File data`), and the transaction's own `error` is null there; only the request knows. `importMedia` now returns that reason in `result.error` (the first version crashed on the null). I3 must show `error` and `persistence`.
+- **Calls kept as written**, except: `getMedia` is a plain key lookup (the same guarantee, kept by `put`, `remove` and `importMedia` instead of a lexicon parse per call); no "more than `LIMITS.media` entries" check, since a zip end record counts at most 65,534 entries without zip64, which is refused; `importMedia`'s `onProgress` may return a promise (awaited); a storage failure other than the source changing mid-import comes back in `result.error` with the counts so far, and only a source that changed (or a refused bundle) throws.
+- **Tests:** `tests/setup.ts` gives vitest the `IDBKeyRange` global the store uses (browsers have it); the script's sample deck now has real invented bytes behind its usable media, so `kaishi-sample.json` has hash-derived media ids and `kaishi-media-sample.zip` is the matching bundle, read by the app's reader in `tests/media-bundle.test.ts`.

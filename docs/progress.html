@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-07",
-  "mainAt": "the M2 merge (branch i1-anki-import is ready, not merged)",
-  "next": "I2",
+  "mainAt": "I1 (branch i2-media-storage is ready, not merged)",
+  "next": "I3",
   "pushed": "Nothing has been pushed or deployed (no remote).",
   "suite": [
-    { "label": "unit tests", "value": "565" },
-    { "label": "script tests", "value": "153" },
+    { "label": "unit tests", "value": "622" },
+    { "label": "script tests", "value": "170" },
     { "label": "e2e tests", "value": "46" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-07, on the I1 branch.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-07, on the I2 branch.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -47,8 +47,8 @@
       "goal": "Plug in an Anki deck, enrich it from the lexicon and use it in missions right away.",
       "tickets": [
         { "id": "I1", "title": "Anki parse, match and enrich", "size": "L", "needs": ["L2", "M1"], "done": true, "blurb": "An offline script turns the Kaishi deck into a lexicon of 1,478 words with sentences, audio and pictures linked." },
-        { "id": "I2", "title": "Media storage", "size": "M", "needs": ["L2"], "blurb": "Imported audio and pictures kept on the device." },
-        { "id": "I3", "title": "Import UI", "size": "M", "needs": ["L2"], "blurb": "A Content section in hub settings: choose, preview, add, remove.", "note": "Anki files wait for the parser" },
+        { "id": "I2", "title": "Media storage", "size": "M", "needs": ["L2"], "done": true, "blurb": "The script writes a checked media bundle; the app keeps its audio and pictures in IndexedDB." },
+        { "id": "I3", "title": "Import UI", "size": "M", "needs": ["L2"], "blurb": "A Content section in hub settings: choose a lexicon and its media bundle, preview, add, remove." },
         { "id": "I4", "title": "What imported verbs require", "size": "S", "needs": ["I1"], "blurb": "Imported verbs unlock through a briefing topic." }
       ]
     },
@@ -102,6 +102,7 @@
     { "area": "M1", "what": "mining script", "count": 7 },
     { "area": "M1c", "what": "sense choice", "count": 3 },
     { "area": "I1", "what": "Anki import", "count": 12 },
+    { "area": "I2", "what": "media storage", "count": 5 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -124,7 +125,8 @@
     { "date": "2026-12-06", "ids": "L3", "title": "Sequencing", "text": "Learning order and stages derived from tags and the owner's pins." },
     { "date": "2026-12-06", "ids": "L4", "title": "Activity queries", "text": "select with requiresSection and reach; conjugation is built on them." },
     { "date": "2026-12-07", "ids": "M2", "title": "Kanji and links", "text": "86 kanji from KANJIDIC2 as a bundled lexicon, and a word to kanji link for each verb." },
-    { "date": "2026-12-07", "ids": "I1", "title": "Anki import", "text": "A script turns the Kaishi 1.5k deck into a lexicon with its sentences, audio and pictures linked; the output stays outside the repo." }
+    { "date": "2026-12-07", "ids": "I1", "title": "Anki import", "text": "A script turns the Kaishi 1.5k deck into a lexicon with its sentences, audio and pictures linked; the output stays outside the repo." },
+    { "date": "2026-12-07", "ids": "I2", "title": "Media storage", "text": "The script writes a checked media bundle (4,345 files, 116 MB for Kaishi); the app keeps it in IndexedDB, fetchable by media id. The bundle stays outside the repo." }
   ]
 }
 </script>
