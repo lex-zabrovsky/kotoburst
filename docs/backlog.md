@@ -4,7 +4,7 @@ No tracker and no remote yet, so tickets live here. Size: S â‰ˆ half a day, M â‰
 
 ## Progress snapshot (2026-12-07)
 
-Branch `m2-kanjidic2` (M2, not merged yet; code last changed at `b72c2d7`) sits on `main` at the L4 merge. Suite: 562 unit tests, 75 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
+`main` is at the M2 merge (code last changed at `b72c2d7`). Suite: 562 unit tests, 75 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Branch `m2-kanjidic2` (M2, not merged yet; code last changed at `b72c2d7`) sits 
 | D | | D1, D3 | D2 (after D1) |
 | E | | E1, E2 | E3 (after E2) |
 
-Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch` and `l3-sequencing` are merged and can be deleted.
+Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch`, `l3-sequencing`, `l4-activity-queries` and `m2-kanjidic2` are merged and can be deleted.
 
 ### Open questions for the owner
 
