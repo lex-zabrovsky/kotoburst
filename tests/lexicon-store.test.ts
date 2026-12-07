@@ -56,6 +56,10 @@ describe.each(makers)('lexicon store (%s)', (_name, make) => {
     const s = await make();
     await expect(s.put(text({ id: 'core' }))).rejects.toThrow(/core.*bundled/);
   });
+  test('the bundled kanji source id is refused too', async () => {
+    const s = await make();
+    await expect(s.put(text({ id: 'kanji' }))).rejects.toThrow(/kanji.*bundled/);
+  });
   test('sources load in first-import order, also after a replace', async () => {
     const s = await make();
     await s.put(text({ id: 'bbb' }));
