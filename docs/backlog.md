@@ -1,6 +1,6 @@
 # kotoburst backlog
 
-No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** See the progress snapshot below for what is done and what is ready. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
+No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** See the progress snapshot below for what is done and what is ready. The same state as a page: `docs/progress.html`. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
 
 ## Progress snapshot (2026-12-06)
 
