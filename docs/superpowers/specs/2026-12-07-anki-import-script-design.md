@@ -94,3 +94,9 @@ I2 (media bytes: resolve `file` to the `.apkg` member by SHA-1), I3 (import the 
 ## Left to the builder
 
 The file name and function names, the exact stopword list and token rule for the meaning overlap, the protobuf reader for the media map (name, size, SHA-1), the report's exact JSON keys, the synthetic deck's contents, the commit split, and the final matching thresholds (recorded in the spec's follow-up note and in `docs/credits.md`).
+
+## Built (follow-up note, 2026-12-07)
+
+- **Final matching values:** accept a candidate at 0.5 or more with a lead of 0.2 or more; bracketed text at half weight (as drafted). **Added:** a sense scores the larger of two overlaps, the share of the note's words found in the sense's glosses and the share of one gloss's words found in the note, so a long note meaning settles on a short gloss (あなた: "you (usually when one doesn't know the person)" against the gloss "you"). Two entries the meaning covers equally stay ambiguous.
+- **Additions to the plan:** `--core` (a `core.json` whose ids feed the "a candidate is in core" warning); a note whose reading is not kana is ignored with a reason; JMdict readings the lexicon cannot hold (half-width kana, a wave dash) stay out of `alt` and are listed under `alt_skipped`; the reader patches the SQLite header's WAL flag on its own in-memory copy, because Anki saves the collection in WAL mode.
+- **The real deck (Kaishi 1.5k v2.4.3, JMdict 2026-12-06):** 1,501 notes: 1,418 matched, 72 settled by meaning (all read by hand), 10 own words, 1 ignored (the welcome note); 21 merged words; 1,478 words, 1,500 sentences, 4,345 media, 5,989 links, 9 furigana fields omitted and listed, 2 `alt` forms skipped. The output passes `parseLexicon` and `buildIndex` with `core` and `kanji` and no unresolved link. No overrides file is committed.

@@ -1,6 +1,6 @@
 # Kick-off prompts
 
-Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
+Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompt for M4 is written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
 
 ## How we work (every ticket)
 
@@ -9,7 +9,7 @@ Paste one block into a fresh session in this repo (after `/clear`). Each starts 
 - **Branches:** one per ticket (`l3-...`); merge to `main` locally only when the owner says so. When merged, update the ticket's row in `docs/backlog.md`, the progress snapshot, the data block in `docs/progress.html`, and any design note that changed.
 - **Untrusted data:** downloaded files go in their own new, empty directory outside the repo and are never committed; scripts live elsewhere, take paths as arguments, and Python runs as `python3 -I`. `scripts/jmdict/build_core.py` is the model: single file (with `-I` there is no sibling import), the dump's DTD is never given to the XML parser, list-driven, deterministic output, tests in `scripts/jmdict/test_build_core.py` (`npm run test:mining`).
 - **Reply shape:** the first reply is a short echo of the ticket, anything in the code that changes it, and the one question that would change the design most. Do not start building before the design is approved.
-- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Activity queries: `2026-12-06-activity-queries-design.md`. Kanji: `2026-12-07-kanjidic2-kanji-links-design.md`. Licences: `docs/credits.md`.
+- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Activity queries: `2026-12-06-activity-queries-design.md`. Kanji: `2026-12-07-kanjidic2-kanji-links-design.md`. Anki import: `2026-12-07-anki-import-script-design.md`. Licences: `docs/credits.md`.
 
 ---
 
@@ -36,33 +36,10 @@ We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merg
 
 ---
 
-## I1: Anki parse, match and enrich
-
-We are starting **I1: Anki parse, match and enrich** in kotoburst (Epic I). L2b, M1 and M2 are merged. **Ask the owner for the real deck first** (e.g. Kaishi 1.5k) and which export they use.
-
-**Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (epic I and its acceptance line), the L1 spec (Words, Sentences, Media, Links, Importing a source twice, Triple view), `tests/fixtures/lexicon/good/anki-like.json`, `src/core/lexicon.ts`, `src/core/store.ts` (`put`, `RevisionError`), `src/activities/conjugation/lexicon.ts`, `scripts/jmdict/build_core.py`.
-
-**Where we are:** `main` after M2. The format can hold an Anki-shaped source (`anki-like`: source `kaishi`, `meta.origin` = note id, `alt` spellings, links to external `jm…` words, sentences, audio and picture entities), and stored sources load into the app source. Nothing parses Anki.
-
-**Goal:** read an Anki export, match each note's word and reading to JMdict, settle homographs by comparing the note's meaning with the glosses, keep the deck's own sentences, audio and pictures as linked entities, and list unmatched notes instead of dropping them.
-
-**What the code already tells us:**
-- **The matcher target is the problem.** `core.json` holds 100 verbs; JMdict has about 219,000 entries (about 7,100 whose first sense is a base verb and not an expression). A note whose verb is not in `core` can only enter missions if it carries JMdict's `pos:` tags, so matching needs a JMdict lookup at import time. A verbs-only lookup built offline by extending the M1 script (headword and reading to entry id, first glosses, pos) is small enough to bundle or lazy-load; matching against `core` alone is not enough. Decide this first.
-- `.apkg` is a zip around SQLite (newer decks use zstd-compressed collections) and needs browser-side libraries (new dependencies); the text export is far simpler. Choose after seeing the real deck.
-- The input is untrusted: zip bombs, huge media, hostile SQLite. The lexicon limits (16M characters, entity and media counts) and the media allow-list exist; parsing must respect them and never block the app.
-- Imported verbs must `require` a briefing topic (I4 sets the default); unmatched or ungroupable words are reported, not guessed (see `leftOut`).
-- Re-import: `put` enforces `revision`; equal is a no-op, lower is refused.
-
-**Not in I1:** media bytes (I2), the import UI (I3), required topics (I4).
-
-**First reply:** echo, what in the code changes it, and the one question (I expect: the deck format and field mapping, and where the JMdict lookup comes from).
-
----
-
 ## After these
 
 - **I2 media storage:** audio and pictures kept on the device; the format has `bytes` and `mime` per file and a 5 MB / 500 MB limit; storage quotas and eviction are the risk.
-- **I3 import UI:** a "Content" section in `SETTINGS_SECTIONS`; surfaces `Session.warnings`, `RevisionError` confirmation, and the reload prompt for a tab that lost its connection (R-L2-2).
-- **I4 required topics:** default imported verbs to the matching bundled topic, import can override.
+- **I3 import UI:** the first real file to import is the `kaishi` lexicon from `scripts/anki/build_deck.py` (it holds own-id words tagged `x-kaishi:unmatched`, two credits and media entities whose bytes are still in the `.apkg`); a "Content" section in `SETTINGS_SECTIONS`; surfaces `Session.warnings`, `RevisionError` confirmation, and the reload prompt for a tab that lost its connection (R-L2-2).
+- **I4 required topics:** default imported verbs to the matching bundled topic, import can override. Today an imported verb with no `requires` is reported left out (`conjugation: jm… left out: no requires.conjugation`).
 - **E1 progress export/import:** a v2 backup imported later must go through `migrateToV3` (R-L2b follow-up); `importLegacyV1` still takes a deck argument.
 - **B2 N4 verbs:** reuse `scripts/jmdict/build_core.py` and the list format; `v5aru` and noun+する verbs need rules first (the group rule leaves them out).

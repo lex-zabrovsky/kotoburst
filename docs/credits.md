@@ -22,6 +22,13 @@ What third-party data kotoburst contains, where it came from, and the terms it c
 - **Where it lives:** `content/lexicon/kanji.json` (generated; do not edit by hand). **These are adapted KANJIDIC2 data and stay under CC BY-SA 4.0.**
 - **How it was made:** `python3 -I scripts/kanjidic/build_kanji.py --kanjidic <dump> --core content/lexicon/core.json --out content/lexicon/kanji.json`. The same dump gives the same bytes. A new dump or a changed set of core verbs needs `--revision` raised and this file's date updated.
 
+## Kaishi 1.5k (used locally, not redistributed)
+
+- **What:** the Anki deck Kaishi 1.5k by donkuri and contributors, <https://github.com/donkuri/kaishi>, release v2.4.3 (`Kaishi.1.5k.v2.4.3.apkg`, 108,692,963 bytes, SHA-256 `33da6f5a8b5d5cf12ccd79f6279775fc44b1de54159aad189a2e691386fce464`), taken on 2026-12-07.
+- **Licence: not stated.** The repository has no licence file. Its README credits the sentences to "various Core decks", the pictures to irasutoya, and the audio partly to NHK-2016, JLPT Tango and the AJT add-on. **Nothing derived from the deck is in this repo**: not the deck, its media, the lexicon built from it or the report. The repo holds only the script `scripts/anki/build_deck.py` and a synthetic sample (`tests/fixtures/anki/kaishi-sample.json`, made from a deck written by the tests).
+- **How it is used:** the owner runs `python3 -I scripts/anki/build_deck.py --apkg <deck> --jmdict <dump> --core content/lexicon/core.json --out <lexicon> --report <report>` and keeps both outputs outside the repo (import UI: I3). The lexicon `kaishi` it writes carries credits for Kaishi (licence `not stated`) and for JMdict, whose facts it also holds (readings, glosses, part-of-speech and priority markers of matched words).
+- **Before any sharing** of the generated lexicon, the deck's sources above must be checked; this file is where the outcome is recorded.
+
 ## Not used (checked before I1)
 
 - **Community JLPT lists:** not used. There is no official JLPT list, so the lexicon carries no `jlpt:` tags; the verb list is curated by the project and ordered by hand.

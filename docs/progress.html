@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-07",
-  "mainAt": "the M2 merge",
-  "next": "I1",
+  "mainAt": "the M2 merge (branch i1-anki-import is ready, not merged)",
+  "next": "I2",
   "pushed": "Nothing has been pushed or deployed (no remote).",
   "suite": [
-    { "label": "unit tests", "value": "562" },
-    { "label": "script tests", "value": "75" },
+    { "label": "unit tests", "value": "565" },
+    { "label": "script tests", "value": "142" },
     { "label": "e2e tests", "value": "46" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-07, on main after the M2 merge.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-07, on the I1 branch.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -46,7 +46,7 @@
       "id": "I", "name": "Import",
       "goal": "Plug in an Anki deck, enrich it from the lexicon and use it in missions right away.",
       "tickets": [
-        { "id": "I1", "title": "Anki parse, match and enrich", "size": "L", "needs": ["L2", "M1"], "blurb": "Read the deck, match words to JMdict, list what does not match.", "note": "needs the owner's real Anki deck" },
+        { "id": "I1", "title": "Anki parse, match and enrich", "size": "L", "needs": ["L2", "M1"], "done": true, "blurb": "An offline script turns the Kaishi deck into a lexicon of 1,478 words with sentences, audio and pictures linked." },
         { "id": "I2", "title": "Media storage", "size": "M", "needs": ["L2"], "blurb": "Imported audio and pictures kept on the device." },
         { "id": "I3", "title": "Import UI", "size": "M", "needs": ["L2"], "blurb": "A Content section in hub settings: choose, preview, add, remove.", "note": "Anki files wait for the parser" },
         { "id": "I4", "title": "What imported verbs require", "size": "S", "needs": ["I1"], "blurb": "Imported verbs unlock through a briefing topic." }
@@ -92,6 +92,8 @@
   "questions": [
     "Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the tab-mixing note from the L2b review matters.",
     "The EDRDG licence must be re-read before any release: which CC BY-SA version applies and what the in-app attribution must name and link (M4 does this).",
+    "Ten Kaishi notes stay own words because no JMdict entry clearly fits. Settle them with an overrides file after reading the report, or leave them.",
+    "Kaishi 1.5k has no stated licence. It is used locally only; do not commit or share the generated lexicon until its sources are checked.",
     "The KANJIDIC2 dump used (database 2026-341) lives only in /tmp. A re-run needs a fresh download, which may change meanings, readings and frequency bands.",
     "The JMdict dump used is dated 2026-12-06 and lives only in /tmp. A re-run needs a fresh download, which may change glosses and priority markers; core-first-glosses.json will flag it."
   ],
@@ -99,6 +101,7 @@
     { "area": "L2", "what": "store, index, session", "count": 3 },
     { "area": "M1", "what": "mining script", "count": 7 },
     { "area": "M1c", "what": "sense choice", "count": 3 },
+    { "area": "I1", "what": "Anki import", "count": 6 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -120,7 +123,8 @@
     { "date": "2026-12-06", "ids": "L2b", "title": "App switch", "text": "The app runs on the lexicon-backed core; old progress migrates to v3 with a backup." },
     { "date": "2026-12-06", "ids": "L3", "title": "Sequencing", "text": "Learning order and stages derived from tags and the owner's pins." },
     { "date": "2026-12-06", "ids": "L4", "title": "Activity queries", "text": "select with requiresSection and reach; conjugation is built on them." },
-    { "date": "2026-12-07", "ids": "M2", "title": "Kanji and links", "text": "86 kanji from KANJIDIC2 as a bundled lexicon, and a word to kanji link for each verb." }
+    { "date": "2026-12-07", "ids": "M2", "title": "Kanji and links", "text": "86 kanji from KANJIDIC2 as a bundled lexicon, and a word to kanji link for each verb." },
+    { "date": "2026-12-07", "ids": "I1", "title": "Anki import", "text": "A script turns the Kaishi 1.5k deck into a lexicon with its sentences, audio and pictures linked; the output stays outside the repo." }
   ]
 }
 </script>
