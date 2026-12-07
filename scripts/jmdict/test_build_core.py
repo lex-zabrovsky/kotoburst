@@ -273,6 +273,35 @@ CREDIT = {
 }
 
 
+def link(word, kanji_id):
+    return {'type': 'word-kanji', 'from': word, 'to': kanji_id}
+
+
+class Links(unittest.TestCase):
+    def test_one_link_per_distinct_kanji_in_word_order_then_order_of_appearance(self):
+        words = [{'id': 'jm1', 'written': '食べる'}, {'id': 'jm2', 'written': '飲み食い'}, {'id': 'jm3'}]
+        self.assertEqual(
+            bc.build_links(words),
+            [link('jm1', 'kj-98df'), link('jm2', 'kj-98f2'), link('jm2', 'kj-98df')],
+        )
+
+    def test_a_repeated_kanji_links_once(self):
+        self.assertEqual(bc.build_links([{'id': 'jm1', 'written': '食べる食'}]), [link('jm1', 'kj-98df')])
+
+    def test_kana_the_long_vowel_mark_and_the_iteration_mark_get_no_link(self):
+        self.assertEqual(bc.build_links([{'id': 'jm1', 'written': '々ー食'}]), [link('jm1', 'kj-98df')])
+
+    def test_build_lexicon_carries_the_links_after_the_words(self):
+        entries, date = bc.read_entries(FRAGMENT, {i['id'] for i in ITEMS})
+        lex = bc.build_lexicon(ITEMS, entries, date, 1)
+        self.assertEqual(lex['links'], [link('jm1358280', 'kj-98df')])
+        self.assertEqual(list(lex)[-2:], ['words', 'links'])
+
+    def test_build_lexicon_has_no_links_key_when_no_word_has_a_kanji(self):
+        entries, date = bc.read_entries(FRAGMENT, {i['id'] for i in ITEMS[:2]})
+        self.assertNotIn('links', bc.build_lexicon(ITEMS[:2], entries, date, 1))
+
+
 class Assemble(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()

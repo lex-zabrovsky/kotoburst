@@ -1,6 +1,6 @@
 # Kick-off prompts
 
-Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for M2, M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
+Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for M4 and I1 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
 
 ## How we work (every ticket)
 
@@ -9,30 +9,7 @@ Paste one block into a fresh session in this repo (after `/clear`). Each starts 
 - **Branches:** one per ticket (`l3-...`); merge to `main` locally only when the owner says so. When merged, update the ticket's row in `docs/backlog.md`, the progress snapshot, the data block in `docs/progress.html`, and any design note that changed.
 - **Untrusted data:** downloaded files go in their own new, empty directory outside the repo and are never committed; scripts live elsewhere, take paths as arguments, and Python runs as `python3 -I`. `scripts/jmdict/build_core.py` is the model: single file (with `-I` there is no sibling import), the dump's DTD is never given to the XML parser, list-driven, deterministic output, tests in `scripts/jmdict/test_build_core.py` (`npm run test:mining`).
 - **Reply shape:** the first reply is a short echo of the ticket, anything in the code that changes it, and the one question that would change the design most. Do not start building before the design is approved.
-- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Activity queries: `2026-12-06-activity-queries-design.md`. Licences: `docs/credits.md`.
-
----
-
-## M2: KANJIDIC2 and kanji links
-
-We are starting **M2: KANJIDIC2 and kanji links** in kotoburst (Epic M). M1, M3, L2b and L4 are merged.
-
-**Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (M2, C1-C4), the L1 spec (Kanji, Links, Tags, Ids), `docs/credits.md`, `scripts/jmdict/build_core.py` and its tests, `src/core/lexicon.ts` (`TAG_NAMESPACES`, `LINK_TYPES`), `src/content/app-source.ts`, `content/lexicon/core.json`.
-
-**Where we are:** `main` after L4 (`select`, `requiresSection` and `reach` in `src/core/lexicon-query.ts`; conjugation is built on them). `core.json` has 100 words with `written` and furigana but no kanji entities and no `word-kanji` links.
-
-**Goal:** an offline script (same discipline as M1) that turns KANJIDIC2 into kanji entities (`kj-<hex codepoint>`, `char`, `meanings`, `on`, `kun`, tags) for the kanji used by the core words, and adds `word-kanji` links.
-
-**What the code already tells us:**
-- KANJIDIC2 is EDRDG data under the same licence as JMdict: add it to `docs/credits.md`, carry a `kanjidic2` credit in the lexicon, and tag every fact with that `src`.
-- **Its `jlpt` field is the old four-level scale (before 2010), not N5-N1.** Mapping it to `jlpt:n5..n1` would invent data; decide to skip, to keep it under a separate namespace, or to ask the owner. `grade` (1-10) fits the existing `grade` namespace. Its `freq` is a rank up to 2500 and the `freq:` value rule (`[a-z]+[0-9]{0,2}`) cannot hold it: a format registry change or a banding rule.
-- A `word-kanji` link is valid only if the word's `written` contains the character (checked by the validator). Links live in the file that holds the word (`core.json`, with external `kj-…` targets); kanji entities live in their own source file. The app source currently loads `core.json` plus stored lexicons only, so a bundled `kanji` lexicon needs a loading path, and `core.json`'s `revision` must be bumped on regeneration (R-M1c-2).
-- Which kanji ship (those in the 100 verbs' `written` forms, or a grade list) is an owner decision.
-- Untrusted-data rules apply (see "How we work"); KANJIDIC2 has its own DTD.
-
-**Not in M2:** a kanji activity (C), feeding "kanji already seen" to sequencing (`sequence` takes an optional `needs(id)`; what produces it is decided with M2 or C).
-
-**First reply:** echo, what changes it, and the one question (I expect: the `jlpt` and `freq` mapping, or which kanji ship).
+- **State of the repo:** `docs/backlog.md` ("Progress snapshot" and "Review follow-ups"). Lexicon format: `docs/superpowers/specs/2026-12-05-lexicon-format-design.md`. Storage and source: `2026-12-06-lexicon-storage-source-design.md`. The 100 verbs: `2026-12-06-jmdict-verbs-design.md` and `2026-12-06-jmdict-senses-design.md`. App switch: `2026-12-06-app-switch-design.md`. Activity queries: `2026-12-06-activity-queries-design.md`. Kanji: `2026-12-07-kanjidic2-kanji-links-design.md`. Licences: `docs/credits.md`.
 
 ---
 
@@ -40,9 +17,9 @@ We are starting **M2: KANJIDIC2 and kanji links** in kotoburst (Epic M). M1, M3,
 
 We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merged.
 
-**Read first:** `CLAUDE.md`, "How we work", `docs/credits.md`, `docs/backlog.md` (M4), `src/hub/Settings.svelte`, `src/hub/settings/sections.ts` (`SETTINGS_SECTIONS`: adding a section is one entry), `src/hub/settings/SessionInfo.svelte`, `src/content/app-source.ts`, `src/core/lexicon-source.ts`, `content/lexicon/core.json` (`source.credits[]`).
+**Read first:** `CLAUDE.md`, "How we work", `docs/credits.md`, `docs/backlog.md` (M4), `src/hub/Settings.svelte`, `src/hub/settings/sections.ts` (`SETTINGS_SECTIONS`: adding a section is one entry), `src/hub/settings/SessionInfo.svelte`, `src/content/app-source.ts`, `src/core/lexicon-source.ts`, `content/lexicon/core.json` and `kanji.json` (`source.credits[]`).
 
-**Where we are:** `main` after L2b (or later). The data carries its attribution (`source.credits[]` with `attribution`, `licence`, `url`), but nothing in the app shows it.
+**Where we are:** `main` after M2 (L2b or later is enough). Two bundled lexicons carry credits: JMdict in `core`, KANJIDIC2 in `kanji`. The data carries its attribution (`source.credits[]` with `attribution`, `licence`, `url`), but nothing in the app shows it.
 
 **Goal:** a settings section ("About" or "Credits") listing every loaded source's credits: name, licence, attribution text, link.
 
@@ -51,7 +28,7 @@ We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merg
 - Links come from validated data (`https:` only); open them with `rel="noopener noreferrer"`.
 - **Check the EDRDG licence page before writing the copy:** the version CC BY-SA applies (4.0 or 3.0), and what an app must name and link. `docs/credits.md` records what it said when the data was taken; the reviewer could not confirm it offline.
 - Stored (imported) sources will add credits later; a source with no credits shows nothing rather than an empty heading.
-- e2e: the section is reachable from the hub settings and shows the JMdict credit.
+- e2e: the section is reachable from the hub settings and shows the JMdict and KANJIDIC2 credits.
 
 **Not in M4:** the import UI (I3), any licence text beyond the attribution.
 

@@ -1,0 +1,2487 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "kanji",
+    "title": "kotoburst kanji (KANJIDIC2 2026-341)",
+    "revision": 1,
+    "credits": [
+      {
+        "id": "kanjidic2",
+        "name": "KANJIDIC2",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Kanji data from KANJIDIC2, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project"
+      }
+    ]
+  },
+  "kanji": [
+    {
+      "id": "kj-4e57",
+      "char": "乗",
+      "meanings": [
+        "ride",
+        "power",
+        "multiplication",
+        "record",
+        "counter for vehicles",
+        "board",
+        "mount",
+        "join"
+      ],
+      "on": [
+        "ジョウ",
+        "ショウ"
+      ],
+      "kun": [
+        "の.る",
+        "-の.り",
+        "の.せる"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4ed8",
+      "char": "付",
+      "meanings": [
+        "adhere",
+        "attach",
+        "refer to",
+        "append"
+      ],
+      "on": [
+        "フ"
+      ],
+      "kun": [
+        "つ.ける",
+        "-つ.ける",
+        "-づ.ける",
+        "つ.け",
+        "つ.け-",
+        "-つ.け",
+        "-づ.け",
+        "-づけ",
+        "つ.く",
+        "-づ.く",
+        "つ.き",
+        "-つ.き",
+        "-つき",
+        "-づ.き",
+        "-づき"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f11",
+      "char": "休",
+      "meanings": [
+        "rest",
+        "day off",
+        "retire",
+        "sleep"
+      ],
+      "on": [
+        "キュウ"
+      ],
+      "kun": [
+        "やす.む",
+        "やす.まる",
+        "やす.める"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f1a",
+      "char": "会",
+      "meanings": [
+        "meeting",
+        "meet",
+        "party",
+        "association",
+        "interview",
+        "join"
+      ],
+      "on": [
+        "カイ",
+        "エ"
+      ],
+      "kun": [
+        "あ.う",
+        "あ.わせる",
+        "あつ.まる"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f1d",
+      "char": "伝",
+      "meanings": [
+        "transmit",
+        "go along",
+        "walk along",
+        "follow",
+        "report",
+        "communicate",
+        "legend",
+        "tradition"
+      ],
+      "on": [
+        "デン",
+        "テン"
+      ],
+      "kun": [
+        "つた.わる",
+        "つた.える",
+        "つた.う",
+        "つだ.う",
+        "-づた.い",
+        "つて"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f4f",
+      "char": "住",
+      "meanings": [
+        "dwell",
+        "reside",
+        "live",
+        "inhabit"
+      ],
+      "on": [
+        "ジュウ",
+        "ヂュウ",
+        "チュウ"
+      ],
+      "kun": [
+        "す.む",
+        "す.まう",
+        "-ず.まい"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f5c",
+      "char": "作",
+      "meanings": [
+        "make",
+        "production",
+        "prepare",
+        "build"
+      ],
+      "on": [
+        "サク",
+        "サ"
+      ],
+      "kun": [
+        "つく.る",
+        "つく.り",
+        "-づく.り"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-4f7f",
+      "char": "使",
+      "meanings": [
+        "use",
+        "send on a mission",
+        "order",
+        "messenger",
+        "envoy",
+        "ambassador",
+        "cause"
+      ],
+      "on": [
+        "シ"
+      ],
+      "kun": [
+        "つか.う",
+        "つか.い",
+        "-つか.い",
+        "-づか.い"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-501f",
+      "char": "借",
+      "meanings": [
+        "borrow",
+        "rent"
+      ],
+      "on": [
+        "シャク"
+      ],
+      "kun": [
+        "か.りる"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-50cd",
+      "char": "働",
+      "meanings": [
+        "work",
+        "(kokuji)"
+      ],
+      "on": [
+        "ドウ"
+      ],
+      "kun": [
+        "はたら.く"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5165",
+      "char": "入",
+      "meanings": [
+        "enter",
+        "insert"
+      ],
+      "on": [
+        "ニュウ",
+        "ジュ"
+      ],
+      "kun": [
+        "い.る",
+        "-い.る",
+        "-い.り",
+        "い.れる",
+        "-い.れ",
+        "はい.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-51fa",
+      "char": "出",
+      "meanings": [
+        "exit",
+        "leave",
+        "go out",
+        "come out",
+        "put out",
+        "protrude"
+      ],
+      "on": [
+        "シュツ",
+        "スイ"
+      ],
+      "kun": [
+        "で.る",
+        "-で",
+        "だ.す",
+        "-だ.す",
+        "い.でる",
+        "い.だす"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5206",
+      "char": "分",
+      "meanings": [
+        "part",
+        "minute of time",
+        "segment",
+        "share",
+        "degree",
+        "one's lot",
+        "duty",
+        "understand",
+        "know",
+        "rate",
+        "1%",
+        "chances",
+        "shaku/100"
+      ],
+      "on": [
+        "ブン",
+        "フン",
+        "ブ"
+      ],
+      "kun": [
+        "わ.ける",
+        "わ.け",
+        "わ.かれる",
+        "わ.かる",
+        "わ.かつ"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5207",
+      "char": "切",
+      "meanings": [
+        "cut",
+        "cutoff",
+        "be sharp"
+      ],
+      "on": [
+        "セツ",
+        "サイ"
+      ],
+      "kun": [
+        "き.る",
+        "-き.る",
+        "き.り",
+        "-き.り",
+        "-ぎ.り",
+        "き.れる",
+        "-き.れる",
+        "き.れ",
+        "-き.れ",
+        "-ぎ.れ"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-53d6",
+      "char": "取",
+      "meanings": [
+        "take",
+        "fetch",
+        "take up"
+      ],
+      "on": [
+        "シュ"
+      ],
+      "kun": [
+        "と.る",
+        "と.り",
+        "と.り-",
+        "とり",
+        "-ど.り"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5438",
+      "char": "吸",
+      "meanings": [
+        "suck",
+        "imbibe",
+        "inhale",
+        "sip"
+      ],
+      "on": [
+        "キュウ"
+      ],
+      "kun": [
+        "す.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-547c",
+      "char": "呼",
+      "meanings": [
+        "call",
+        "call out to",
+        "invite"
+      ],
+      "on": [
+        "コ"
+      ],
+      "kun": [
+        "よ.ぶ"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-54b2",
+      "char": "咲",
+      "meanings": [
+        "blossom",
+        "bloom"
+      ],
+      "on": [
+        "ショウ"
+      ],
+      "kun": [
+        "さ.く",
+        "-ざき"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd4",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-56f0",
+      "char": "困",
+      "meanings": [
+        "quandary",
+        "become distressed",
+        "annoyed"
+      ],
+      "on": [
+        "コン"
+      ],
+      "kun": [
+        "こま.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-58f2",
+      "char": "売",
+      "meanings": [
+        "sell"
+      ],
+      "on": [
+        "バイ"
+      ],
+      "kun": [
+        "う.る",
+        "う.れる"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5909",
+      "char": "変",
+      "meanings": [
+        "unusual",
+        "change",
+        "strange"
+      ],
+      "on": [
+        "ヘン"
+      ],
+      "kun": [
+        "か.わる",
+        "か.わり",
+        "か.える"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-59cb",
+      "char": "始",
+      "meanings": [
+        "commence",
+        "begin"
+      ],
+      "on": [
+        "シ"
+      ],
+      "kun": [
+        "はじ.める",
+        "-はじ.める",
+        "はじ.まる"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5bdd",
+      "char": "寝",
+      "meanings": [
+        "lie down",
+        "sleep",
+        "rest",
+        "bed",
+        "remain unsold"
+      ],
+      "on": [
+        "シン"
+      ],
+      "kun": [
+        "ね.る",
+        "ね.かす",
+        "い.ぬ",
+        "みたまや",
+        "や.める"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5e30",
+      "char": "帰",
+      "meanings": [
+        "homecoming",
+        "arrive at",
+        "lead to",
+        "result in"
+      ],
+      "on": [
+        "キ"
+      ],
+      "kun": [
+        "かえ.る",
+        "かえ.す",
+        "おく.る",
+        "とつ.ぐ"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5ea7",
+      "char": "座",
+      "meanings": [
+        "squat",
+        "seat",
+        "cushion",
+        "gathering",
+        "sit"
+      ],
+      "on": [
+        "ザ"
+      ],
+      "kun": [
+        "すわ.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5f85",
+      "char": "待",
+      "meanings": [
+        "wait",
+        "depend on"
+      ],
+      "on": [
+        "タイ"
+      ],
+      "kun": [
+        "ま.つ",
+        "-ま.ち"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-5fd8",
+      "char": "忘",
+      "meanings": [
+        "forget"
+      ],
+      "on": [
+        "ボウ"
+      ],
+      "kun": [
+        "わす.れる"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-601d",
+      "char": "思",
+      "meanings": [
+        "think"
+      ],
+      "on": [
+        "シ"
+      ],
+      "kun": [
+        "おも.う",
+        "おもえら.く",
+        "おぼ.す"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-623b",
+      "char": "戻",
+      "meanings": [
+        "re-",
+        "return",
+        "revert",
+        "resume",
+        "restore",
+        "go backwards"
+      ],
+      "on": [
+        "レイ"
+      ],
+      "kun": [
+        "もど.す",
+        "もど.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-624b",
+      "char": "手",
+      "meanings": [
+        "hand"
+      ],
+      "on": [
+        "シュ",
+        "ズ"
+      ],
+      "kun": [
+        "て",
+        "て-",
+        "-て",
+        "た-"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-62bc",
+      "char": "押",
+      "meanings": [
+        "push",
+        "stop",
+        "check",
+        "subdue",
+        "attach",
+        "seize",
+        "weight",
+        "shove",
+        "press",
+        "seal",
+        "do in spite of"
+      ],
+      "on": [
+        "オウ"
+      ],
+      "kun": [
+        "お.す",
+        "お.し-",
+        "お.っ-",
+        "お.さえる",
+        "おさ.える"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6301",
+      "char": "持",
+      "meanings": [
+        "hold",
+        "have"
+      ],
+      "on": [
+        "ジ"
+      ],
+      "kun": [
+        "も.つ",
+        "-も.ち",
+        "も.てる"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-639b",
+      "char": "掛",
+      "meanings": [
+        "hang",
+        "suspend",
+        "depend",
+        "arrive at",
+        "tax",
+        "pour"
+      ],
+      "on": [
+        "カイ",
+        "ケイ"
+      ],
+      "kun": [
+        "か.ける",
+        "-か.ける",
+        "か.け",
+        "-か.け",
+        "-が.け",
+        "か.かる",
+        "-か.かる",
+        "-が.かる",
+        "か.かり",
+        "-が.かり",
+        "かかり",
+        "-がかり"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-63a2",
+      "char": "探",
+      "meanings": [
+        "grope",
+        "search",
+        "look for"
+      ],
+      "on": [
+        "タン"
+      ],
+      "kun": [
+        "さぐ.る",
+        "さが.す"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-64ae",
+      "char": "撮",
+      "meanings": [
+        "snapshot",
+        "take pictures"
+      ],
+      "on": [
+        "サツ"
+      ],
+      "kun": [
+        "と.る",
+        "つま.む",
+        "-ど.り"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6559",
+      "char": "教",
+      "meanings": [
+        "teach",
+        "faith",
+        "doctrine"
+      ],
+      "on": [
+        "キョウ"
+      ],
+      "kun": [
+        "おし.える",
+        "おそ.わる"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-66f2",
+      "char": "曲",
+      "meanings": [
+        "bend",
+        "music",
+        "melody",
+        "composition",
+        "pleasure",
+        "injustice",
+        "fault",
+        "curve",
+        "crooked",
+        "perverse",
+        "lean"
+      ],
+      "on": [
+        "キョク"
+      ],
+      "kun": [
+        "ま.がる",
+        "ま.げる",
+        "くま"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-66f8",
+      "char": "書",
+      "meanings": [
+        "write"
+      ],
+      "on": [
+        "ショ"
+      ],
+      "kun": [
+        "か.く",
+        "-が.き",
+        "-がき"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6765",
+      "char": "来",
+      "meanings": [
+        "come",
+        "due",
+        "next",
+        "cause",
+        "become"
+      ],
+      "on": [
+        "ライ",
+        "タイ"
+      ],
+      "kun": [
+        "く.る",
+        "きた.る",
+        "きた.す",
+        "き.たす",
+        "き.たる",
+        "き",
+        "こ"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6b4c",
+      "char": "歌",
+      "meanings": [
+        "song",
+        "sing"
+      ],
+      "on": [
+        "カ"
+      ],
+      "kun": [
+        "うた",
+        "うた.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6b62",
+      "char": "止",
+      "meanings": [
+        "stop",
+        "halt"
+      ],
+      "on": [
+        "シ"
+      ],
+      "kun": [
+        "と.まる",
+        "-ど.まり",
+        "と.める",
+        "-と.める",
+        "-ど.め",
+        "とど.める",
+        "とど.め",
+        "とど.まる",
+        "や.める",
+        "や.む",
+        "-や.む",
+        "よ.す",
+        "-さ.す",
+        "-さ.し"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6b69",
+      "char": "歩",
+      "meanings": [
+        "walk",
+        "counter for steps"
+      ],
+      "on": [
+        "ホ",
+        "ブ",
+        "フ"
+      ],
+      "kun": [
+        "ある.く",
+        "あゆ.む"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6b7b",
+      "char": "死",
+      "meanings": [
+        "death",
+        "die"
+      ],
+      "on": [
+        "シ"
+      ],
+      "kun": [
+        "し.ぬ",
+        "し.に-"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6c7a",
+      "char": "決",
+      "meanings": [
+        "decide",
+        "fix",
+        "agree upon",
+        "appoint"
+      ],
+      "on": [
+        "ケツ"
+      ],
+      "kun": [
+        "き.める",
+        "-ぎ.め",
+        "き.まる",
+        "さ.く"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6ce3",
+      "char": "泣",
+      "meanings": [
+        "cry",
+        "weep",
+        "moan"
+      ],
+      "on": [
+        "キュウ"
+      ],
+      "kun": [
+        "な.く"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6cf3",
+      "char": "泳",
+      "meanings": [
+        "swim"
+      ],
+      "on": [
+        "エイ"
+      ],
+      "kun": [
+        "およ.ぐ"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6d17",
+      "char": "洗",
+      "meanings": [
+        "wash",
+        "inquire into",
+        "probe"
+      ],
+      "on": [
+        "セン"
+      ],
+      "kun": [
+        "あら.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6d74",
+      "char": "浴",
+      "meanings": [
+        "bathe",
+        "be favored with",
+        "bask in"
+      ],
+      "on": [
+        "ヨク"
+      ],
+      "kun": [
+        "あ.びる",
+        "あ.びせる"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6d88",
+      "char": "消",
+      "meanings": [
+        "extinguish",
+        "blow out",
+        "turn off",
+        "neutralize",
+        "cancel"
+      ],
+      "on": [
+        "ショウ"
+      ],
+      "kun": [
+        "き.える",
+        "け.す"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-6e21",
+      "char": "渡",
+      "meanings": [
+        "transit",
+        "ford",
+        "ferry",
+        "cross",
+        "import",
+        "deliver",
+        "diameter",
+        "migrate"
+      ],
+      "on": [
+        "ト"
+      ],
+      "kun": [
+        "わた.る",
+        "-わた.る",
+        "わた.す"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-751f",
+      "char": "生",
+      "meanings": [
+        "life",
+        "genuine",
+        "birth"
+      ],
+      "on": [
+        "セイ",
+        "ショウ"
+      ],
+      "kun": [
+        "い.きる",
+        "い.かす",
+        "い.ける",
+        "う.まれる",
+        "うま.れる",
+        "う.まれ",
+        "うまれ",
+        "う.む",
+        "お.う",
+        "は.える",
+        "は.やす",
+        "き",
+        "なま",
+        "なま-",
+        "な.る",
+        "な.す",
+        "む.す",
+        "-う"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-75b2",
+      "char": "疲",
+      "meanings": [
+        "exhausted",
+        "tire",
+        "weary"
+      ],
+      "on": [
+        "ヒ"
+      ],
+      "kun": [
+        "つか.れる",
+        "-づか.れ",
+        "つか.らす"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd3",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-767b",
+      "char": "登",
+      "meanings": [
+        "ascend",
+        "climb up"
+      ],
+      "on": [
+        "トウ",
+        "ト",
+        "ドウ",
+        "ショウ",
+        "チョウ"
+      ],
+      "kun": [
+        "のぼ.る",
+        "あ.がる"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7740",
+      "char": "着",
+      "meanings": [
+        "don",
+        "arrive",
+        "wear",
+        "counter for suits of clothing"
+      ],
+      "on": [
+        "チャク",
+        "ジャク"
+      ],
+      "kun": [
+        "き.る",
+        "き.せる",
+        "つ.く",
+        "つ.ける"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-77e5",
+      "char": "知",
+      "meanings": [
+        "know",
+        "wisdom"
+      ],
+      "on": [
+        "チ"
+      ],
+      "kun": [
+        "し.る",
+        "し.らせる"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-78e8",
+      "char": "磨",
+      "meanings": [
+        "grind",
+        "polish",
+        "scour",
+        "improve",
+        "brush (teeth)"
+      ],
+      "on": [
+        "マ"
+      ],
+      "kun": [
+        "みが.く",
+        "す.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd4",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7acb",
+      "char": "立",
+      "meanings": [
+        "stand up",
+        "rise",
+        "set up",
+        "erect"
+      ],
+      "on": [
+        "リツ",
+        "リュウ",
+        "リットル"
+      ],
+      "kun": [
+        "た.つ",
+        "-た.つ",
+        "た.ち-",
+        "た.てる",
+        "-た.てる",
+        "た.て-",
+        "たて-",
+        "-た.て",
+        "-だ.て",
+        "-だ.てる"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7b11",
+      "char": "笑",
+      "meanings": [
+        "laugh"
+      ],
+      "on": [
+        "ショウ"
+      ],
+      "kun": [
+        "わら.う",
+        "え.む"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7b54",
+      "char": "答",
+      "meanings": [
+        "solution",
+        "answer"
+      ],
+      "on": [
+        "トウ"
+      ],
+      "kun": [
+        "こた.える",
+        "こた.え"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7d42",
+      "char": "終",
+      "meanings": [
+        "end",
+        "finish"
+      ],
+      "on": [
+        "シュウ"
+      ],
+      "kun": [
+        "お.わる",
+        "-お.わる",
+        "おわ.る",
+        "お.える",
+        "つい",
+        "つい.に"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-7fd2",
+      "char": "習",
+      "meanings": [
+        "learn"
+      ],
+      "on": [
+        "シュウ",
+        "ジュ"
+      ],
+      "kun": [
+        "なら.う",
+        "なら.い"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8003",
+      "char": "考",
+      "meanings": [
+        "consider",
+        "think over"
+      ],
+      "on": [
+        "コウ"
+      ],
+      "kun": [
+        "かんが.える",
+        "かんが.え"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-805e",
+      "char": "聞",
+      "meanings": [
+        "hear",
+        "ask",
+        "listen"
+      ],
+      "on": [
+        "ブン",
+        "モン"
+      ],
+      "kun": [
+        "き.く",
+        "き.こえる"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8131",
+      "char": "脱",
+      "meanings": [
+        "undress",
+        "removing",
+        "escape from",
+        "get rid of",
+        "be left out",
+        "take off"
+      ],
+      "on": [
+        "ダツ"
+      ],
+      "kun": [
+        "ぬ.ぐ",
+        "ぬ.げる"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-884c",
+      "char": "行",
+      "meanings": [
+        "going",
+        "journey",
+        "carry out",
+        "conduct",
+        "act",
+        "line",
+        "row",
+        "bank"
+      ],
+      "on": [
+        "コウ",
+        "ギョウ",
+        "アン"
+      ],
+      "kun": [
+        "い.く",
+        "ゆ.く",
+        "-ゆ.き",
+        "-ゆき",
+        "-い.き",
+        "-いき",
+        "おこな.う",
+        "おこ.なう"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-898b",
+      "char": "見",
+      "meanings": [
+        "see",
+        "hopes",
+        "chances",
+        "idea",
+        "opinion",
+        "look at",
+        "visible"
+      ],
+      "on": [
+        "ケン"
+      ],
+      "kun": [
+        "み.る",
+        "み.える",
+        "み.せる"
+      ],
+      "tags": [
+        {
+          "t": "grade:1",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-899a",
+      "char": "覚",
+      "meanings": [
+        "memorize",
+        "learn",
+        "remember",
+        "awake",
+        "sober up"
+      ],
+      "on": [
+        "カク"
+      ],
+      "kun": [
+        "おぼ.える",
+        "さ.ます",
+        "さ.める",
+        "さと.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8a00",
+      "char": "言",
+      "meanings": [
+        "say",
+        "word"
+      ],
+      "on": [
+        "ゲン",
+        "ゴン"
+      ],
+      "kun": [
+        "い.う",
+        "こと"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8a71",
+      "char": "話",
+      "meanings": [
+        "tale",
+        "talk"
+      ],
+      "on": [
+        "ワ"
+      ],
+      "kun": [
+        "はな.す",
+        "はなし"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8aad",
+      "char": "読",
+      "meanings": [
+        "read"
+      ],
+      "on": [
+        "ドク",
+        "トク",
+        "トウ"
+      ],
+      "kun": [
+        "よ.む",
+        "-よ.み"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8cb7",
+      "char": "買",
+      "meanings": [
+        "buy"
+      ],
+      "on": [
+        "バイ"
+      ],
+      "kun": [
+        "か.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8cb8",
+      "char": "貸",
+      "meanings": [
+        "lend"
+      ],
+      "on": [
+        "タイ"
+      ],
+      "kun": [
+        "か.す",
+        "か.し-",
+        "かし-"
+      ],
+      "tags": [
+        {
+          "t": "grade:5",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8d70",
+      "char": "走",
+      "meanings": [
+        "run"
+      ],
+      "on": [
+        "ソウ"
+      ],
+      "kun": [
+        "はし.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8d77",
+      "char": "起",
+      "meanings": [
+        "rouse",
+        "wake up",
+        "get up"
+      ],
+      "on": [
+        "キ"
+      ],
+      "kun": [
+        "お.きる",
+        "お.こる",
+        "お.こす",
+        "おこ.す",
+        "た.つ"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-8fd4",
+      "char": "返",
+      "meanings": [
+        "return",
+        "answer",
+        "fade",
+        "repay"
+      ],
+      "on": [
+        "ヘン"
+      ],
+      "kun": [
+        "かえ.す",
+        "-かえ.す",
+        "かえ.る",
+        "-かえ.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-9001",
+      "char": "送",
+      "meanings": [
+        "escort",
+        "send"
+      ],
+      "on": [
+        "ソウ"
+      ],
+      "kun": [
+        "おく.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-901a",
+      "char": "通",
+      "meanings": [
+        "traffic",
+        "pass through",
+        "avenue",
+        "commute",
+        "counter for letters, notes, documents, etc."
+      ],
+      "on": [
+        "ツウ",
+        "ツ"
+      ],
+      "kun": [
+        "とお.る",
+        "とお.り",
+        "-とお.り",
+        "-どお.り",
+        "とお.す",
+        "とお.し",
+        "-どお.し",
+        "かよ.う"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-904a",
+      "char": "遊",
+      "meanings": [
+        "play"
+      ],
+      "on": [
+        "ユウ",
+        "ユ"
+      ],
+      "kun": [
+        "あそ.ぶ",
+        "あそ.ばす"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-9055",
+      "char": "違",
+      "meanings": [
+        "difference",
+        "differ"
+      ],
+      "on": [
+        "イ"
+      ],
+      "kun": [
+        "ちが.う",
+        "ちが.い",
+        "ちが.える",
+        "-ちが.える",
+        "たが.う",
+        "たが.える"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-9589",
+      "char": "閉",
+      "meanings": [
+        "closed",
+        "shut"
+      ],
+      "on": [
+        "ヘイ"
+      ],
+      "kun": [
+        "と.じる",
+        "と.ざす",
+        "し.める",
+        "し.まる",
+        "た.てる"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-958b",
+      "char": "開",
+      "meanings": [
+        "open",
+        "unfold",
+        "unseal"
+      ],
+      "on": [
+        "カイ"
+      ],
+      "kun": [
+        "ひら.く",
+        "ひら.き",
+        "-びら.き",
+        "ひら.ける",
+        "あ.く",
+        "あ.ける"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-964d",
+      "char": "降",
+      "meanings": [
+        "descend",
+        "precipitate",
+        "fall",
+        "surrender"
+      ],
+      "on": [
+        "コウ",
+        "ゴ"
+      ],
+      "kun": [
+        "お.りる",
+        "お.ろす",
+        "ふ.る",
+        "ふ.り",
+        "くだ.る",
+        "くだ.す"
+      ],
+      "tags": [
+        {
+          "t": "grade:6",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-983c",
+      "char": "頼",
+      "meanings": [
+        "trust",
+        "request"
+      ],
+      "on": [
+        "ライ"
+      ],
+      "kun": [
+        "たの.む",
+        "たの.もしい",
+        "たよ.る"
+      ],
+      "tags": [
+        {
+          "t": "grade:8",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-98db",
+      "char": "飛",
+      "meanings": [
+        "fly",
+        "skip (pages)",
+        "scatter"
+      ],
+      "on": [
+        "ヒ"
+      ],
+      "kun": [
+        "と.ぶ",
+        "と.ばす",
+        "-と.ばす"
+      ],
+      "tags": [
+        {
+          "t": "grade:4",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-98df",
+      "char": "食",
+      "meanings": [
+        "eat",
+        "food"
+      ],
+      "on": [
+        "ショク",
+        "ジキ"
+      ],
+      "kun": [
+        "く.う",
+        "く.らう",
+        "た.べる",
+        "は.む"
+      ],
+      "tags": [
+        {
+          "t": "grade:2",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd1",
+          "src": "kanjidic2"
+        }
+      ]
+    },
+    {
+      "id": "kj-98f2",
+      "char": "飲",
+      "meanings": [
+        "drink",
+        "smoke",
+        "take"
+      ],
+      "on": [
+        "イン",
+        "オン"
+      ],
+      "kun": [
+        "の.む",
+        "-の.み"
+      ],
+      "tags": [
+        {
+          "t": "grade:3",
+          "src": "kanjidic2"
+        },
+        {
+          "t": "freq:kd2",
+          "src": "kanjidic2"
+        }
+      ]
+    }
+  ]
+}

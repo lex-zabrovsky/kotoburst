@@ -22,7 +22,7 @@ export interface LexiconStore {
   loadAll(): Promise<{ lexicons: Lexicon[]; skipped: { id: string; reason: string }[] }>;
   /**
    * Validate `text` first, then save it atomically: a higher revision replaces, an equal one is a no-op,
-   * a lower one throws `RevisionError` unless `allowDowngrade`. Source ids in `reserved` (default `core`) are refused.
+   * a lower one throws `RevisionError` unless `allowDowngrade`. Source ids in `reserved` (default `core` and `kanji`, the bundled sources) are refused.
    */
   put(
     text: string,
@@ -43,7 +43,7 @@ type PutOptions = NonNullable<Parameters<LexiconStore['put']>[1]>;
 
 function checkPut(text: string, o: PutOptions): Lexicon {
   const lex = parseLexicon(text, o.ctx);
-  if ((o.reserved ?? ['core']).includes(lex.source.id)) {
+  if ((o.reserved ?? ['core', 'kanji']).includes(lex.source.id)) {
     throw new Error(`lexicon.source.id: "${lex.source.id}" is a bundled source and cannot be imported`);
   }
   return lex;

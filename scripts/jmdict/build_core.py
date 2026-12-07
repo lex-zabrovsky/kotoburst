@@ -210,6 +210,18 @@ JMDICT_CREDIT = {
 REQUIRED = {'id': int, 'headword': str, 'reading': str, 'masu': str}
 
 
+def build_links(words):
+    """One `word-kanji` link per distinct kanji (U+4E00-U+9FFF) in each word's `written` form.
+
+    Derived from `written` alone, so the lexicon never links a character its word does not contain."""
+    links = []
+    for word in words:
+        for ch in dict.fromkeys(word.get('written', '')):
+            if '一' <= ch <= '鿿':
+                links.append({'type': 'word-kanji', 'from': word['id'], 'to': f'kj-{ord(ch):x}'})
+    return links
+
+
 def build_lexicon(items, entries, date, revision):
     """The lexicon document: words in list order, `meta.rank` the list position."""
     words = []
@@ -219,7 +231,7 @@ def build_lexicon(items, entries, date, revision):
         word = build_word(entries[item['id']], item)
         word['meta'] = {'rank': rank}
         words.append(word)
-    return {
+    lex = {
         'format': 'kotoburst-lexicon',
         'version': 1,
         'source': {
@@ -230,6 +242,10 @@ def build_lexicon(items, entries, date, revision):
         },
         'words': words,
     }
+    links = build_links(words)
+    if links:
+        lex['links'] = links
+    return lex
 
 
 def check_items(items):

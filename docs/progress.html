@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-07",
-  "mainAt": "the L4 merge",
-  "next": "M2",
+  "mainAt": "the L4 merge (branch m2-kanjidic2 is ready, not merged)",
+  "next": "I1",
   "pushed": "Nothing has been pushed or deployed (no remote).",
   "suite": [
-    { "label": "unit tests", "value": "552" },
-    { "label": "script tests", "value": "39" },
+    { "label": "unit tests", "value": "562" },
+    { "label": "script tests", "value": "75" },
     { "label": "e2e tests", "value": "46" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page) and the type check were re-run on 2026-12-07; script tests, e2e and build are as recorded in the backlog snapshot of 2026-12-06.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-07, on the M2 branch.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -37,7 +37,7 @@
       "goal": "Build the curated base from open data with scripts in the repo, not in the app.",
       "tickets": [
         { "id": "M1", "title": "JMdict pipeline for verbs", "size": "L", "needs": ["L1"], "done": true, "blurb": "100 curated beginner verbs from JMdict, with a per-verb choice of senses." },
-        { "id": "M2", "title": "KANJIDIC2 and kanji links", "size": "M", "needs": ["M1"], "blurb": "Kanji entities with grade, readings and word to kanji links." },
+        { "id": "M2", "title": "KANJIDIC2 and kanji links", "size": "M", "needs": ["M1"], "done": true, "blurb": "The 86 kanji of the core verbs, with grade, readings and word to kanji links." },
         { "id": "M3", "title": "Attribution and licence record", "size": "S", "needs": ["M1"], "done": true, "blurb": "docs/credits.md; the EDRDG licence checks are recorded." },
         { "id": "M4", "title": "Credits screen", "size": "S", "needs": ["L2b"], "blurb": "Show the attribution text inside the app." }
       ]
@@ -92,12 +92,14 @@
   "questions": [
     "Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the tab-mixing note from the L2b review matters.",
     "The EDRDG licence must be re-read before any release: which CC BY-SA version applies and what the in-app attribution must name and link (M4 does this).",
+    "The KANJIDIC2 dump used (database 2026-341) lives only in /tmp. A re-run needs a fresh download, which may change meanings, readings and frequency bands.",
     "The JMdict dump used is dated 2026-12-06 and lives only in /tmp. A re-run needs a fresh download, which may change glosses and priority markers; core-first-glosses.json will flag it."
   ],
   "followups": [
     { "area": "L2", "what": "store, index, session", "count": 3 },
     { "area": "M1", "what": "mining script", "count": 7 },
     { "area": "M1c", "what": "sense choice", "count": 3 },
+    { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
   ],
@@ -117,7 +119,8 @@
     { "date": "2026-12-06", "ids": "M1c", "title": "Choosing glosses", "text": "A verb can pick its JMdict senses; six do." },
     { "date": "2026-12-06", "ids": "L2b", "title": "App switch", "text": "The app runs on the lexicon-backed core; old progress migrates to v3 with a backup." },
     { "date": "2026-12-06", "ids": "L3", "title": "Sequencing", "text": "Learning order and stages derived from tags and the owner's pins." },
-    { "date": "2026-12-06", "ids": "L4", "title": "Activity queries", "text": "select with requiresSection and reach; conjugation is built on them." }
+    { "date": "2026-12-06", "ids": "L4", "title": "Activity queries", "text": "select with requiresSection and reach; conjugation is built on them." },
+    { "date": "2026-12-07", "ids": "M2", "title": "Kanji and links", "text": "86 kanji from KANJIDIC2 as a bundled lexicon, and a word to kanji link for each verb." }
   ]
 }
 </script>
