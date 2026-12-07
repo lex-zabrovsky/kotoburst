@@ -1,3 +1,5 @@
+import { checkMedia } from './media-check';
+import { openBundle, readMember } from './media-bundle';
 import { parseLexicon, type Lexicon, type LexiconContext, type LexMedia } from './lexicon';
 import { emptyProgress, mergeProgress, parseProgress, serializeProgress, V2_HEADER, type ProgressState } from './progress-file';
 
@@ -60,7 +62,7 @@ export interface MediaStore {
   importMedia(
     sourceId: string,
     bundle: Blob,
-    o?: { storage?: StorageManager; onProgress?: (done: number, total: number) => void },
+    o?: { storage?: StorageManager; onProgress?: (done: number, total: number) => void | Promise<void> },
   ): Promise<MediaImportResult>;
   /** A stored file as a `Blob` typed with the declared MIME type. Play it through `URL.createObjectURL`, never inline. */
   getMedia(sourceId: string, mediaId: string): Promise<Blob | undefined>;
@@ -173,6 +175,9 @@ const DB_NAME = 'kotoburst';
 const KV = 'kv';
 const LEX = 'lexicons';
 const MEDIA = 'media';
+/** A batch of media files is written when it holds this many files or bytes (a transaction cannot wait on the zip reader). */
+const MEDIA_BATCH_FILES = 50;
+const MEDIA_BATCH_BYTES = 8_000_000;
 const DB_VERSION = 3;
 const KEY = 'progress';
 const V2_BACKUP = 'progress.v2-backup';
@@ -299,8 +304,92 @@ export class IndexedDbStore implements Store {
     return found;
   }
 
-  async importMedia(): Promise<MediaImportResult> {
-    throw new Error('importMedia is not implemented yet');
+  async importMedia(sourceId: string, bundle: Blob, o: Parameters<MediaStore['importMedia']>[2] = {}): Promise<MediaImportResult> {
+    const rec = (await done(this.db.transaction(LEX).objectStore(LEX).get(sourceId))) as LexRecord | undefined;
+    if (!rec) throw new Error(`source "${sourceId}" has no stored lexicon: add the lexicon before its media`);
+    const declared = parseLexicon(rec.text).media;
+    const entries = await openBundle(bundle); // a refused bundle throws here, before anything is written
+    const todo = declared.filter((m) => entries.has(m.file));
+    const result: MediaImportResult = {
+      stored: 0, bytes: 0, missing: declared.length - todo.length, rejected: [],
+      ignored: entries.size - new Set(todo.map((m) => m.file)).size, persistence: 'unsupported',
+    };
+    const storage = o.storage;
+    if (storage?.persist) result.persistence = (await storage.persist()) ? 'granted' : 'refused';
+    if (storage?.estimate) {
+      const { usage = 0, quota = 0 } = await storage.estimate();
+      const need = todo.reduce((n, m) => n + m.bytes, 0);
+      if (quota > 0 && quota - usage < need) {
+        throw new MediaSpaceError(`the media needs ${need} bytes but the browser reports ${Math.max(0, quota - usage)} bytes free`);
+      }
+    }
+    let batch: { key: string; rec: MediaRecord }[] = [];
+    let batchBytes = 0;
+    let handled = 0;
+    let reported = 0;
+    const flush = async () => {
+      if (batch.length > 0) {
+        await this.writeMediaBatch(sourceId, rec.revision, batch);
+        result.stored += batch.length;
+        result.bytes += batchBytes;
+      }
+      batch = [];
+      batchBytes = 0;
+      if (handled !== reported) {
+        reported = handled;
+        await o.onProgress?.(handled, todo.length);
+      }
+    };
+    try {
+      for (const m of todo) {
+        const entry = entries.get(m.file)!;
+        handled += 1;
+        if (entry.size !== m.bytes) {
+          result.rejected.push({ id: m.id, reason: 'size' });
+        } else {
+          const data = await readMember(bundle, entry);
+          const check = await checkMedia(m, data);
+          if (check.ok) {
+            batch.push({ key: `${sourceId}/${m.id}`, rec: { blob: new Blob([data], { type: m.mime }), file: m.file, bytes: m.bytes } });
+            batchBytes += m.bytes;
+          } else {
+            result.rejected.push({ id: m.id, reason: check.reason });
+          }
+        }
+        if (batch.length >= MEDIA_BATCH_FILES || batchBytes >= MEDIA_BATCH_BYTES) await flush();
+      }
+      await flush();
+    } catch (e) {
+      if ((e as { name?: string }).name !== 'QuotaExceededError') throw e;
+      result.error = `the browser ran out of storage space (QuotaExceededError) after ${result.stored} files`;
+    }
+    return result;
+  }
+
+  /** One transaction: the files go in only while the source's lexicon is still the revision the import started with. */
+  private async writeMediaBatch(sourceId: string, revision: number, items: { key: string; rec: MediaRecord }[]): Promise<void> {
+    const tx = this.db.transaction([LEX, MEDIA], 'readwrite');
+    let failure: unknown;
+    const finished = new Promise<void>((res, rej) => {
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(failure ?? tx.error ?? new Error('transaction aborted'));
+    });
+    const get = tx.objectStore(LEX).get(sourceId);
+    get.onsuccess = () => {
+      const now = get.result as LexRecord | undefined;
+      try {
+        if (!now || now.revision !== revision) {
+          throw new Error(`source "${sourceId}" changed while its media was being imported; run the import again`);
+        }
+        const os = tx.objectStore(MEDIA);
+        for (const it of items) os.put(it.rec, it.key);
+      } catch (e) {
+        failure = e;
+        tx.abort();
+      }
+    };
+    await finished;
   }
   async getMedia(sourceId: string, mediaId: string): Promise<Blob | undefined> {
     const rec = (await done(this.db.transaction(MEDIA).objectStore(MEDIA).get(`${sourceId}/${mediaId}`))) as MediaRecord | undefined;

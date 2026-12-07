@@ -2,54 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, test } from 'vitest';
 import { MediaUnavailableError, MemoryStore, openStore } from '../src/core/store';
 import { serializeProgress, type ProgressState } from '../src/core/progress-file';
-
-export interface M {
-  id: string;
-  file: string;
-  bytes: number;
-}
-const hex = (c: string) => c.repeat(16);
-export const audio = (name: string, bytes = 10): M => ({ id: name, file: `audio/${hex(name[0]!)}.mp3`, bytes });
-export const lexText = (o: { id?: string; revision?: number; media?: M[] } = {}) => {
-  const id = o.id ?? 'demo';
-  return JSON.stringify({
-    format: 'kotoburst-lexicon', version: 1,
-    source: { id, title: 'Demo', revision: o.revision ?? 1, credits: [] },
-    words: [{ id: 'jm1', reading: 'たべる', glosses: ['to eat'] }],
-    media: (o.media ?? []).map((m) => ({ id: `${id}-${m.id}`, kind: 'audio', mime: 'audio/mpeg', file: m.file, bytes: m.bytes })),
-  });
-};
-
-const open = (idb: IDBFactory, version?: number) =>
-  new Promise<IDBDatabase>((res, rej) => {
-    const r = idb.open('kotoburst', version);
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-const tx = async <T>(db: IDBDatabase, store: string, mode: IDBTransactionMode, f: (os: IDBObjectStore) => IDBRequest<T>) => {
-  const t = db.transaction(store, mode);
-  const req = f(t.objectStore(store));
-  return new Promise<T>((res, rej) => {
-    t.oncomplete = () => res(req.result);
-    t.onerror = t.onabort = () => rej(t.error);
-  });
-};
-/** Writes media records straight into the database, as `importMedia` will. */
-export const seed = async (idb: IDBFactory, source: string, media: M[]) => {
-  const db = await open(idb);
-  for (const m of media) {
-    await tx(db, 'media', 'readwrite', (os) =>
-      os.put({ blob: new Blob([new Uint8Array(m.bytes)], { type: 'audio/mpeg' }), file: m.file, bytes: m.bytes }, `${source}/${source}-${m.id}`),
-    );
-  }
-  db.close();
-};
-const keys = async (idb: IDBFactory) => {
-  const db = await open(idb);
-  const k = (await tx(db, 'media', 'readonly', (os) => os.getAllKeys())).map(String).sort();
-  db.close();
-  return k;
-};
+import { audio, hex, keys, lexText, open, seed, tx } from './helpers/media';
 
 describe('the version 3 database', () => {
   test('an upgrade from version 2 keeps progress and lexicons and adds the media store', async () => {
