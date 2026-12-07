@@ -1,0 +1,351 @@
+{
+  "format": "kotoburst-lexicon",
+  "version": 1,
+  "source": {
+    "id": "kaishi",
+    "title": "Kaishi 1.5k (9.9.9)",
+    "revision": 1,
+    "credits": [
+      {
+        "id": "kaishi",
+        "name": "Kaishi 1.5k",
+        "licence": "not stated",
+        "attribution": "Kaishi 1.5k by donkuri and contributors. Sentences come from various Core decks, pictures from irasutoya, audio partly from NHK-2016, JLPT Tango and the AJT add-on.",
+        "url": "https://github.com/donkuri/kaishi"
+      },
+      {
+        "id": "jmdict",
+        "name": "JMdict",
+        "licence": "CC BY-SA 4.0",
+        "attribution": "Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.",
+        "url": "https://www.edrdg.org/jmdict/j_jmdict.html"
+      }
+    ]
+  },
+  "words": [
+    {
+      "id": "jm1358280",
+      "reading": "たべる",
+      "written": "食べる",
+      "furigana": [
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べる"
+        ]
+      ],
+      "glosses": [
+        "to eat",
+        "to live on (e.g. a salary)"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:news2",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:nf25",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:101",
+        "rank": 0,
+        "note": "to eat"
+      }
+    },
+    {
+      "id": "jm1591110",
+      "reading": "きく",
+      "written": "聞く",
+      "furigana": [
+        [
+          "聞",
+          "き"
+        ],
+        [
+          "く"
+        ]
+      ],
+      "alt": [
+        {
+          "written": "聴く",
+          "reading": "きく"
+        }
+      ],
+      "glosses": [
+        "to hear",
+        "to listen (to)",
+        "to ask",
+        "to enquire"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:102",
+        "rank": 1,
+        "note": "to hear; to ask"
+      }
+    },
+    {
+      "id": "jm1586270",
+      "reading": "あく",
+      "written": "開く",
+      "alt": [
+        {
+          "written": "空く",
+          "reading": "あく"
+        }
+      ],
+      "glosses": [
+        "to open",
+        "to become available"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5k",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:104",
+        "rank": 3,
+        "note": "to open; to become available"
+      }
+    },
+    {
+      "id": "jm9000003",
+      "reading": "いる",
+      "alt": [
+        {
+          "written": "要る",
+          "reading": "いる"
+        }
+      ],
+      "glosses": [
+        "to need",
+        "to be required"
+      ],
+      "tags": [
+        {
+          "t": "pos:v5r",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:106",
+        "rank": 5,
+        "note": "to need"
+      }
+    },
+    {
+      "id": "kaishi-107",
+      "reading": "いる",
+      "glosses": [
+        "something unrelated"
+      ],
+      "tags": [
+        {
+          "t": "x-kaishi:unmatched",
+          "src": "kaishi"
+        }
+      ],
+      "meta": {
+        "origin": "anki:107",
+        "rank": 6
+      }
+    },
+    {
+      "id": "kaishi-108",
+      "reading": "ほげ",
+      "glosses": [
+        "a made-up word"
+      ],
+      "tags": [
+        {
+          "t": "x-kaishi:unmatched",
+          "src": "kaishi"
+        }
+      ],
+      "meta": {
+        "origin": "anki:108",
+        "rank": 7
+      }
+    },
+    {
+      "id": "jm9000002",
+      "reading": "いる",
+      "alt": [
+        {
+          "written": "居る",
+          "reading": "いる"
+        }
+      ],
+      "glosses": [
+        "to be (of animate objects)",
+        "to exist"
+      ],
+      "tags": [
+        {
+          "t": "pos:v1",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:109",
+        "rank": 8,
+        "note": "zzz"
+      }
+    },
+    {
+      "id": "jm9000001",
+      "reading": "あなた",
+      "glosses": [
+        "you"
+      ],
+      "tags": [
+        {
+          "t": "pos:pn",
+          "src": "jmdict"
+        },
+        {
+          "t": "freq:ichi1",
+          "src": "jmdict"
+        }
+      ],
+      "meta": {
+        "origin": "anki:110",
+        "rank": 9,
+        "note": "you"
+      }
+    }
+  ],
+  "sentences": [
+    {
+      "id": "kaishi-s101",
+      "text": "食べるのが好きです。",
+      "translation": "I like eating.",
+      "furigana": [
+        [
+          "食",
+          "た"
+        ],
+        [
+          "べるのが"
+        ],
+        [
+          "好",
+          "す"
+        ],
+        [
+          "きです。"
+        ]
+      ],
+      "meta": {
+        "origin": "anki:101"
+      }
+    },
+    {
+      "id": "kaishi-s102",
+      "text": "よく聞く。",
+      "translation": "I often hear it.",
+      "meta": {
+        "origin": "anki:102"
+      }
+    },
+    {
+      "id": "kaishi-s103",
+      "text": "先生に聞く。",
+      "translation": "I ask the teacher.",
+      "meta": {
+        "origin": "anki:103"
+      }
+    },
+    {
+      "id": "kaishi-s110",
+      "text": "あなたは先生です。",
+      "meta": {
+        "origin": "anki:110"
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "kaishi-abbbbbbbbbbbbbbbb",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "file": "audio/bbbbbbbbbbbbbbbb.mp3",
+      "bytes": 200
+    },
+    {
+      "id": "kaishi-aaaaaaaaaaaaaaaaa",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "file": "audio/aaaaaaaaaaaaaaaa.mp3",
+      "bytes": 100
+    },
+    {
+      "id": "kaishi-pcccccccccccccccc",
+      "kind": "image",
+      "mime": "image/webp",
+      "file": "img/cccccccccccccccc.webp",
+      "bytes": 300
+    }
+  ],
+  "links": [
+    {
+      "type": "word-sentence",
+      "from": "jm1358280",
+      "to": "kaishi-s101"
+    },
+    {
+      "type": "sentence-audio",
+      "from": "kaishi-s101",
+      "to": "kaishi-abbbbbbbbbbbbbbbb"
+    },
+    {
+      "type": "word-audio",
+      "from": "jm1358280",
+      "to": "kaishi-aaaaaaaaaaaaaaaaa"
+    },
+    {
+      "type": "word-image",
+      "from": "jm1358280",
+      "to": "kaishi-pcccccccccccccccc"
+    },
+    {
+      "type": "word-sentence",
+      "from": "jm1591110",
+      "to": "kaishi-s102"
+    },
+    {
+      "type": "word-sentence",
+      "from": "jm1591110",
+      "to": "kaishi-s103"
+    },
+    {
+      "type": "sentence-audio",
+      "from": "kaishi-s103",
+      "to": "kaishi-abbbbbbbbbbbbbbbb"
+    },
+    {
+      "type": "word-sentence",
+      "from": "jm9000001",
+      "to": "kaishi-s110"
+    }
+  ]
+}

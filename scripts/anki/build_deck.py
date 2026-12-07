@@ -10,13 +10,17 @@ read in memory by name, and the collection is opened from memory. Standard libra
 (`compression.zstd`); `-I` keeps the current directory and this directory off sys.path, so this file has no
 sibling imports. See docs/superpowers/specs/2026-12-07-anki-import-script-design.md.
 """
+import argparse
 import gzip
+import hashlib
 import html
 import io
 import json
+import os
 import re
 import sqlite3
 import sys
+import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
@@ -634,5 +638,82 @@ def build_lexicon(results, deck, jm, revision):
     return lexicon, report
 
 
+def _inside(path, directory):
+    path, directory = os.path.realpath(path), os.path.realpath(directory)
+    return os.path.commonpath([path, directory]) == directory
+
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _core_ids(path):
+    with open(path, encoding='utf-8') as f:
+        core = json.load(f)
+    words = core.get('words') if isinstance(core, dict) else None
+    if not isinstance(words, list) or not all(isinstance(w, dict) and isinstance(w.get('id'), str) for w in words):
+        raise ValueError('the core lexicon has no words array of ids')
+    return {w['id'] for w in words}
+
+
+def _write_pair(files):
+    """Write [(path, dict)] atomically as a pair: every temp file is complete before any is moved into place."""
+    temps = []
+    try:
+        for path, data in files:
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix='.build-deck-', suffix='.tmp')
+            temps.append((tmp, path))
+            with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.write('\n')
+        for tmp, path in temps:
+            os.replace(tmp, path)
+        temps = []
+    finally:
+        for tmp, _ in temps:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description='Build the kaishi lexicon and a report from an Anki deck and a JMdict dump.')
+    ap.add_argument('--apkg', required=True)
+    ap.add_argument('--jmdict', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--report', required=True)
+    ap.add_argument('--overrides')
+    ap.add_argument('--core', help='core.json: its word ids feed the "a candidate is in core" warning')
+    ap.add_argument('--revision', type=int, default=1)
+    args = ap.parse_args(argv)
+    try:
+        if zstd is None:
+            raise ValueError('Python 3.14 or newer is needed (compression.zstd)')
+        for name in ('out', 'report', 'overrides'):
+            path = getattr(args, name)
+            if path and any(_inside(path, os.path.dirname(os.path.abspath(i))) for i in (args.apkg, args.jmdict)):
+                raise ValueError(f'--{name} is inside the directory of an input; keep it elsewhere')
+        if os.path.realpath(args.out) == os.path.realpath(args.report):
+            raise ValueError('--out and --report are the same file')
+        deck = read_deck(args.apkg)
+        jm = read_jmdict(args.jmdict)
+        overrides = load_overrides(args.overrides, deck['notes'], jm) if args.overrides else {}
+        core_ids = _core_ids(args.core) if args.core else set()
+        lexicon, report = build_lexicon(match_notes(deck['notes'], jm, overrides, core_ids), deck, jm, args.revision)
+        report['inputs'] = {'apkg_sha256': _sha256(args.apkg), 'apkg_bytes': os.path.getsize(args.apkg)}
+        _write_pair([(args.out, lexicon), (args.report, report)])
+    except (ValueError, OSError, json.JSONDecodeError, ET.ParseError, sqlite3.Error, zipfile.BadZipFile) as e:
+        print(f'build_deck: {e}', file=sys.stderr)
+        return 1
+    c = report['counts']
+    print(f'build_deck: {c["notes"]} notes: {c["matched"]} matched, {c["meaning"]} by meaning, {c["override"]} by override, '
+          f'{c["own"]} own words, {c["ignored"]} ignored; {c["merged"]} merged words; {c["words"]} words, {c["sentences"]} sentences, '
+          f'{c["media"]} media ({c["media_skipped"]} skipped), {c["links"]} links')
+    return 0
+
+
 if __name__ == '__main__':
-    sys.exit('build_deck: not finished')
+    sys.exit(main(sys.argv[1:]))

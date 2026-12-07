@@ -1,16 +1,22 @@
+import contextlib
 import gzip
+import hashlib
 import importlib.util
+import io
+import json
 import os
 import shutil
 import sqlite3
 import tempfile
 import time
+import sys
 import unittest
 import zipfile
 from compression import zstd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JMDICT = os.path.join(HERE, 'fixtures', 'jmdict-fragment.xml')
+SAMPLE = os.path.join(HERE, '..', '..', 'tests', 'fixtures', 'anki', 'kaishi-sample.json')
 
 
 def load():
@@ -415,6 +421,90 @@ class BuildLexicon(unittest.TestCase):
             build([n(7, 'ほげ', 'ほげ', 'x' * 201)])
 
 
+def synthetic_apkg(path):
+    """The sample deck: a welcome note with a version, then NOTES, due in list order."""
+    welcome = {'id': 1, 'due': 0, 'fields': {'Word': 'Welcome to Kaishi 1.5k! (version 9.9.9)<br>', 'Sentence': 'Hello'}}
+    notes = [welcome] + [{'id': x['id'], 'due': i + 1, 'fields': x['fields']} for i, x in enumerate(NOTES[1:])]
+    make_apkg(path, notes, [(name, m['size'], m['sha1']) for name, m in MEDIA.items()])
+
+
+class Main(Base):
+    def setUp(self):
+        super().setUp()
+        self.apkg = os.path.join(self.dir, 'deck', 'deck.apkg')
+        os.makedirs(os.path.dirname(self.apkg))
+        synthetic_apkg(self.apkg)
+        self.out = os.path.join(self.dir, 'out', 'kaishi.json')
+        self.report = os.path.join(self.dir, 'out', 'report.json')
+        os.makedirs(os.path.dirname(self.out))
+        self.overrides = os.path.join(self.dir, 'overrides.json')
+        with open(self.overrides, 'w') as f:
+            f.write('{"109": 9000002}')
+        self.core = os.path.join(self.dir, 'core.json')
+        with open(self.core, 'w') as f:
+            json.dump({'words': [{'id': 'jm9000002'}]}, f)
+
+    def run_main(self, *extra, out=None, report=None, overrides=None):
+        args = ['--apkg', self.apkg, '--jmdict', JMDICT, '--out', out or self.out, '--report', report or self.report,
+                '--overrides', overrides or self.overrides, '--core', self.core, *extra]
+        err, outbuf = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(outbuf):
+            code = bd.main(args)
+        self.stdout, self.stderr = outbuf.getvalue(), err.getvalue()
+        return code
+
+    def read(self, path):
+        with open(path, 'rb') as f:
+            return f.read()
+
+    def test_it_writes_both_files_deterministically(self):
+        self.assertEqual(self.run_main(), 0)
+        first = (self.read(self.out), self.read(self.report))
+        self.assertTrue(first[0].endswith(b'\n') and first[1].endswith(b'\n'))
+        self.assertIn('食べる', first[0].decode('utf-8'))  # not \u-escaped
+        self.assertIn('notes', self.stdout)
+        self.assertEqual(self.run_main(), 0)
+        self.assertEqual((self.read(self.out), self.read(self.report)), first)
+        self.assertEqual(self.run_main('--revision', '4'), 0)
+        self.assertEqual(json.loads(self.read(self.out))['source']['revision'], 4)
+
+    def test_the_report_carries_the_input_hashes_and_the_core_warning(self):
+        self.assertEqual(self.run_main(), 0)
+        report = json.loads(self.read(self.report))
+        self.assertEqual(report['inputs']['apkg_sha256'], hashlib.sha256(self.read(self.apkg)).hexdigest())
+        self.assertEqual(report['jmdict']['date'], '2026-12-06')
+        self.assertIn('core', {o['note']: o for o in report['own']}[107]['warning'])
+
+    def test_a_failing_run_exits_1_leaves_no_file_and_keeps_a_previous_output(self):
+        self.assertEqual(self.run_main(), 0)
+        before = (self.read(self.out), self.read(self.report))
+        with open(self.overrides, 'w') as f:
+            f.write('{"424242": 9000002}')
+        self.assertEqual(self.run_main(), 1)
+        self.assertTrue(self.stderr.startswith('build_deck:'))
+        self.assertEqual((self.read(self.out), self.read(self.report)), before)
+        os.remove(self.out)
+        os.remove(self.report)
+        self.assertEqual(self.run_main(), 1)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+
+    def test_an_output_or_overrides_file_inside_an_input_directory_is_refused(self):
+        fixtures = os.path.dirname(JMDICT)
+        inside = os.path.join(fixtures, 'should-not-exist.json')
+        self.addCleanup(lambda: os.path.exists(inside) and os.remove(inside))
+        self.assertEqual(self.run_main(out=inside), 1)
+        self.assertEqual(self.run_main(report=inside), 1)
+        self.assertFalse(os.path.exists(inside))
+        also_inside = os.path.join(self.dir, 'deck', 'overrides-in-the-deck-dir.json')
+        shutil.copy(self.overrides, also_inside)
+        self.assertEqual(self.run_main(overrides=also_inside), 1)
+        self.assertEqual(self.run_main(out=os.path.join(self.dir, 'deck', 'x.json')), 1)
+
+    def test_the_output_is_the_committed_sample(self):
+        self.assertEqual(self.run_main(), 0)
+        self.assertEqual(self.read(self.out), self.read(SAMPLE))
+
+
 class ParseFurigana(unittest.TestCase):
     def test_a_base_is_the_run_of_kanji_before_its_reading_and_delimiter_spaces_go(self):
         self.assertEqual(bd.parse_furigana(' 食[た]べます', '食べます'), [['食', 'た'], ['べます']])
@@ -599,4 +689,17 @@ class ReadJmdict(unittest.TestCase):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--write-sample']:  # regenerate tests/fixtures/anki/kaishi-sample.json
+        work = tempfile.mkdtemp()
+        os.makedirs(os.path.join(work, 'deck'))
+        synthetic_apkg(os.path.join(work, 'deck', 'deck.apkg'))
+        with open(os.path.join(work, 'overrides.json'), 'w') as f:
+            f.write('{"109": 9000002}')
+        with open(os.path.join(work, 'core.json'), 'w') as f:
+            json.dump({'words': [{'id': 'jm9000002'}]}, f)
+        code = bd.main(['--apkg', os.path.join(work, 'deck', 'deck.apkg'), '--jmdict', JMDICT, '--out', sys.argv[2], '--report',
+                        os.path.join(work, 'report.json'), '--overrides', os.path.join(work, 'overrides.json'),
+                        '--core', os.path.join(work, 'core.json')])
+        shutil.rmtree(work, ignore_errors=True)
+        sys.exit(code)
     unittest.main()
