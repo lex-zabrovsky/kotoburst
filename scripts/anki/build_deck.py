@@ -11,10 +11,13 @@ read in memory by name, and the collection is opened from memory. Standard libra
 sibling imports. See docs/superpowers/specs/2026-12-07-anki-import-script-design.md.
 """
 import gzip
+import html
 import io
+import json
 import re
 import sqlite3
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -28,6 +31,10 @@ MAX_MEDIA_MAP = 16 * 1024 * 1024
 MAX_MEMBERS = 100_000
 PACKAGE_VERSION = 3  # the newest .apkg format: zstd collection and media map
 VERSION_RE = re.compile(r'\(version ([0-9][0-9.]*[0-9])\)')
+ACCEPT_SCORE = 0.5  # a candidate must score at least this, and lead the next by MARGIN, to win by meaning
+MARGIN = 0.2
+BRACKET_WEIGHT = 0.5
+STOPWORDS = frozenset('a an the to of or and in on for be is are with by as at it its e g etc one someone something'.split())
 CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
 CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 
@@ -228,6 +235,112 @@ def read_jmdict(path):
     except (ET.ParseError, ValueError) as e:
         raise ValueError(f'the dump is not well-formed JMdict: {e}') from None
     return {'entries': entries, 'forms': forms, 'date': created.group(1)}
+
+
+def clean_text(raw):
+    """Plain text from an Anki field: tags removed, entities decoded, whitespace folded."""
+    text = re.sub(r'<[^>]*>', '', re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
+    return ' '.join(html.unescape(text).split())
+
+
+def fold(text):
+    """NFKC, lower case, katakana to hiragana: how spellings and readings are compared."""
+    text = unicodedata.normalize('NFKC', text).lower()
+    return ''.join(chr(ord(c) - 0x60) if '\u30a1' <= c <= '\u30f6' else c for c in text)
+
+
+def _weights(text):
+    """Word tokens of an English text with weights: 1 outside brackets, BRACKET_WEIGHT inside them."""
+    weights = {}
+    for part in re.split(r'(\([^)]*\)|\[[^\]]*\])', text):
+        weight = BRACKET_WEIGHT if part[:1] in '([' and part else 1.0
+        for token in re.findall(r'[a-z0-9]+', part.lower()):
+            if token not in STOPWORDS:
+                weights[token] = max(weights.get(token, 0.0), weight)
+    return weights
+
+
+def _score(wanted, offered):
+    total = sum(wanted.values())
+    return sum(min(w, offered[t]) for t, w in wanted.items() if t in offered) / total if total else 0.0
+
+
+def _best_sense(entry, wanted):
+    """(score, index) of the sense whose glosses overlap the note's meaning most; the first on a tie."""
+    scores = [_score(wanted, _weights(' ; '.join(sense['glosses']))) for sense in entry['senses']]
+    best = max(range(len(scores)), key=lambda i: (scores[i], -i))
+    return scores[best], best
+
+
+def match_notes(notes, jm, overrides, core_ids):
+    """One result per note, in note order:
+    {'note', 'status', 'entry', 'sense', 'reason', 'candidates', 'in_core', 'score'}.
+
+    status: 'ignored' (no reading or no meaning), 'matched' (one entry), 'meaning' (several, settled by the
+    meaning), 'override' (named by the owner), or 'own' (no entry, or several and no clear winner)."""
+    folded = {}
+    for (spelling, reading), seqs in jm['forms'].items():
+        found = folded.setdefault((fold(spelling), fold(reading)), [])
+        found.extend(q for q in seqs if q not in found)
+    results = []
+    for n in notes:
+        fields = n['fields']
+        word, reading, meaning = (clean_text(fields.get(k, '')) for k in ('Word', 'Word Reading', 'Word Meaning'))
+        result = {'note': n, 'status': 'own', 'entry': None, 'sense': None, 'reason': None, 'candidates': [], 'in_core': False, 'score': None}
+        results.append(result)
+        if not reading or not meaning:
+            result.update(status='ignored', reason='no reading' if not reading else 'no meaning')
+            continue
+        wanted = _weights(meaning)
+        if n['id'] in overrides:
+            entry = overrides[n['id']]
+            result.update(status='override', entry=entry, candidates=[entry])
+            result['score'], result['sense'] = _best_sense(jm['entries'][entry], wanted)
+            result['in_core'] = f'jm{entry}' in core_ids
+            continue
+        candidates = sorted({q for part in reading.split('・') for q in folded.get((fold(word), fold(part)), [])})
+        result['candidates'] = candidates
+        result['in_core'] = any(f'jm{q}' in core_ids for q in candidates)
+        if not candidates:
+            result['reason'] = 'no JMdict entry'
+        elif len(candidates) == 1:
+            result.update(status='matched', entry=candidates[0])
+            result['score'], result['sense'] = _best_sense(jm['entries'][candidates[0]], wanted)
+        else:
+            ranked = sorted(((*_best_sense(jm['entries'][q], wanted), q) for q in candidates), key=lambda r: (-r[0], r[2]))
+            (top, sense, entry), runner_up = ranked[0], ranked[1][0]
+            if top >= ACCEPT_SCORE and top - runner_up >= MARGIN:
+                result.update(status='meaning', entry=entry, sense=sense, score=top)
+            else:
+                result['reason'] = 'ambiguous'
+    return results
+
+
+def load_overrides(path, notes, jm):
+    """The owner's {note id: JMdict entry id} map, checked against the deck and the dump."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            raw = json.load(f)
+    except json.JSONDecodeError as e:
+        raise ValueError(f'the overrides file is not valid JSON: {e}') from None
+    if not isinstance(raw, dict):
+        raise ValueError('the overrides file must be a JSON object of note id to entry id')
+    by_id = {n['id']: n for n in notes}
+    overrides = {}
+    for key, entry in raw.items():
+        if not key.isdigit() or int(key) not in by_id:
+            raise ValueError(f'overrides: "{key}" is not a note of the deck')
+        if not isinstance(entry, int) or isinstance(entry, bool):
+            raise ValueError(f'overrides: the entry for note {key} must be an integer')
+        if entry not in jm['entries']:
+            raise ValueError(f'overrides: note {key} names entry {entry}, which is not in the JMdict dump')
+        fields = by_id[int(key)]['fields']
+        spellings = {fold(f) for f in jm['entries'][entry]['kebs'] + jm['entries'][entry]['rebs']}
+        wanted = {fold(clean_text(fields.get('Word', '')))} | {fold(p) for p in clean_text(fields.get('Word Reading', '')).split('・')}
+        if not spellings & wanted:
+            raise ValueError(f'overrides: entry {entry} has neither the word nor the reading of note {key}')
+        overrides[int(key)] = entry
+    return overrides
 
 
 if __name__ == '__main__':

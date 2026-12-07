@@ -179,6 +179,120 @@ class ReadDeck(Base):
         self.assertEqual(sorted(os.listdir(self.dir)), ['deck.apkg'])
 
 
+def note(nid, word, reading, meaning, **more):
+    return {'id': nid, 'fields': {'Word': word, 'Word Reading': reading, 'Word Meaning': meaning, **more}}
+
+
+def mini_jm(*entries):
+    """A tiny JMdict structure: entries are (ent_seq, [(spelling or None, reading)], [[gloss, ...] per sense])."""
+    jm = {'entries': {}, 'forms': {}, 'date': '2026-12-06'}
+    for seq, forms, senses in entries:
+        jm['entries'][seq] = {
+            'kebs': [k for k, _ in forms if k], 'rebs': [r for _, r in forms], 'pri': {},
+            'senses': [{'pos': ['v1'], 'glosses': g} for g in senses],
+        }
+        for k, r in forms:
+            for spelling in {k or r, r}:
+                jm['forms'].setdefault((spelling, r), []).append(seq)
+    return jm
+
+
+class CleanText(unittest.TestCase):
+    def test_tags_entities_and_whitespace_are_cleaned(self):
+        self.assertEqual(bd.clean_text('<b>私</b>は&nbsp;<br>x'), '私は x')
+        self.assertEqual(bd.clean_text('to&nbsp;open &amp; close'), 'to open & close')
+        self.assertEqual(bd.clean_text('  a \n b\u00a0c '), 'a b c')
+        self.assertEqual(bd.clean_text(''), '')
+
+
+class MatchNotes(unittest.TestCase):
+    def setUp(self):
+        self.jm = bd.read_jmdict(JMDICT)
+
+    def one(self, n, overrides=None, core=()):
+        return bd.match_notes([n], self.jm, overrides or {}, set(core))[0]
+
+    def test_a_note_without_a_reading_or_a_meaning_is_ignored_with_the_reason(self):
+        self.assertEqual((self.one(note(1, 'Welcome', '', ''))['status'], self.one(note(1, 'Welcome', '', ''))['reason']), ('ignored', 'no reading'))
+        r = self.one(note(2, '食べる', 'たべる', ''))
+        self.assertEqual((r['status'], r['reason']), ('ignored', 'no meaning'))
+
+    def test_one_candidate_is_matched_and_the_best_sense_is_chosen(self):
+        r = self.one(note(1, '食べる', 'たべる', 'to eat'))
+        self.assertEqual((r['status'], r['entry'], r['sense'], r['candidates']), ('matched', 1358280, 0, [1358280]))
+        self.assertEqual(self.one(note(2, '聞く', 'きく', 'to ask'))['sense'], 1)
+        self.assertEqual(self.one(note(3, '聞く', 'きく', 'nothing in common'))['sense'], 0)
+
+    def test_several_candidates_are_settled_by_the_meaning_when_it_clearly_wins(self):
+        r = self.one(note(1, 'いる', 'いる', 'to need'))
+        self.assertEqual((r['status'], r['entry'], r['candidates']), ('meaning', 9000003, [9000002, 9000003]))
+        self.assertEqual(self.one(note(2, 'いる', 'いる', 'to be (of animate objects)'))['entry'], 9000002)
+
+    def test_no_clear_winner_is_an_own_word_listing_every_candidate(self):
+        r = self.one(note(1, 'いる', 'いる', 'something unrelated'))
+        self.assertEqual((r['status'], r['reason'], r['entry'], r['candidates']), ('own', 'ambiguous', None, [9000002, 9000003]))
+
+    def test_no_candidate_is_an_own_word(self):
+        r = self.one(note(1, 'ほげ', 'ほげ', 'nothing'))
+        self.assertEqual((r['status'], r['reason'], r['candidates']), ('own', 'no JMdict entry', []))
+
+    def test_a_reading_with_a_middle_dot_is_tried_per_part_and_counts_one_entry(self):
+        r = self.one(note(1, '何', 'なに・なん', 'what'))
+        self.assertEqual((r['status'], r['entry']), ('matched', 1188430))
+
+    def test_katakana_and_hiragana_spellings_meet(self):
+        jm = mini_jm((7, [(None, 'パン')], [['bread']]))
+        r = bd.match_notes([note(1, 'パン', 'ぱん', 'bread')], jm, {}, set())[0]
+        self.assertEqual((r['status'], r['entry']), ('matched', 7))
+
+    def test_bracketed_text_still_tells_two_entries_apart_at_half_weight(self):
+        jm = mini_jm(
+            (1, [('上げる', 'あげる')], [['to give (to an equal or inferior)']]),
+            (2, [('挙げる', 'あげる')], [['to give (to a superior)']]),
+        )
+        r = bd.match_notes([note(1, 'あげる', 'あげる', 'to give (to an equal or inferior)')], jm, {}, set())[0]
+        self.assertEqual((r['status'], r['entry']), ('meaning', 1))
+
+    def test_in_core_says_whether_a_candidate_is_already_a_core_verb(self):
+        self.assertTrue(self.one(note(1, 'いる', 'いる', 'to need'), core={'jm9000003'})['in_core'])
+        self.assertFalse(self.one(note(2, '食べる', 'たべる', 'to eat'), core={'jm9000003'})['in_core'])
+
+    def test_an_override_wins_over_everything(self):
+        r = self.one(note(1, 'いる', 'いる', 'to need'), overrides={1: 9000002})
+        self.assertEqual((r['status'], r['entry'], r['candidates']), ('override', 9000002, [9000002]))
+
+
+class LoadOverrides(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.jm = bd.read_jmdict(JMDICT)
+        self.notes = [note(10, 'いる', 'いる', 'to need'), note(11, '食べる', 'たべる', 'to eat')]
+
+    def load(self, text):
+        path = os.path.join(self.dir, 'overrides.json')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
+        return bd.load_overrides(path, self.notes, self.jm)
+
+    def test_a_valid_file_maps_note_ids_to_entries(self):
+        self.assertEqual(self.load('{"10": 9000002, "11": 1358280}'), {10: 9000002, 11: 1358280})
+        self.assertEqual(self.load('{}'), {})
+
+    def test_every_mistake_fails_naming_the_offender(self):
+        for text, word in [
+            ('{"99": 9000002}', '99'),            # not a note of the deck
+            ('{"10": 424242}', '424242'),         # not in JMdict
+            ('{"10": 1358280}', '1358280'),       # an entry with neither the word nor the reading
+            ('{"10": "9000002"}', '10'),          # not an integer
+            ('{"ten": 9000002}', 'ten'),          # not a note id
+            ('[1, 2]', 'object'),
+            ('not json', 'overrides'),
+        ]:
+            with self.assertRaisesRegex(ValueError, word, msg=text):
+                self.load(text)
+
+
 class ReadJmdict(unittest.TestCase):
     def setUp(self):
         self.jm = bd.read_jmdict(JMDICT)
