@@ -39,7 +39,7 @@ READ_FIELDS = (  # the note-type fields the script reads; a deck without any of 
     'Word', 'Word Reading', 'Word Meaning', 'Word Furigana', 'Word Audio',
     'Sentence', 'Sentence Meaning', 'Sentence Furigana', 'Sentence Audio', 'Picture',
 )
-VERSION_RE = re.compile(r'\(version ([0-9][0-9.]*[0-9])\)')
+VERSION_RE = re.compile(r'\(version ([0-9][0-9.]{0,30}[0-9])\)')
 ACCEPT_SCORE = 0.5  # a candidate must score at least this, and lead the next by MARGIN, to win by meaning
 MARGIN = 0.2
 BRACKET_WEIGHT = 0.5
@@ -53,6 +53,11 @@ MEDIA_TYPES = {  # extension: (kind, mime, directory)
     'png': ('image', 'image/png', 'img'), 'jpg': ('image', 'image/jpeg', 'img'), 'jpeg': ('image', 'image/jpeg', 'img'),
 }
 MAX_GLOSS, MAX_GLOSSES, MAX_ALT, MAX_NOTE, MAX_TEXT, MAX_FORM = 200, 20, 16, 500, 1000, 64
+LIMITS = {  # the lexicon validator's limits (src/core/lexicon.ts), checked before anything is written
+    'words': 50_000, 'sentences': 100_000, 'media': 100_000, 'links': 500_000, 'media_bytes': 500_000_000,
+    'form': MAX_FORM, 'alt': MAX_ALT, 'tags': 32, 'glosses': MAX_GLOSSES, 'gloss': MAX_GLOSS, 'text': MAX_TEXT,
+    'origin': 100, 'title': 120,
+}
 KANJI_RE = re.compile(r'[\u4e00-\u9fff\u3005\u3006]')
 KAISHI_CREDIT = {
     'id': 'kaishi',
@@ -568,6 +573,33 @@ def _own_word(wid, member, report):
     return out
 
 
+def check_limits(lexicon, limits=LIMITS):
+    """Fail, naming the note, when a value is over a lexicon limit; the output then always passes parseLexicon."""
+    def over(what, n, key):
+        if n > limits[key]:
+            raise ValueError(f'{what} is {n}, over the limit of {limits[key]}')
+    for key in ('words', 'sentences', 'media', 'links'):
+        over(f'the lexicon has {key}:', len(lexicon.get(key, [])), key)
+    over('the lexicon has media_bytes:', sum(m['bytes'] for m in lexicon.get('media', [])), 'media_bytes')
+    over('the source title length', len(lexicon['source']['title']), 'title')
+    for w in lexicon['words']:
+        who = w['meta']['origin']
+        over(f'{who}: the reading length', len(w['reading']), 'form')
+        over(f'{who}: the written form length', len(w.get('written', '')), 'form')
+        over(f'{who}: the number of alt forms', len(w.get('alt', [])), 'alt')
+        over(f'{who}: the number of tags', len(w['tags']), 'tags')
+        over(f'{who}: the origin length', len(w['meta']['origin']), 'origin')
+        if not w['glosses']:
+            raise ValueError(f'{who}: the word has no gloss')
+        over(f'{who}: the number of glosses', len(w['glosses']), 'glosses')
+        for g in w['glosses']:
+            over(f'{who}: a gloss length', len(g), 'gloss')
+    for x in lexicon.get('sentences', []):
+        who = x['meta']['origin']
+        over(f'{who}: the sentence length', len(x['text']), 'text')
+        over(f'{who}: the translation length', len(x.get('translation', '')), 'text')
+
+
 def build_lexicon(results, deck, jm, revision):
     """The lexicon and the report for matched notes: (lexicon dict, report dict).
 
@@ -670,6 +702,7 @@ def build_lexicon(results, deck, jm, revision):
     for key, section in (('sentences', sentences), ('media', list(media.values())), ('links', links)):
         if section:
             lexicon[key] = section
+    check_limits(lexicon)
     status = lambda name: sum(1 for r in results if r['status'] == name)
     report['counts'] = {
         'notes': len(results), 'ignored': len(report['ignored']), 'matched': status('matched'), 'meaning': status('meaning'),
@@ -733,6 +766,8 @@ def main(argv):
     try:
         if zstd is None:
             raise ValueError('Python 3.14 or newer is needed (compression.zstd)')
+        if args.revision < 1:
+            raise ValueError('--revision must be 1 or more')
         for name in ('out', 'report', 'overrides'):
             path = getattr(args, name)
             if path and any(_inside(path, os.path.dirname(os.path.abspath(i))) for i in (args.apkg, args.jmdict)):

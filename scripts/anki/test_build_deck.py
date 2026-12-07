@@ -136,6 +136,10 @@ class ReadDeck(Base):
         self.assertEqual(media['私_ワタシ.mp3'], {'size': 13284, 'sha1': sha})
         self.assertEqual(set(media), {'私_ワタシ.mp3', 'x.webp'})
 
+    def test_an_overlong_version_string_is_not_taken_as_the_version(self):
+        make_apkg(self.apkg, [{'id': 1, 'due': 0, 'fields': {'Word': 'Welcome (version ' + '1.' * 100 + '2)'}}])
+        self.assertEqual(bd.read_deck(self.apkg)['version'], 'unknown')
+
     def test_the_version_comes_from_the_welcome_note_else_unknown(self):
         make_apkg(self.apkg, [WELCOME])
         self.assertEqual(bd.read_deck(self.apkg)['version'], '2.4.3')
@@ -448,6 +452,28 @@ class BuildLexicon(unittest.TestCase):
         self.assertEqual(len(lex['words'][0]['meta']['note']), 500)
         self.assertEqual(report['truncated'], [{'word': 'jm1591110', 'field': 'meta.note', 'note': 1}])
 
+    def test_a_value_over_a_lexicon_limit_fails_the_run_naming_the_note(self):
+        for bad in (
+            n(7, '漢' * 70, 'かん', 'a long written form'),                      # written over 64
+            n(7, '漢', 'あ' * 40 + '・' + 'い' * 40, 'a long reading'),          # reading over 64 as a whole
+            n(7, 'ほげ', 'ほげ', 'x' * 100, Sentence='文' * 1001),                # sentence over 1000
+        ):
+            with self.assertRaisesRegex(ValueError, 'anki:7|note 7'):
+                build([bad])
+
+    def test_a_sense_with_no_gloss_fails_naming_the_note(self):
+        jm = mini_jm((1, [('犬', 'いぬ')], [[]]))
+        notes = [n(7, '犬', 'いぬ', 'dog')]
+        with self.assertRaisesRegex(ValueError, 'anki:7'):
+            bd.build_lexicon(bd.match_notes(notes, jm, {}, set()), {'notes': notes, 'media': {}, 'version': 'x'}, jm, 1)
+
+    def test_the_table_and_size_limits_are_checked(self):
+        lex, _ = build()
+        bd.check_limits(lex)
+        for key in ('words', 'sentences', 'media', 'links', 'media_bytes'):
+            with self.assertRaisesRegex(ValueError, key):
+                bd.check_limits(lex, {**bd.LIMITS, key: 1})
+
     def test_an_own_word_whose_meaning_is_over_200_characters_fails_naming_the_note(self):
         with self.assertRaisesRegex(ValueError, 'note 7'):
             build([n(7, 'ほげ', 'ほげ', 'x' * 201)])
@@ -506,6 +532,10 @@ class Main(Base):
         self.assertEqual(report['inputs']['apkg_sha256'], hashlib.sha256(self.read(self.apkg)).hexdigest())
         self.assertEqual(report['jmdict']['date'], '2026-12-06')
         self.assertIn('core', {o['note']: o for o in report['own']}[107]['warning'])
+
+    def test_a_revision_below_1_is_refused(self):
+        self.assertEqual(self.run_main('--revision', '0'), 1)
+        self.assertIn('revision', self.stderr)
 
     def test_a_failing_run_exits_1_leaves_no_file_and_keeps_a_previous_output(self):
         self.assertEqual(self.run_main(), 0)
