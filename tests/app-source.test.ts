@@ -51,6 +51,19 @@ describe('buildAppSource', () => {
     const src = await buildAppSource({ skipped: [{ id: 'old', reason: 'lexicon: not valid JSON' }] });
     expect(src.warnings()).toContain('old: lexicon: not valid JSON');
   });
+  test('the bundled kanji lexicon is loaded: no link is left unresolved', async () => {
+    expect((await buildAppSource()).warnings()).toEqual([]);
+  });
+  test('a bundled kanji lexicon that fails to load is skipped with a warning, and the deck does not change', async () => {
+    const failing = await buildAppSource({ kanji: async () => { throw new Error('x'); } });
+    const warnings = failing.warnings();
+    expect(warnings).toContain('kanji: x');
+    expect(warnings.some((w) => w.startsWith('core: link word-kanji'))).toBe(true);
+    const [a, b] = [await (await buildAppSource()).deck('conjugation'), await failing.deck('conjugation')];
+    expect(b.items).toHaveLength(100);
+    expect(b.items.map((i) => i.id)).toEqual(a.items.map((i) => i.id));
+    expect(b.stages).toEqual(a.stages);
+  });
   test('the activity names the lexicon deck', () => {
     expect(conjugationActivity.deckId).toBe('conjugation-lexicon');
   });

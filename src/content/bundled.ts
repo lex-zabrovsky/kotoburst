@@ -5,6 +5,7 @@ import conjugationDeck from '../../content/conjugation/verbs.json';
 import conjugationLessons from '../../content/conjugation/lessons.json';
 import conjugationInsights from '../../content/conjugation/insights.json';
 import coreLexiconText from '../../content/lexicon/core.json?raw';
+import kanjiLexiconText from '../../content/lexicon/kanji.json?raw';
 import orderText from '../../content/lexicon/order.json?raw';
 
 const BUNDLED: Record<string, { deck: unknown; lessons: unknown; insights?: unknown }> = {
@@ -31,6 +32,11 @@ export const bundledSource: ContentSource = {
 export async function bundledLexicon(): Promise<Lexicon> {
   const sections = (await bundledSource.lessons('conjugation')).map((s) => s.id);
   return parseLexicon(coreLexiconText, { sections: { conjugation: sections } });
+}
+
+/** The bundled `kanji` lexicon (the kanji of the core verbs, from KANJIDIC2). */
+export async function bundledKanjiLexicon(): Promise<Lexicon> {
+  return parseLexicon(kanjiLexiconText);
 }
 
 /** The owner's order override for the bundled lexicon: the first ten verbs stay first. */

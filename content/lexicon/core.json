@@ -4,7 +4,7 @@
   "source": {
     "id": "core",
     "title": "kotoburst core verbs (JMdict 2026-12-06)",
-    "revision": 1,
+    "revision": 2,
     "credits": [
       {
         "id": "jmdict",
@@ -4654,6 +4654,483 @@
       "meta": {
         "rank": 99
       }
+    }
+  ],
+  "links": [
+    {
+      "type": "word-kanji",
+      "from": "jm1547720",
+      "to": "kj-6765"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1578850",
+      "to": "kj-884c"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1358280",
+      "to": "kj-98df"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1259290",
+      "to": "kj-898b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1169870",
+      "to": "kj-98f2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1473740",
+      "to": "kj-8cb7"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1562350",
+      "to": "kj-8a71"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1606560",
+      "to": "kj-5206"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1198180",
+      "to": "kj-4f1a"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1542160",
+      "to": "kj-904a"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1390930",
+      "to": "kj-6d17"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1514320",
+      "to": "kj-6b69"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1587040",
+      "to": "kj-8a00"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1465590",
+      "to": "kj-5165"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1465610",
+      "to": "kj-5165"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1588120",
+      "to": "kj-6b4c"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1378690",
+      "to": "kj-751f"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1223640",
+      "to": "kj-8d77"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1236900",
+      "to": "kj-6559"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1180470",
+      "to": "kj-62bc"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1589350",
+      "to": "kj-601d"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1174340",
+      "to": "kj-6cf3"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1589600",
+      "to": "kj-7d42"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1221270",
+      "to": "kj-5e30"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1343950",
+      "to": "kj-66f8"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1207610",
+      "to": "kj-639b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1411160",
+      "to": "kj-8cb8"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1323560",
+      "to": "kj-501f"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1350110",
+      "to": "kj-6d88"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1591110",
+      "to": "kj-805e"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1423000",
+      "to": "kj-7740"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1384830",
+      "to": "kj-5207"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1449540",
+      "to": "kj-7b54"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1297210",
+      "to": "kj-54b2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1420470",
+      "to": "kj-77e5"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1334040",
+      "to": "kj-4f4f"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1291800",
+      "to": "kj-5ea7"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1310730",
+      "to": "kj-6b7b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1338240",
+      "to": "kj-51fa"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1338180",
+      "to": "kj-51fa"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1597040",
+      "to": "kj-7acb"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1305990",
+      "to": "kj-4f7f"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1597890",
+      "to": "kj-4f5c"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1483740",
+      "to": "kj-75b2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1422970",
+      "to": "kj-7740"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1495770",
+      "to": "kj-4ed8"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1328190",
+      "to": "kj-624b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1328190",
+      "to": "kj-4f1d"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1326980",
+      "to": "kj-53d6"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1298790",
+      "to": "kj-64ae"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1310620",
+      "to": "kj-6b62"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1429700",
+      "to": "kj-98db"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1355120",
+      "to": "kj-4e57"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1589500",
+      "to": "kj-964d"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1282790",
+      "to": "kj-964d"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1352570",
+      "to": "kj-767b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1333070",
+      "to": "kj-7fd2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1416400",
+      "to": "kj-8131"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1360010",
+      "to": "kj-5bdd"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1266440",
+      "to": "kj-547c"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1456360",
+      "to": "kj-8aad"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1410590",
+      "to": "kj-5f85"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1315720",
+      "to": "kj-6301"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1202450",
+      "to": "kj-958b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1586270",
+      "to": "kj-958b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1508590",
+      "to": "kj-9589"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1436560",
+      "to": "kj-9589"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1307550",
+      "to": "kj-59cb"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1307500",
+      "to": "kj-59cb"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1451150",
+      "to": "kj-50cd"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1402540",
+      "to": "kj-8d70"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1227560",
+      "to": "kj-4f11"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1228260",
+      "to": "kj-5438"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1444680",
+      "to": "kj-6e21"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1239730",
+      "to": "kj-66f2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1259210",
+      "to": "kj-898b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1259140",
+      "to": "kj-898b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1351360",
+      "to": "kj-7b11"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1229840",
+      "to": "kj-6ce3"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1519210",
+      "to": "kj-5fd8"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1535880",
+      "to": "kj-623b"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1473950",
+      "to": "kj-58f2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1402730",
+      "to": "kj-9001"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1512130",
+      "to": "kj-8fd4"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1510790",
+      "to": "kj-5909"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1281020",
+      "to": "kj-8003"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1254180",
+      "to": "kj-6c7a"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1289590",
+      "to": "kj-56f0"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1593670",
+      "to": "kj-63a2"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1548370",
+      "to": "kj-983c"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1158880",
+      "to": "kj-9055"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1432850",
+      "to": "kj-901a"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1206050",
+      "to": "kj-899a"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1547450",
+      "to": "kj-6d74"
+    },
+    {
+      "type": "word-kanji",
+      "from": "jm1523940",
+      "to": "kj-78e8"
     }
   ]
 }
