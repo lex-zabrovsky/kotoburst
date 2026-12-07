@@ -43,6 +43,25 @@ MEDIA_TYPES = {  # extension: (kind, mime, directory)
     'mp3': ('audio', 'audio/mpeg', 'audio'), 'webp': ('image', 'image/webp', 'img'),
     'png': ('image', 'image/png', 'img'), 'jpg': ('image', 'image/jpeg', 'img'), 'jpeg': ('image', 'image/jpeg', 'img'),
 }
+MAX_GLOSS, MAX_GLOSSES, MAX_ALT, MAX_NOTE, MAX_TEXT, MAX_FORM = 200, 20, 16, 500, 1000, 64
+KANJI_RE = re.compile(r'[\u4e00-\u9fff\u3005\u3006]')
+KAISHI_CREDIT = {
+    'id': 'kaishi',
+    'name': 'Kaishi 1.5k',
+    'licence': 'not stated',
+    'attribution': (
+        'Kaishi 1.5k by donkuri and contributors. Sentences come from various Core decks, pictures from irasutoya, '
+        'audio partly from NHK-2016, JLPT Tango and the AJT add-on.'
+    ),
+    'url': 'https://github.com/donkuri/kaishi',
+}
+JMDICT_CREDIT = {
+    'id': 'jmdict',
+    'name': 'JMdict',
+    'licence': 'CC BY-SA 4.0',
+    'attribution': 'Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.',
+    'url': 'https://www.edrdg.org/jmdict/j_jmdict.html',
+}
 CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
 CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 
@@ -296,8 +315,8 @@ def match_notes(notes, jm, overrides, core_ids):
         word, reading, meaning = (clean_text(fields.get(k, '')) for k in ('Word', 'Word Reading', 'Word Meaning'))
         result = {'note': n, 'status': 'own', 'entry': None, 'sense': None, 'reason': None, 'candidates': [], 'in_core': False, 'score': None}
         results.append(result)
-        if not reading or not meaning:
-            result.update(status='ignored', reason='no reading' if not reading else 'no meaning')
+        if not reading or not meaning or not all(KANA_RE.fullmatch(part) for part in reading.split('・') if part):
+            result.update(status='ignored', reason='no reading' if not reading else 'no meaning' if not meaning else 'reading is not kana')
             continue
         wanted = _weights(meaning)
         if n['id'] in overrides:
@@ -406,6 +425,213 @@ def media_entity(name, deck_media):
         'file': f'{directory}/{digest}.{"jpg" if ext == "jpeg" else ext}',
         'bytes': info['size'],
     }, None
+
+
+def _own_forms(note):
+    f = note['fields']
+    return tuple(clean_text(f.get(k, '')) for k in ('Word', 'Word Reading', 'Word Meaning'))
+
+
+def _word_furigana(note, word, reading, report):
+    """The word's furigana when the deck has it, rebuilds `word` and spells `reading`; else None (listed)."""
+    raw = note['fields'].get('Word Furigana', '')
+    if not clean_text(raw):
+        return None
+    segments = parse_furigana(raw, word)
+    reason = None
+    if segments is None:
+        reason = 'does not rebuild the word'
+    elif fold(''.join(seg[-1] for seg in segments)) != fold(reading):
+        reason = 'its readings do not spell the reading'
+    if reason:
+        report['furigana_omitted'].append({'note': note['id'], 'field': 'Word Furigana', 'reason': reason})
+        return None
+    return segments
+
+
+def _alt(entry, word, reading, wid, report):
+    """The entry's other spellings and readings, up to MAX_ALT, as `{written?, reading}`.
+
+    A form the lexicon cannot hold (half-width kana, a wave dash, an over-long spelling: JMdict keeps
+    search-only forms like these) stays out and is listed."""
+    used = {(word if KANJI_RE.search(word) else None, part) for part in reading.split('・')}
+    pairs = []
+    for keb in entry['kebs'] or [None]:
+        for reb in entry['rebs']:
+            if (keb, reb) in used:
+                continue
+            if not KANA_RE.fullmatch(reb) or len(keb or '') > MAX_FORM:
+                report['alt_skipped'].append({'word': wid, 'written': keb, 'reading': reb} if keb else {'word': wid, 'reading': reb})
+                continue
+            pairs.append({'written': keb, 'reading': reb} if keb else {'reading': reb})
+    return pairs[:MAX_ALT]
+
+
+def _jmdict_word(wid, members, jm, report):
+    (first, rank0) = members[0]
+    note = first['note']
+    word, reading, _ = _own_forms(note)
+    entry = jm['entries'][first['entry']]
+    glosses, codes, marks, meanings = [], [], [], []
+    for r, _rank in members:
+        w, rd, meaning = _own_forms(r['note'])
+        sense = jm['entries'][r['entry']]['senses'][r['sense']]
+        glosses += sense['glosses']
+        codes += sense['pos']
+        pri = jm['entries'][r['entry']]['pri']
+        marks += [m for form in [w, *rd.split('・')] for m in pri.get(form, [])]
+        meanings.append(meaning)
+    glosses = list(dict.fromkeys(glosses))
+    if any(len(g) > MAX_GLOSS for g in glosses):
+        raise ValueError(f'entry {first["entry"]}: a gloss is over {MAX_GLOSS} characters')
+    if len(glosses) > MAX_GLOSSES:
+        glosses = glosses[:MAX_GLOSSES]
+        report['truncated'].append({'word': wid, 'field': 'glosses', 'note': note['id']})
+    out = {'id': wid, 'reading': reading}
+    if KANJI_RE.search(word):
+        out['written'] = word
+        segments = _word_furigana(note, word, reading, report)
+        if segments:
+            out['furigana'] = segments
+    alt = _alt(entry, word, reading, wid, report)
+    if alt:
+        out['alt'] = alt
+    out['glosses'] = glosses
+    out['tags'] = [{'t': f'pos:{c}', 'src': 'jmdict'} for c in dict.fromkeys(codes)]
+    out['tags'] += [{'t': f'freq:{m}', 'src': 'jmdict'} for m in dict.fromkeys(marks)]
+    text = '; '.join(dict.fromkeys(meanings))
+    if len(text) > MAX_NOTE:
+        text = text[:MAX_NOTE]
+        report['truncated'].append({'word': wid, 'field': 'meta.note', 'note': note['id']})
+    out['meta'] = {'origin': f'anki:{note["id"]}', 'rank': rank0, 'note': text}
+    return out
+
+
+def _own_word(wid, member, report):
+    r, rank = member
+    note = r['note']
+    word, reading, meaning = _own_forms(note)
+    if len(meaning) > MAX_GLOSS:
+        raise ValueError(f'note {note["id"]}: the meaning is over {MAX_GLOSS} characters')
+    out = {'id': wid, 'reading': reading}
+    if KANJI_RE.search(word):
+        out['written'] = word
+        segments = _word_furigana(note, word, reading, report)
+        if segments:
+            out['furigana'] = segments
+    out['glosses'] = [meaning]
+    out['tags'] = [{'t': 'x-kaishi:unmatched', 'src': 'kaishi'}]
+    out['meta'] = {'origin': f'anki:{note["id"]}', 'rank': rank}
+    return out
+
+
+def build_lexicon(results, deck, jm, revision):
+    """The lexicon and the report for matched notes: (lexicon dict, report dict).
+
+    Notes that reach the same JMdict entry become one word; notes with no clear entry become own-id words.
+    Sentences, media and links follow the notes in deck order."""
+    report = {
+        'deck': {'version': deck['version']}, 'jmdict': {'date': jm['date']}, 'counts': {},
+        'ignored': [], 'meaning': [], 'override': [], 'merged': [], 'own': [],
+        'furigana_omitted': [], 'media_skipped': [], 'alt_skipped': [], 'truncated': [],
+    }
+    groups, order, rank = {}, [], 0
+    for r in results:
+        note = r['note']
+        word, reading, meaning = _own_forms(note)
+        if r['status'] == 'ignored':
+            report['ignored'].append({'note': note['id'], 'word': word, 'reason': r['reason']})
+            continue
+        wid = f'jm{r["entry"]}' if r['entry'] is not None else f'kaishi-{note["id"]}'
+        if wid not in groups:
+            groups[wid] = []
+            order.append(wid)
+        groups[wid].append((r, rank))
+        rank += 1
+        line = {'note': note['id'], 'word': word, 'reading': reading, 'meaning': meaning}
+        if r['status'] in ('meaning', 'override'):
+            sense = jm['entries'][r['entry']]['senses'][r['sense']]
+            line.update(entry=r['entry'], sense=r['sense'], glosses=sense['glosses'], score=r['score'])
+            if r['status'] == 'meaning':
+                line['candidates'] = r['candidates']
+            report[r['status']].append(line)
+        elif r['status'] == 'own':
+            line.update(reason=r['reason'], candidates=r['candidates'])
+            if r['in_core'] and r['reason'] == 'ambiguous':
+                line['warning'] = 'ambiguous, a candidate is in core'
+            report['own'].append(line)
+    words = []
+    for wid in order:
+        members = groups[wid]
+        if wid.startswith('jm'):
+            words.append(_jmdict_word(wid, members, jm, report))
+            if len(members) > 1:
+                report['merged'].append({'entry': int(wid[2:]), 'word': wid, 'notes': [m[0]['note']['id'] for m in members]})
+        else:
+            words.append(_own_word(wid, members[0], report))
+    word_of = {m[0]['note']['id']: wid for wid in order for m in groups[wid]}
+    sentences, media, links, seen = [], {}, [], set()
+
+    def link(kind, a, b):
+        if (kind, a, b) not in seen:
+            seen.add((kind, a, b))
+            links.append({'type': kind, 'from': a, 'to': b})
+
+    def attach(note, field, kind, source):
+        for name in media_refs(note['fields'].get(field, '')):
+            entity, why = media_entity(name, deck['media']) if source else (None, 'no sentence')
+            if entity is None:
+                report['media_skipped'].append({'note': note['id'], 'field': field, 'name': name, 'reason': why})
+                continue
+            media.setdefault(entity['id'], entity)
+            link(kind, source, entity['id'])
+
+    for r in results:
+        if r['status'] == 'ignored':
+            continue
+        note, wid = r['note'], word_of[r['note']['id']]
+        fields = note['fields']
+        text, translation = clean_text(fields.get('Sentence', '')), clean_text(fields.get('Sentence Meaning', ''))
+        sid = f'kaishi-s{note["id"]}' if text else None
+        if text:
+            if len(text) > MAX_TEXT or len(translation) > MAX_TEXT:
+                raise ValueError(f'note {note["id"]}: the sentence or its translation is over {MAX_TEXT} characters')
+            sentence = {'id': sid, 'text': text}
+            if translation:
+                sentence['translation'] = translation
+            if clean_text(fields.get('Sentence Furigana', '')):
+                segments = parse_furigana(fields['Sentence Furigana'], text)
+                if segments:
+                    sentence['furigana'] = segments
+                else:
+                    report['furigana_omitted'].append({'note': note['id'], 'field': 'Sentence Furigana', 'reason': 'does not rebuild the sentence'})
+            sentence['meta'] = {'origin': f'anki:{note["id"]}'}
+            sentences.append(sentence)
+            link('word-sentence', wid, sid)
+        attach(note, 'Sentence Audio', 'sentence-audio', sid)
+        attach(note, 'Word Audio', 'word-audio', wid)
+        attach(note, 'Picture', 'word-image', wid)
+    lexicon = {
+        'format': 'kotoburst-lexicon',
+        'version': 1,
+        'source': {
+            'id': 'kaishi',
+            'title': f'Kaishi 1.5k ({deck["version"]})',
+            'revision': revision,
+            'credits': [dict(KAISHI_CREDIT), dict(JMDICT_CREDIT)],
+        },
+        'words': words,
+    }
+    for key, section in (('sentences', sentences), ('media', list(media.values())), ('links', links)):
+        if section:
+            lexicon[key] = section
+    status = lambda name: sum(1 for r in results if r['status'] == name)
+    report['counts'] = {
+        'notes': len(results), 'ignored': len(report['ignored']), 'matched': status('matched'), 'meaning': status('meaning'),
+        'override': status('override'), 'own': status('own'), 'merged': len(report['merged']), 'words': len(words),
+        'sentences': len(sentences), 'media': len(media), 'media_skipped': len(report['media_skipped']), 'links': len(links),
+    }
+    return lexicon, report
 
 
 if __name__ == '__main__':

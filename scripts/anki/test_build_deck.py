@@ -188,7 +188,7 @@ def mini_jm(*entries):
     jm = {'entries': {}, 'forms': {}, 'date': '2026-12-06'}
     for seq, forms, senses in entries:
         jm['entries'][seq] = {
-            'kebs': [k for k, _ in forms if k], 'rebs': [r for _, r in forms], 'pri': {},
+            'kebs': list(dict.fromkeys(k for k, _ in forms if k)), 'rebs': list(dict.fromkeys(r for _, r in forms)), 'pri': {},
             'senses': [{'pos': ['v1'], 'glosses': g} for g in senses],
         }
         for k, r in forms:
@@ -208,6 +208,10 @@ class CleanText(unittest.TestCase):
 class MatchNotes(unittest.TestCase):
     def setUp(self):
         self.jm = bd.read_jmdict(JMDICT)
+
+    def test_a_reading_that_is_not_kana_is_ignored_with_the_reason(self):
+        r = self.one(note(1, '食べる', 'taberu', 'to eat'))
+        self.assertEqual((r['status'], r['reason']), ('ignored', 'reading is not kana'))
 
     def one(self, n, overrides=None, core=()):
         return bd.match_notes([n], self.jm, overrides or {}, set(core))[0]
@@ -260,6 +264,155 @@ class MatchNotes(unittest.TestCase):
     def test_an_override_wins_over_everything(self):
         r = self.one(note(1, 'いる', 'いる', 'to need'), overrides={1: 9000002})
         self.assertEqual((r['status'], r['entry'], r['candidates']), ('override', 9000002, [9000002]))
+
+
+SHA = lambda c: c * 40
+MEDIA = {
+    '食べる.mp3': {'size': 100, 'sha1': SHA('a')},
+    's1.mp3': {'size': 200, 'sha1': SHA('b')},
+    'eat.webp': {'size': 300, 'sha1': SHA('c')},
+    'big.png': {'size': 6_000_000, 'sha1': SHA('d')},
+    'anim.gif': {'size': 10, 'sha1': SHA('e')},
+}
+
+
+def n(nid, word, reading, meaning, **more):
+    return note(nid, word, reading, meaning, **more)
+
+
+NOTES = [
+    n(1, 'Welcome', '', ''),
+    n(101, '食べる', 'たべる', 'to eat', **{
+        'Word Furigana': '食[た]べる', 'Word Audio': '[sound:食べる.mp3]', 'Picture': '<img src="eat.webp">',
+        'Sentence': '<b>食べる</b>のが好きです。', 'Sentence Furigana': '<b>食[た]べる</b>のが 好[す]きです。',
+        'Sentence Meaning': 'I like eating.', 'Sentence Audio': '[sound:s1.mp3]'}),
+    n(102, '聞く', 'きく', 'to hear', **{'Word Furigana': '聞[き]く', 'Sentence': 'よく聞く。', 'Sentence Meaning': 'I often hear it.'}),
+    n(103, '聞く', 'きく', 'to ask', **{'Sentence': '先生に聞く。', 'Sentence Meaning': 'I ask the teacher.', 'Sentence Audio': '[sound:s1.mp3]'}),
+    n(104, '開く', 'あく', 'to open'),
+    n(105, '空く', 'あく', 'to become available'),
+    n(106, 'いる', 'いる', 'to need'),
+    n(107, 'いる', 'いる', 'something unrelated'),
+    n(108, 'ほげ', 'ほげ', 'a made-up word', **{'Picture': '<img src="big.png"><img src="anim.gif"><img src="nowhere.png">'}),
+    n(109, 'いる', 'いる', 'zzz'),
+    n(110, 'あなた', 'あなた', 'you', **{'Sentence': 'あなたは先生です。', 'Sentence Furigana': 'あなたは 先[せん] 生[せい]です。X'}),
+]
+
+
+def build(notes=NOTES, overrides=None, core=('jm9000002',)):
+    deck = {'notes': notes, 'media': MEDIA, 'version': '9.9.9'}
+    jm = bd.read_jmdict(JMDICT)
+    return bd.build_lexicon(bd.match_notes(notes, jm, overrides or {109: 9000002}, set(core)), deck, jm, 3)
+
+
+class BuildLexicon(unittest.TestCase):
+    def setUp(self):
+        self.lex, self.report = build()
+        self.words = {w['id']: w for w in self.lex['words']}
+
+    def test_the_source_and_its_credits(self):
+        src = self.lex['source']
+        self.assertEqual((src['id'], src['title'], src['revision']), ('kaishi', 'Kaishi 1.5k (9.9.9)', 3))
+        self.assertEqual([c['id'] for c in src['credits']], ['kaishi', 'jmdict'])
+        self.assertEqual(src['credits'][0]['licence'], 'not stated')
+        self.assertEqual(list(self.lex), ['format', 'version', 'source', 'words', 'sentences', 'media', 'links'])
+
+    def test_a_matched_word_has_the_notes_forms_and_jmdicts_facts(self):
+        w = self.words['jm1358280']
+        self.assertEqual((w['reading'], w['written'], w['furigana']), ('たべる', '食べる', [['食', 'た'], ['べる']]))
+        self.assertEqual(w['glosses'], ['to eat', 'to live on (e.g. a salary)'])
+        self.assertEqual(w['tags'], [{'t': 'pos:v1', 'src': 'jmdict'}] + [{'t': f'freq:{m}', 'src': 'jmdict'} for m in ('ichi1', 'news2', 'nf25')])
+        self.assertEqual(w['meta'], {'origin': 'anki:101', 'rank': 0, 'note': 'to eat'})
+        self.assertNotIn('alt', w)
+
+    def test_a_kana_only_word_has_no_written_form_and_furigana_that_does_not_fit_is_omitted_and_listed(self):
+        w = self.words['jm9000001']
+        self.assertNotIn('written', w)
+        self.assertNotIn('furigana', w)
+        self.assertIn((110, 'Sentence Furigana'), {(o['note'], o['field']) for o in self.report['furigana_omitted']})
+        self.assertNotIn('furigana', {x['id']: x for x in self.lex['sentences']}['kaishi-s110'])
+
+    def test_notes_on_one_entry_become_one_word_with_every_sentence_linked(self):
+        ids = [w['id'] for w in self.lex['words']]
+        self.assertEqual(len(ids), len(set(ids)))
+        w = self.words['jm1591110']
+        self.assertEqual(w['glosses'], ['to hear', 'to listen (to)', 'to ask', 'to enquire'])
+        self.assertEqual(w['meta'], {'origin': 'anki:102', 'rank': 1, 'note': 'to hear; to ask'})
+        links = [(l['type'], l['from'], l['to']) for l in self.lex['links']]
+        self.assertIn(('word-sentence', 'jm1591110', 'kaishi-s102'), links)
+        self.assertIn(('word-sentence', 'jm1591110', 'kaishi-s103'), links)
+        merged = {m['entry']: m['notes'] for m in self.report['merged']}
+        self.assertEqual(merged[1591110], [102, 103])
+        self.assertEqual(merged[1586270], [104, 105])
+
+    def test_the_entrys_other_spellings_go_to_alt(self):
+        w = self.words['jm1586270']
+        self.assertEqual((w['written'], w['reading']), ('開く', 'あく'))
+        self.assertEqual(w['alt'], [{'written': '空く', 'reading': 'あく'}])
+        self.assertEqual(self.words['jm1591110']['alt'], [{'written': '聴く', 'reading': 'きく'}])
+
+    def test_meaning_and_override_decide_the_entry_and_are_reported(self):
+        self.assertEqual(self.words['jm9000003']['glosses'], ['to need', 'to be required'])
+        self.assertEqual([m['note'] for m in self.report['meaning']], [106])
+        self.assertEqual([o['note'] for o in self.report['override']], [109])
+        self.assertEqual(self.words['jm9000002']['meta']['origin'], 'anki:109')
+
+    def test_an_own_word_carries_the_deck_meaning_a_marker_and_a_core_warning(self):
+        w = self.words['kaishi-107']
+        self.assertEqual((w['reading'], w['glosses']), ('いる', ['something unrelated']))
+        self.assertEqual(w['tags'], [{'t': 'x-kaishi:unmatched', 'src': 'kaishi'}])
+        own = {o['note']: o for o in self.report['own']}
+        self.assertEqual(own[107]['reason'], 'ambiguous')
+        self.assertEqual(own[107]['candidates'], [9000002, 9000003])
+        self.assertIn('core', own[107]['warning'])
+        self.assertEqual(own[108]['reason'], 'no JMdict entry')
+        self.assertNotIn('warning', own[108])
+
+    def test_sentences_hang_off_their_word_with_their_translation_and_furigana(self):
+        s = {x['id']: x for x in self.lex['sentences']}['kaishi-s101']
+        self.assertEqual((s['text'], s['translation']), ('食べるのが好きです。', 'I like eating.'))
+        self.assertEqual(s['furigana'], [['食', 'た'], ['べるのが'], ['好', 'す'], ['きです。']])
+        self.assertEqual(s['meta'], {'origin': 'anki:101'})
+        self.assertIn({'type': 'word-sentence', 'from': 'jm1358280', 'to': 'kaishi-s101'}, self.lex['links'])
+
+    def test_shared_audio_is_one_entity_with_two_links_and_skipped_media_have_no_link(self):
+        media = {m['id']: m for m in self.lex['media']}
+        self.assertEqual(sorted(media), ['kaishi-aaaaaaaaaaaaaaaaa', 'kaishi-abbbbbbbbbbbbbbbb', 'kaishi-pcccccccccccccccc'])
+        audio_links = [l for l in self.lex['links'] if l['type'] == 'sentence-audio']
+        self.assertEqual([(l['from'], l['to']) for l in audio_links], [('kaishi-s101', 'kaishi-abbbbbbbbbbbbbbbb'), ('kaishi-s103', 'kaishi-abbbbbbbbbbbbbbbb')])
+        self.assertIn({'type': 'word-audio', 'from': 'jm1358280', 'to': 'kaishi-aaaaaaaaaaaaaaaaa'}, self.lex['links'])
+        self.assertIn({'type': 'word-image', 'from': 'jm1358280', 'to': 'kaishi-pcccccccccccccccc'}, self.lex['links'])
+        skipped = {(m['note'], m['name']): m['reason'] for m in self.report['media_skipped']}
+        self.assertEqual(sorted(skipped), [(108, 'anim.gif'), (108, 'big.png'), (108, 'nowhere.png')])
+        self.assertTrue(all(l['to'] in media or l['to'].startswith('jm') or l['to'].startswith('kaishi-s') for l in self.lex['links']))
+
+    def test_the_ignored_note_is_listed_and_counts_add_up(self):
+        self.assertEqual(self.report['ignored'], [{'note': 1, 'word': 'Welcome', 'reason': 'no reading'}])
+        c = self.report['counts']
+        self.assertEqual(c['notes'], len(NOTES))
+        self.assertEqual(c['ignored'] + c['matched'] + c['meaning'] + c['override'] + c['own'], c['notes'])
+        self.assertEqual((c['words'], c['sentences'], c['media'], c['links']), (len(self.lex['words']), len(self.lex['sentences']), len(self.lex['media']), len(self.lex['links'])))
+
+    def test_the_same_input_gives_the_same_output_and_every_id_is_unique(self):
+        self.assertEqual(build(), (self.lex, self.report))
+        ids = [e['id'] for sec in ('words', 'sentences', 'media') for e in self.lex[sec]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_a_spelling_the_lexicon_cannot_hold_stays_out_of_alt_and_is_listed(self):
+        jm = mini_jm((5, [('死ぬ', 'しぬ'), ('死ぬ', 'ﾀﾋぬ'), ('死ぬ', 'すご〜い'), ('死ぬ', 'しぬる')], [['to die']]))
+        notes = [n(1, '死ぬ', 'しぬ', 'to die')]
+        lex, report = bd.build_lexicon(bd.match_notes(notes, jm, {}, set()), {'notes': notes, 'media': {}, 'version': 'x'}, jm, 1)
+        self.assertEqual(lex['words'][0]['alt'], [{'written': '死ぬ', 'reading': 'しぬる'}])
+        self.assertEqual(report['alt_skipped'], [{'word': 'jm5', 'written': '死ぬ', 'reading': 'ﾀﾋぬ'}, {'word': 'jm5', 'written': '死ぬ', 'reading': 'すご〜い'}])
+
+    def test_meanings_joined_past_500_characters_are_cut_and_listed(self):
+        lex, report = build([n(i, '聞く', 'きく', 'to hear ' + c * 200) for i, c in ((1, 'x'), (2, 'y'), (3, 'z'))])
+        self.assertEqual(len(lex['words']), 1)
+        self.assertEqual(len(lex['words'][0]['meta']['note']), 500)
+        self.assertEqual(report['truncated'], [{'word': 'jm1591110', 'field': 'meta.note', 'note': 1}])
+
+    def test_an_own_word_whose_meaning_is_over_200_characters_fails_naming_the_note(self):
+        with self.assertRaisesRegex(ValueError, 'note 7'):
+            build([n(7, 'ほげ', 'ほげ', 'x' * 201)])
 
 
 class ParseFurigana(unittest.TestCase):
