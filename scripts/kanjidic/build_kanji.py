@@ -8,12 +8,26 @@ repo, and nothing but --out is written. Standard library only; `-I` keeps the cu
 directory and this directory off sys.path, so this file has no sibling imports.
 See docs/superpowers/specs/2026-12-07-kanjidic2-kanji-links-design.md.
 """
+import argparse
 import gzip
 import io
+import json
+import os
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 HEADER_FIELDS = ('database_version', 'date_of_creation')
+MAX_LIST = 20  # the lexicon validator's cap on meanings and on readings
+MAX_RANK = 2500
+BAND = 500
+CREDIT = {
+    'id': 'kanjidic2',
+    'name': 'KANJIDIC2',
+    'licence': 'CC BY-SA 4.0',
+    'attribution': 'Kanji data from KANJIDIC2, (c) the Electronic Dictionary Research and Development Group.',
+    'url': 'https://www.edrdg.org/wiki/index.php/KANJIDIC_Project',
+}
 
 
 def _read_bytes(path):
@@ -62,5 +76,120 @@ def read_kanji(path, wanted):
     return found, header
 
 
+def is_kanji(ch):
+    return '\u4e00' <= ch <= '\u9fff'
+
+
+def core_kanji(core_path):
+    """The sorted distinct kanji of the `written` forms of the words in core.json."""
+    with open(core_path, encoding='utf-8') as f:
+        core = json.load(f)
+    words = core.get('words') if isinstance(core, dict) else None
+    if not isinstance(words, list):
+        raise ValueError('the core lexicon has no words array')
+    chars = {ch for w in words if isinstance(w, dict) and isinstance(w.get('written'), str) for ch in w['written'] if is_kanji(ch)}
+    if not chars:
+        raise ValueError('the core lexicon has no kanji in any written form')
+    return sorted(chars)
+
+
+def freq_tag(rank):
+    """`kd1`..`kd5`: the 500-wide band of a KANJIDIC2 frequency rank (1-2500)."""
+    if not 1 <= rank <= MAX_RANK:
+        raise ValueError(f'frequency rank {rank} is outside 1-{MAX_RANK}')
+    return f'kd{(rank - 1) // BAND + 1}'
+
+
+def _int(element, path):
+    text = element.findtext(path)
+    return int(text) if text and text.strip().isdigit() else None
+
+
+def build_kanji(char, element):
+    """One L1 kanji from a KANJIDIC2 <character>. Empty `on`, `kun` and `tags` are left out."""
+    meanings, on, kun = [], [], []
+    for group in element.findall('reading_meaning/rmgroup'):
+        meanings += [m.text.strip() for m in group.findall('meaning') if m.get('m_lang') in (None, 'en') and m.text and m.text.strip()]
+        on += [r.text.strip() for r in group.findall('reading') if r.get('r_type') == 'ja_on' and r.text and r.text.strip()]
+        kun += [r.text.strip() for r in group.findall('reading') if r.get('r_type') == 'ja_kun' and r.text and r.text.strip()]
+    meanings, on, kun = (list(dict.fromkeys(x)) for x in (meanings, on, kun))
+    for name, values in (('meanings', meanings), ('on readings', on), ('kun readings', kun)):
+        if len(values) > MAX_LIST:
+            raise ValueError(f'{char}: {len(values)} {name}, the lexicon allows {MAX_LIST}')
+    if not meanings:
+        raise ValueError(f'{char}: no English meaning')
+    tags = []
+    grade, rank = _int(element, 'misc/grade'), _int(element, 'misc/freq')
+    if grade is not None:
+        if not 1 <= grade <= 10:
+            raise ValueError(f'{char}: grade {grade} is outside 1-10')
+        tags.append({'t': f'grade:{grade}', 'src': 'kanjidic2'})
+    if rank is not None:
+        try:
+            tags.append({'t': f'freq:{freq_tag(rank)}', 'src': 'kanjidic2'})
+        except ValueError as e:
+            raise ValueError(f'{char}: {e}') from None
+    kanji = {'id': f'kj-{ord(char):x}', 'char': char, 'meanings': meanings}
+    for key, values in (('on', on), ('kun', kun), ('tags', tags)):
+        if values:
+            kanji[key] = values
+    return kanji
+
+
+def build_lexicon(chars, elements, header, revision):
+    """The lexicon document: kanji sorted by codepoint, one credit, the dump's version in the title."""
+    kanji = []
+    for ch in sorted(chars):
+        if ch not in elements:
+            raise ValueError(f'{ch} (U+{ord(ch):04X}) is not in the dump')
+        kanji.append(build_kanji(ch, elements[ch]))
+    return {
+        'format': 'kotoburst-lexicon',
+        'version': 1,
+        'source': {
+            'id': 'kanji',
+            'title': f'kotoburst kanji (KANJIDIC2 {header["database_version"]})',
+            'revision': revision,
+            'credits': [dict(CREDIT)],
+        },
+        'kanji': kanji,
+    }
+
+
+def _inside(path, directory):
+    path, directory = os.path.realpath(path), os.path.realpath(directory)
+    return os.path.commonpath([path, directory]) == directory
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description='Build the kanji lexicon from KANJIDIC2 and the kanji of core.json.')
+    ap.add_argument('--kanjidic', required=True)
+    ap.add_argument('--core', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--revision', type=int, default=1)
+    args = ap.parse_args(argv)
+    tmp = None
+    try:
+        if _inside(args.out, os.path.dirname(os.path.abspath(args.kanjidic))):
+            raise ValueError('--out is inside the directory of the KANJIDIC2 dump; write outside it')
+        chars = core_kanji(args.core)
+        elements, header = read_kanji(args.kanjidic, set(chars))
+        lex = build_lexicon(chars, elements, header, args.revision)
+        out_dir = os.path.dirname(os.path.abspath(args.out))
+        fd, tmp = tempfile.mkstemp(dir=out_dir, prefix='.build-kanji-', suffix='.tmp')
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(lex, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        os.replace(tmp, args.out)
+        tmp = None
+    except (ValueError, OSError, json.JSONDecodeError, ET.ParseError) as e:
+        print(f'build_kanji: {e}', file=sys.stderr)
+        return 1
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+    return 0
+
+
 if __name__ == '__main__':
-    sys.exit('build_kanji: not finished')
+    sys.exit(main(sys.argv[1:]))
