@@ -263,6 +263,16 @@ class MatchNotes(unittest.TestCase):
         r = bd.match_notes([note(1, 'あげる', 'あげる', 'to give (to an equal or inferior)')], jm, {}, set())[0]
         self.assertEqual((r['status'], r['entry']), ('meaning', 1))
 
+    def test_a_short_gloss_the_note_covers_settles_a_long_meaning(self):
+        jm = mini_jm((1, [('貴方', 'あなた')], [['you']]), (2, [('彼方', 'あなた')], [['beyond', 'across', 'the other side']]))
+        r = bd.match_notes([note(1, 'あなた', 'あなた', "you (usually when one doesn't know the person)")], jm, {}, set())[0]
+        self.assertEqual((r['status'], r['entry']), ('meaning', 1))
+
+    def test_two_entries_that_the_meaning_covers_equally_stay_ambiguous(self):
+        jm = mini_jm((1, [('上げる', 'あげる')], [['to give']]), (2, [('呉れる', 'あげる')], [['to give', 'to let (one) have']]))
+        r = bd.match_notes([note(1, 'あげる', 'あげる', 'to give (to someone)')], jm, {}, set())[0]
+        self.assertEqual((r['status'], r['reason']), ('own', 'ambiguous'))
+
     def test_in_core_says_whether_a_candidate_is_already_a_core_verb(self):
         self.assertTrue(self.one(note(1, 'いる', 'いる', 'to need'), core={'jm9000003'})['in_core'])
         self.assertFalse(self.one(note(2, '食べる', 'たべる', 'to eat'), core={'jm9000003'})['in_core'])

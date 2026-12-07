@@ -296,9 +296,22 @@ def _score(wanted, offered):
     return sum(min(w, offered[t]) for t, w in wanted.items() if t in offered) / total if total else 0.0
 
 
+def _sense_score(wanted, glosses):
+    """How well a sense fits the note's meaning: the larger of two overlaps. Recall: the share of the note's
+    words found in the sense's glosses. Coverage: the share of one gloss's words found in the note, which
+    lets a long note meaning ("you (usually when one doesn't know the person)") settle on a short gloss ("you")."""
+    recall = _score(wanted, _weights(' ; '.join(glosses)))
+    coverage = 0.0
+    for gloss in glosses:
+        offered = _weights(gloss)
+        if offered:
+            coverage = max(coverage, sum(min(w, wanted.get(t, 0.0)) for t, w in offered.items()) / sum(offered.values()))
+    return max(recall, coverage)
+
+
 def _best_sense(entry, wanted):
-    """(score, index) of the sense whose glosses overlap the note's meaning most; the first on a tie."""
-    scores = [_score(wanted, _weights(' ; '.join(sense['glosses']))) for sense in entry['senses']]
+    """(score, index) of the sense that fits the note's meaning best; the first on a tie."""
+    scores = [_sense_score(wanted, sense['glosses']) for sense in entry['senses']]
     best = max(range(len(scores)), key=lambda i: (scores[i], -i))
     return scores[best], best
 
