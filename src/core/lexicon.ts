@@ -289,7 +289,7 @@ const MEDIA_MIME: Record<string, readonly string[]> = {
   audio: ['audio/mpeg', 'audio/ogg', 'audio/mp4'],
   image: ['image/webp', 'image/png', 'image/jpeg'],
 };
-const MEDIA_FILE_RE = /^(?!\/)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]{1,200}$/;
+export const MEDIA_FILE_RE = /^(?!\/)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]{1,200}$/;
 
 function checkOwnId(id: string, p: string, own: string): void {
   if (!id.startsWith(`${own}-`) || id.length === own.length + 1) fail(`${p}.id`, `must start with "${own}-"`);
