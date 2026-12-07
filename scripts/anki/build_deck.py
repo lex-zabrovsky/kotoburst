@@ -141,7 +141,7 @@ def _unzstd(data, cap, what):
 
 def _media_map(raw):
     media = {}
-    for num, entry in _fields(raw):
+    for index, (num, entry) in enumerate(_fields(raw)):
         if num != 1 or not isinstance(entry, bytes):
             raise ValueError('malformed media map')
         item = dict(_fields(entry))
@@ -151,7 +151,7 @@ def _media_map(raw):
         name = name.decode('utf-8')
         if name in media:
             raise ValueError(f'the media map names "{name}" twice')
-        media[name] = {'size': size, 'sha1': sha1.hex()}
+        media[name] = {'size': size, 'sha1': sha1.hex(), 'index': index}
     return media
 
 
@@ -452,6 +452,44 @@ def parse_furigana(text, plain):
     if any('[' in seg[0] or ']' in seg[0] for seg in segments) or ''.join(seg[0] for seg in segments) != plain:
         return None
     return segments
+
+
+def sniff_ok(mime, data):
+    """Whether `data` starts the way a file of this MIME type must (the table is in the I2 design)."""
+    if mime == 'audio/mpeg':
+        return data[:3] == b'ID3' or (len(data) >= 2 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0)
+    if mime == 'audio/ogg':
+        return data[:4] == b'OggS'
+    if mime == 'audio/mp4':
+        return data[4:8] == b'ftyp'
+    if mime == 'image/webp':
+        return data[:4] == b'RIFF' and data[8:12] == b'WEBP'
+    if mime == 'image/png':
+        return data[:8] == b'\x89PNG\r\n\x1a\n'
+    if mime == 'image/jpeg':
+        return data[:3] == b'\xff\xd8\xff'
+    return False
+
+
+def read_media_file(z, name, info):
+    """The bytes of deck file `name`, from member `info['index']` of the open package `z`.
+
+    Raises ValueError, with a reason, unless the member exists, is valid zstd, decompresses to exactly the
+    mapped size and SHA-1, and starts like a file of the type its extension names."""
+    size = info['size']
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+    if ext not in MEDIA_TYPES:
+        raise ValueError(f'unsupported type ".{ext}"')
+    # zstd can grow incompressible data a little; the cap still stops a member declaring far more than the file.
+    raw = _member(z, str(info['index']), size + size // 128 + 1024)
+    data = _unzstd(raw, size, 'the member')
+    if len(data) != size:
+        raise ValueError(f'the member holds {len(data)} bytes, the media map says {size} (size)')
+    if hashlib.sha1(data).hexdigest() != info['sha1']:
+        raise ValueError('the member does not match the SHA-1 in the media map')
+    if not sniff_ok(MEDIA_TYPES[ext][1], data):
+        raise ValueError(f'the member does not start like a {MEDIA_TYPES[ext][1]} file (type)')
+    return data
 
 
 def media_refs(field):

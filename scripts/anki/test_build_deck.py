@@ -91,14 +91,27 @@ def collection(notes, *, drop_word=False, other_note=True, wal=False, hostile=No
     return data
 
 
-def make_apkg(path, notes, media=(), *, version_byte=3, collection_bytes=None, media_bytes=None, extra_members=0, **kw):
+MAGIC = {
+    'audio/mpeg': b'ID3', 'audio/ogg': b'OggS', 'audio/mp4': b'\0\0\0\x18ftypmp42', 'image/webp': b'RIFF\0\0\0\0WEBP',
+    'image/png': b'\x89PNG\r\n\x1a\n', 'image/jpeg': b'\xff\xd8\xff\xe0',
+}
+
+
+def fake_file(mime, size, tag=b''):
+    """Invented bytes of one type: its valid magic number, then `tag`, padded to `size`."""
+    head = MAGIC[mime] + tag
+    return (head + b'~' * size)[:size]
+
+
+def make_apkg(path, notes, media=(), *, version_byte=3, collection_bytes=None, media_bytes=None, extra_members=0,
+              members=None, **kw):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as z:
         z.writestr('meta', bytes([0x08, version_byte]))
         z.writestr('collection.anki21b', collection_bytes if collection_bytes is not None else zstd.compress(collection(notes, **kw)))
         z.writestr('collection.anki2', b'stub')
         z.writestr('media', media_bytes if media_bytes is not None else media_map(media))
         for i in range(len(media) + extra_members):
-            z.writestr(str(i), b'x')
+            z.writestr(str(i), zstd.compress(members[i]) if members is not None and i in members else b'x')
 
 
 class Base(unittest.TestCase):
@@ -133,7 +146,8 @@ class ReadDeck(Base):
         sha = 'b6bfadc70ff4fca5d787d6846d276902f435c9ec'
         make_apkg(self.apkg, [WELCOME], [('私_ワタシ.mp3', 13284, sha), ('x.webp', 5, 'aa' * 20)])
         media = bd.read_deck(self.apkg)['media']
-        self.assertEqual(media['私_ワタシ.mp3'], {'size': 13284, 'sha1': sha})
+        self.assertEqual(media['私_ワタシ.mp3'], {'size': 13284, 'sha1': sha, 'index': 0})
+        self.assertEqual(media['x.webp']['index'], 1)
         self.assertEqual(set(media), {'私_ワタシ.mp3', 'x.webp'})
 
     def test_an_overlong_version_string_is_not_taken_as_the_version(self):
@@ -223,6 +237,90 @@ def mini_jm(*entries):
             for spelling in {k or r, r}:
                 jm['forms'].setdefault((spelling, r), []).append(seq)
     return jm
+
+
+class MediaMembers(Base):
+    def deck(self, data, *, size=None, sha1=None, name='a.mp3'):
+        """A one-file deck; returns the zip, the media map entry and the name."""
+        info_size = len(data) if size is None else size
+        sha = hashlib.sha1(data).hexdigest() if sha1 is None else sha1
+        make_apkg(self.apkg, [WELCOME], [(name, info_size, sha)], members={0: data})
+        z = zipfile.ZipFile(self.apkg)
+        self.addCleanup(z.close)
+        return z, bd.read_deck(self.apkg)['media'][name], name
+
+    def refused(self, word, *args, **kw):
+        z, info, name = self.deck(*args, **kw)
+        with self.assertRaises(ValueError) as cm:
+            bd.read_media_file(z, name, info)
+        self.assertIn(word, str(cm.exception))
+
+    def test_the_media_map_entries_carry_their_position(self):
+        make_apkg(self.apkg, [WELCOME], [('a.mp3', 1, 'aa' * 20), ('b.mp3', 1, 'bb' * 20)])
+        media = bd.read_deck(self.apkg)['media']
+        self.assertEqual([media['a.mp3']['index'], media['b.mp3']['index']], [0, 1])
+
+    def test_read_media_file_returns_the_decompressed_bytes(self):
+        data = fake_file('audio/mpeg', 3000, b'one')
+        z, info, name = self.deck(data)
+        self.assertEqual(bd.read_media_file(z, name, info), data)
+
+    def test_a_missing_member_is_refused(self):
+        make_apkg(self.apkg, [WELCOME], [('a.mp3', 5, 'aa' * 20)])
+        with zipfile.ZipFile(self.apkg) as z:
+            info = {'size': 5, 'sha1': 'aa' * 20, 'index': 7}
+            with self.assertRaises(ValueError) as cm:
+                bd.read_media_file(z, 'a.mp3', info)
+        self.assertIn('no "7" member', str(cm.exception))
+
+    def test_a_wrong_size_is_refused(self):
+        self.refused('size', fake_file('audio/mpeg', 100), size=101)
+
+    def test_a_wrong_sha1_is_refused(self):
+        self.refused('SHA-1', fake_file('audio/mpeg', 100), sha1='cc' * 20)
+
+    def test_a_truncated_zstd_member_is_refused(self):
+        packed = zstd.compress(os.urandom(2000))
+        make_apkg(self.apkg, [WELCOME], [('a.mp3', 2000, 'aa' * 20)])
+        with zipfile.ZipFile(self.apkg) as old:
+            kept = [(i, old.read(i)) for i in old.infolist() if i.filename != '0']
+        with zipfile.ZipFile(self.apkg, 'w', zipfile.ZIP_STORED) as z:
+            for i, data in kept:
+                z.writestr(i, data)
+            z.writestr('0', packed[:len(packed) // 2])
+        with zipfile.ZipFile(self.apkg) as z:
+            with self.assertRaises(ValueError) as cm:
+                bd.read_media_file(z, 'a.mp3', {'size': 2000, 'sha1': 'aa' * 20, 'index': 0})
+        self.assertIn('zstd', str(cm.exception))
+
+    def test_a_member_decompressing_past_its_size_is_refused(self):
+        data = b'\0' * 1_000_000
+        z, info, name = self.deck(data, size=10)
+        with self.assertRaises(ValueError) as cm:
+            bd.read_media_file(z, name, info)
+        self.assertIn('cap', str(cm.exception))
+
+    def test_the_wrong_magic_number_is_refused(self):
+        data = b'not an mp3 at all' * 4
+        self.refused('type', data)
+
+    def test_sniff_ok_follows_the_table(self):
+        ok, bad = bd.sniff_ok, lambda m, b: not bd.sniff_ok(m, b)
+        self.assertTrue(ok('audio/mpeg', b'ID3\x04\0'))
+        self.assertTrue(ok('audio/mpeg', b'\xff\xfb\x90\x00'))
+        self.assertTrue(bad('audio/mpeg', b'\xff\x1b\x90\x00'))
+        self.assertTrue(bad('audio/mpeg', b'ID'))
+        self.assertTrue(ok('audio/ogg', b'OggS\0'))
+        self.assertTrue(bad('audio/ogg', b'Ogg'))
+        self.assertTrue(ok('audio/mp4', b'\0\0\0\x18ftypmp42'))
+        self.assertTrue(bad('audio/mp4', b'ftyp\0\0\0\x18'))
+        self.assertTrue(ok('image/webp', b'RIFF\x01\x02\x03\x04WEBPVP8 '))
+        self.assertTrue(bad('image/webp', b'RIFF\x01\x02\x03\x04WAVEfmt '))
+        self.assertTrue(ok('image/png', b'\x89PNG\r\n\x1a\n\0'))
+        self.assertTrue(bad('image/png', b'\x89PNG\r\n\x1a'))
+        self.assertTrue(ok('image/jpeg', b'\xff\xd8\xff\xe0'))
+        self.assertTrue(bad('image/jpeg', b'\xff\xd8\xfe'))
+        self.assertTrue(bad('image/gif', b'GIF89a'))
 
 
 class CleanText(unittest.TestCase):
