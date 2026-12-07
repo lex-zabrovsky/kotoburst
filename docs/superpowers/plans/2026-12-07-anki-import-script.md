@@ -82,7 +82,7 @@
 **Interfaces:**
 - Produces: `parse_furigana(text: str, plain: str) -> list[list[str]] | None` (Anki `私[わたし]` syntax and `<b>` markup to segments, `None` when the bases do not rebuild `plain` or a reading is not kana); `media_refs(field: str) -> list[str]` (names from `[sound:name]` and `<img src="name">`); `media_entity(name: str, deck_media: dict) -> tuple[dict | None, str | None]` (the entity, or `None` and the reason).
 
-- [ ] **Step 1: Write the failing tests:** ` 食[た]べます` and `<b>私[わたし]</b>はアンです。` give the expected segments; text that does not rebuild `plain`, or a reading with a Latin letter, gives `None`; `media_refs` finds one sound, one image, none, and a name with `&amp;`; `media_entity` for a Japanese-named mp3 returns `id 'kaishi-a' + sha1[:16]`, `mime 'audio/mpeg'`, `file 'audio/<sha1[:16]>.mp3'`, `bytes` the declared size; webp, png, jpg map to `kaishi-p…` and `img/…`; a `.gif`, a file over 5,000,000 bytes and a name missing from the map return `None` and a reason.
+- [ ] **Step 1: Write the failing tests:** ` 食[た]べます` and `<b>犬[いぬ]</b>は 庭[にわ]にいます。` give the expected segments; text that does not rebuild `plain`, or a reading with a Latin letter, gives `None`; `media_refs` finds one sound, one image, none, and a name with `&amp;`; `media_entity` for a Japanese-named mp3 returns `id 'kaishi-a' + sha1[:16]`, `mime 'audio/mpeg'`, `file 'audio/<sha1[:16]>.mp3'`, `bytes` the declared size; webp, png, jpg map to `kaishi-p…` and `img/…`; a `.gif`, a file over 5,000,000 bytes and a name missing from the map return `None` and a reason.
 - [ ] **Step 2: Run** the test command. Expected: FAIL.
 - [ ] **Step 3: Implement** the three functions.
 - [ ] **Step 4: Run** the test command. Expected: all pass.
