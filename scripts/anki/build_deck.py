@@ -35,6 +35,14 @@ ACCEPT_SCORE = 0.5  # a candidate must score at least this, and lead the next by
 MARGIN = 0.2
 BRACKET_WEIGHT = 0.5
 STOPWORDS = frozenset('a an the to of or and in on for be is are with by as at it its e g etc one someone something'.split())
+MAX_MEDIA_BYTES = 5_000_000
+BASE_RE = re.compile(r'([\u4e00-\u9fff\u3005\u3006\u30f6\uff10-\uff190-9]+)\[([^\[\]]*)\]')
+KANA_RE = re.compile(r'[\u3041-\u3096\u30a1-\u30fa\u30fc\u30fb\u309d\u309e\u30fd\u30fe]{1,64}')
+MEDIA_REF_RE = re.compile(r'\[sound:([^\]]+)\]|<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', re.I)
+MEDIA_TYPES = {  # extension: (kind, mime, directory)
+    'mp3': ('audio', 'audio/mpeg', 'audio'), 'webp': ('image', 'image/webp', 'img'),
+    'png': ('image', 'image/png', 'img'), 'jpg': ('image', 'image/jpeg', 'img'), 'jpeg': ('image', 'image/jpeg', 'img'),
+}
 CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
 CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 
@@ -341,6 +349,63 @@ def load_overrides(path, notes, jm):
             raise ValueError(f'overrides: entry {entry} has neither the word nor the reading of note {key}')
         overrides[int(key)] = entry
     return overrides
+
+
+def parse_furigana(text, plain):
+    """Anki furigana (`子[こ] 供[ども]は`) as lexicon segments `[base]` / `[base, reading]`, or None.
+
+    A base is the run of ideographs, digits or iteration marks right before `[reading]`; the single space
+    before a base is Anki's delimiter and is dropped. None when a reading is not kana, a bracket is left
+    over, or the bases and kana do not rebuild `plain` exactly (the caller omits furigana and lists it)."""
+    text = clean_text(text)
+    if not text:
+        return None
+    segments, pos = [], 0
+    for m in BASE_RE.finditer(text):
+        between = text[pos:m.start()]
+        between = between[:-1] if between.endswith(' ') else between
+        if between:
+            segments.append([between])
+        if not KANA_RE.fullmatch(m.group(2)):
+            return None
+        segments.append([m.group(1), m.group(2)])
+        pos = m.end()
+    if text[pos:]:
+        segments.append([text[pos:]])
+    if any('[' in seg[0] or ']' in seg[0] for seg in segments) or ''.join(seg[0] for seg in segments) != plain:
+        return None
+    return segments
+
+
+def media_refs(field):
+    """The file names a field refers to, in order, without repeats: `[sound:name]` and `<img src="name">`."""
+    names = (html.unescape(next(g for g in m.groups() if g is not None)) for m in MEDIA_REF_RE.finditer(field))
+    return list(dict.fromkeys(names))
+
+
+def media_entity(name, deck_media):
+    """(entity, None) for a file the lexicon can declare, else (None, the reason it is left out)."""
+    info = deck_media.get(name)
+    if info is None:
+        return None, 'not in the media map'
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+    if ext not in MEDIA_TYPES:
+        return None, f'unsupported type ".{ext}"'
+    if not isinstance(info['size'], int) or info['size'] < 1:
+        return None, 'empty file'
+    if info['size'] > MAX_MEDIA_BYTES:
+        return None, f'{info["size"]} bytes, over the {MAX_MEDIA_BYTES} limit'
+    if not re.fullmatch(r'[0-9a-f]{40}', info['sha1']):
+        return None, 'no valid SHA-1 in the media map'
+    kind, mime, directory = MEDIA_TYPES[ext]
+    digest = info['sha1'][:16]
+    return {
+        'id': f'kaishi-{"a" if kind == "audio" else "p"}{digest}',
+        'kind': kind,
+        'mime': mime,
+        'file': f'{directory}/{digest}.{"jpg" if ext == "jpeg" else ext}',
+        'bytes': info['size'],
+    }, None
 
 
 if __name__ == '__main__':

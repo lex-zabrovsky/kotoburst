@@ -262,6 +262,64 @@ class MatchNotes(unittest.TestCase):
         self.assertEqual((r['status'], r['entry'], r['candidates']), ('override', 9000002, [9000002]))
 
 
+class ParseFurigana(unittest.TestCase):
+    def test_a_base_is_the_run_of_kanji_before_its_reading_and_delimiter_spaces_go(self):
+        self.assertEqual(bd.parse_furigana(' 食[た]べます', '食べます'), [['食', 'た'], ['べます']])
+        self.assertEqual(bd.parse_furigana('<b>私[わたし]</b>はアンです。', '私はアンです。'), [['私', 'わたし'], ['はアンです。']])
+        self.assertEqual(
+            bd.parse_furigana('子[こ] 供[ども]は 親[おや]の 愛[あい]を<b>求[もと]めます</b>。', '子供は親の愛を求めます。'),
+            [['子', 'こ'], ['供', 'ども'], ['は'], ['親', 'おや'], ['の'], ['愛', 'あい'], ['を'], ['求', 'もと'], ['めます。']],
+        )
+        self.assertEqual(bd.parse_furigana('1000[せん] 円[えん]', '1000円'), [['1000', 'せん'], ['円', 'えん']])
+        self.assertEqual(bd.parse_furigana('求[もと]める', '求める'), [['求', 'もと'], ['める']])
+
+    def test_a_tag_between_kana_and_a_base_does_not_swallow_the_kana(self):
+        self.assertEqual(bd.parse_furigana('彼[かの] 女[じょ]は<b>人[にん] 形[ぎょう]</b>を', '彼女は人形を'),
+                         [['彼', 'かの'], ['女', 'じょ'], ['は'], ['人', 'にん'], ['形', 'ぎょう'], ['を']])
+
+    def test_furigana_that_does_not_rebuild_the_text_or_is_not_kana_gives_none(self):
+        self.assertIsNone(bd.parse_furigana('私[わたし]は', '僕は'))
+        self.assertIsNone(bd.parse_furigana('私[watashi]は', '私は'))
+        self.assertIsNone(bd.parse_furigana('', '私は'))
+        self.assertIsNone(bd.parse_furigana('私[わたし', '私'))
+
+
+class MediaRefs(unittest.TestCase):
+    def test_names_come_from_sound_tags_and_image_sources(self):
+        self.assertEqual(bd.media_refs('[sound:私_ワタシ━_0_NHK-2016.mp3]'), ['私_ワタシ━_0_NHK-2016.mp3'])
+        self.assertEqual(bd.media_refs('<img alt="x" src="pose.webp">'), ['pose.webp'])
+        self.assertEqual(bd.media_refs("<img src='a&amp;b.png'>"), ['a&b.png'])
+        self.assertEqual(bd.media_refs('[sound:a.mp3][sound:a.mp3]<img src="b.jpg">'), ['a.mp3', 'b.jpg'])
+        self.assertEqual(bd.media_refs('no media here'), [])
+
+
+class MediaEntity(unittest.TestCase):
+    SHA = 'b6bfadc70ff4fca5d787d6846d276902f435c9ec'
+
+    def entity(self, name, size=13284, sha=SHA):
+        return bd.media_entity(name, {name: {'size': size, 'sha1': sha}} if size is not None else {})
+
+    def test_audio_and_images_get_stable_ids_paths_and_mime_types(self):
+        e, why = self.entity('私_ワタシ.mp3')
+        self.assertEqual(e, {'id': 'kaishi-ab6bfadc70ff4fca5', 'kind': 'audio', 'mime': 'audio/mpeg', 'file': 'audio/b6bfadc70ff4fca5.mp3', 'bytes': 13284})
+        self.assertIsNone(why)
+        for name, mime, ext in (('x.webp', 'image/webp', 'webp'), ('x.png', 'image/png', 'png'), ('x.jpg', 'image/jpeg', 'jpg')):
+            e, _ = self.entity(name)
+            self.assertEqual((e['id'], e['kind'], e['mime'], e['file']), ('kaishi-pb6bfadc70ff4fca5', 'image', mime, f'img/b6bfadc70ff4fca5.{ext}'), msg=name)
+
+    def test_a_file_that_cannot_be_declared_returns_the_reason(self):
+        for args, word in (
+            (('x.gif',), 'type'),
+            (('x.mp3', 5_000_001), 'bytes'),
+            (('x.mp3', 0), 'empty'),
+            (('x.mp3', None), 'media map'),
+            (('x.mp3', 10, 'not-a-sha'), 'SHA'),
+        ):
+            e, why = self.entity(*args)
+            self.assertIsNone(e, msg=args)
+            self.assertIn(word, why, msg=args)
+
+
 class LoadOverrides(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
