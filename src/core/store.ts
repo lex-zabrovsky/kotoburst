@@ -38,6 +38,25 @@ export class MediaUnavailableError extends Error {}
 /** Thrown before anything is written when the browser reports less free space than the files need. */
 export class MediaSpaceError extends Error {}
 
+/** A write of media failed in the browser's storage (not a problem with the bundle or the source). */
+class MediaWriteError extends Error {
+  constructor(
+    readonly quota: boolean,
+    readonly detail: string,
+  ) {
+    super(detail);
+  }
+}
+class SourceChangedError extends Error {}
+
+/** What the browser said, for any of the shapes it says it in. WebKit leaves a transaction's own error null and only the request knows. */
+function writeError(reason: unknown): MediaWriteError {
+  const r = (reason && typeof reason === 'object' ? reason : {}) as { name?: unknown; message?: unknown };
+  const name = typeof r.name === 'string' ? r.name : '';
+  const message = typeof r.message === 'string' ? r.message : '';
+  return new MediaWriteError(name === 'QuotaExceededError', [name, message].filter(Boolean).join(': ') || 'the browser gave no reason');
+}
+
 export interface MediaImportResult {
   /** Files written by this run, and their bytes. */
   stored: number;
@@ -360,8 +379,10 @@ export class IndexedDbStore implements Store {
       }
       await flush();
     } catch (e) {
-      if ((e as { name?: string }).name !== 'QuotaExceededError') throw e;
-      result.error = `the browser ran out of storage space (QuotaExceededError) after ${result.stored} files`;
+      if (!(e instanceof MediaWriteError)) throw e;
+      result.error = e.quota
+        ? `the browser ran out of storage space (QuotaExceededError) after ${result.stored} files`
+        : `the browser could not store the media (${e.detail}) after ${result.stored} files`;
     }
     return result;
   }
@@ -370,22 +391,29 @@ export class IndexedDbStore implements Store {
   private async writeMediaBatch(sourceId: string, revision: number, items: { key: string; rec: MediaRecord }[]): Promise<void> {
     const tx = this.db.transaction([LEX, MEDIA], 'readwrite');
     let failure: unknown;
+    let requestError: unknown = null;
     const finished = new Promise<void>((res, rej) => {
+      const fail = () => rej(failure ?? writeError(requestError ?? tx.error));
       tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-      tx.onabort = () => rej(failure ?? tx.error ?? new Error('transaction aborted'));
+      tx.onerror = fail;
+      tx.onabort = fail;
     });
     const get = tx.objectStore(LEX).get(sourceId);
     get.onsuccess = () => {
       const now = get.result as LexRecord | undefined;
       try {
         if (!now || now.revision !== revision) {
-          throw new Error(`source "${sourceId}" changed while its media was being imported; run the import again`);
+          throw new SourceChangedError(`source "${sourceId}" changed while its media was being imported; run the import again`);
         }
         const os = tx.objectStore(MEDIA);
-        for (const it of items) os.put(it.rec, it.key);
+        for (const it of items) {
+          const rq = os.put(it.rec, it.key);
+          rq.onerror = () => {
+            requestError = rq.error;
+          };
+        }
       } catch (e) {
-        failure = e;
+        failure = e instanceof SourceChangedError ? e : writeError(e);
         tx.abort();
       }
     };

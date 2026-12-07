@@ -1,7 +1,7 @@
 import { IDBObjectStore, IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { BundleError } from '../src/core/media-bundle';
-import { MediaSpaceError, openStore } from '../src/core/store';
+import { IndexedDbStore, MediaSpaceError, openStore } from '../src/core/store';
 import { keys, lexText, mp3, type Made } from './helpers/media';
 import { makeZip } from './helpers/make-zip';
 
@@ -132,6 +132,51 @@ describe('importMedia and the browser', () => {
     expect(r.stored).toBe(50);
     expect(r.error).toContain('QuotaExceededError');
     expect((await s.mediaStatus('demo')).stored).toBe(50);
+  });
+});
+
+describe('importMedia when the browser refuses to store files', () => {
+  // WebKit in private browsing cannot store a Blob: the put request fails with the reason, then the transaction
+  // reports an error whose own `error` is null, then aborts. This stub follows that event order.
+  const refusingDb = (lexicon: { revision: number; text: string }, reason: DOMException) =>
+    ({
+      transaction: () => {
+        const t: Record<string, unknown> = { error: null, abort: () => undefined };
+        t.objectStore = () => ({
+          get: () => {
+            const rq: Record<string, unknown> = { result: lexicon };
+            queueMicrotask(() => (rq.onsuccess as () => void)());
+            return rq;
+          },
+          put: () => {
+            const rq: Record<string, unknown> = { error: reason };
+            queueMicrotask(() => {
+              (rq.onerror as () => void)?.();
+              (t.onerror as () => void)?.();
+              (t.onabort as () => void)?.();
+            });
+            return rq;
+          },
+        });
+        return t;
+      },
+    }) as unknown as IDBDatabase;
+
+  test('is reported with the browser’s message in the result, not as a crash', async () => {
+    const f = files(2);
+    const reason = new DOMException('Error preparing Blob/File data to be stored in object store', 'UnknownError');
+    const store = new IndexedDbStore(refusingDb({ revision: 1, text: lexText({ media: f }) }, reason));
+    const r = await store.importMedia('demo', zipOf(f));
+    expect(r.stored).toBe(0);
+    expect(r.error).toContain('Error preparing Blob/File data');
+    expect(r.error).toContain('0 files');
+  });
+
+  test('a quota error in that shape is told apart from other failures', async () => {
+    const f = files(2);
+    const reason = new DOMException('full', 'QuotaExceededError');
+    const store = new IndexedDbStore(refusingDb({ revision: 1, text: lexText({ media: f }) }, reason));
+    expect((await store.importMedia('demo', zipOf(f))).error).toContain('ran out of storage space');
   });
 });
 
