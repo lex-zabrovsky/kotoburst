@@ -1,4 +1,4 @@
-import { parseLexicon, type Lexicon, type LexiconContext } from './lexicon';
+import { parseLexicon, type Lexicon, type LexiconContext, type LexMedia } from './lexicon';
 import { emptyProgress, mergeProgress, parseProgress, serializeProgress, V2_HEADER, type ProgressState } from './progress-file';
 
 export interface ProgressStore {
@@ -31,7 +31,43 @@ export interface LexiconStore {
   remove(sourceId: string): Promise<boolean>;
 }
 
-export type Store = ProgressStore & LexiconStore;
+/** Thrown when the store cannot keep media (it only lives in memory). */
+export class MediaUnavailableError extends Error {}
+/** Thrown before anything is written when the browser reports less free space than the files need. */
+export class MediaSpaceError extends Error {}
+
+export interface MediaImportResult {
+  /** Files written by this run, and their bytes. */
+  stored: number;
+  bytes: number;
+  /** Declared files the bundle does not hold. */
+  missing: number;
+  /** Files in the bundle that failed their checks, with the check that failed (or why they could not be read). */
+  rejected: { id: string; reason: string }[];
+  /** Bundle members the lexicon does not declare. */
+  ignored: number;
+  /** What `storage.persist()` answered: the browser may still clear the data when it is `refused`. */
+  persistence: 'granted' | 'refused' | 'unsupported';
+  /** Set when the run stopped early (for example the quota ran out); the counts are what was stored until then. */
+  error?: string;
+}
+
+export interface MediaStore {
+  /**
+   * Store the media a stored lexicon declares from a bundle (see `media-bundle.ts`). Each file is checked first
+   * (`media-check.ts`); running it again completes an earlier partial run. `storage` is `navigator.storage`.
+   */
+  importMedia(
+    sourceId: string,
+    bundle: Blob,
+    o?: { storage?: StorageManager; onProgress?: (done: number, total: number) => void },
+  ): Promise<MediaImportResult>;
+  /** A stored file as a `Blob` typed with the declared MIME type. Play it through `URL.createObjectURL`, never inline. */
+  getMedia(sourceId: string, mediaId: string): Promise<Blob | undefined>;
+  mediaStatus(sourceId: string): Promise<{ declared: number; stored: number; bytes: number }>;
+}
+
+export type Store = ProgressStore & LexiconStore & MediaStore;
 
 interface LexRecord {
   revision: number;
@@ -47,6 +83,21 @@ function checkPut(text: string, o: PutOptions): Lexicon {
     throw new Error(`lexicon.source.id: "${lex.source.id}" is a bundled source and cannot be imported`);
   }
   return lex;
+}
+
+interface MediaRecord {
+  blob: Blob;
+  file: string;
+  bytes: number;
+}
+
+function declaredOf(text: string | undefined): number {
+  if (text === undefined) return 0;
+  try {
+    return parseLexicon(text).media.length;
+  } catch {
+    return 0;
+  }
 }
 
 function decide(existing: LexRecord | undefined, lex: Lexicon, o: PutOptions): 'added' | 'replaced' | 'unchanged' {
@@ -95,6 +146,15 @@ export class MemoryStore implements Store {
   async remove(sourceId: string) {
     return this.lexicons.delete(sourceId);
   }
+  async importMedia(_sourceId: string, _bundle: Blob, _o?: unknown): Promise<MediaImportResult> {
+    throw new MediaUnavailableError('this browser is not keeping data, so media cannot be stored');
+  }
+  async getMedia(_sourceId: string, _mediaId: string): Promise<Blob | undefined> {
+    return undefined;
+  }
+  async mediaStatus(sourceId: string) {
+    return { declared: declaredOf(this.lexicons.get(sourceId)?.text), stored: 0, bytes: 0 };
+  }
   private migrate: ((s: ProgressState) => ProgressState) | null = null;
   setMigration(fn: (s: ProgressState) => ProgressState): void {
     this.migrate = fn;
@@ -112,15 +172,33 @@ export class MemoryStore implements Store {
 const DB_NAME = 'kotoburst';
 const KV = 'kv';
 const LEX = 'lexicons';
-const DB_VERSION = 2;
+const MEDIA = 'media';
+const DB_VERSION = 3;
 const KEY = 'progress';
 const V2_BACKUP = 'progress.v2-backup';
+
+/** Every media key of one source: `<sourceId>/<mediaId>` (source ids are `[a-z0-9]`, so the `/` is unambiguous). */
+const mediaRange = (sourceId: string) => IDBKeyRange.bound(`${sourceId}/`, `${sourceId}/\uffff`);
 
 const done = <T>(req: IDBRequest<T>) =>
   new Promise<T>((res, rej) => {
     req.onsuccess = () => res(req.result);
     req.onerror = () => rej(req.error);
   });
+
+/** Delete the source's media records the new lexicon no longer declares, or declares with another file or size. */
+function pruneMedia(os: IDBObjectStore, sourceId: string, declared: LexMedia[]): void {
+  const want = new Map(declared.map((m) => [`${sourceId}/${m.id}`, m]));
+  const cursor = os.openCursor(mediaRange(sourceId));
+  cursor.onsuccess = () => {
+    const c = cursor.result;
+    if (!c) return;
+    const rec = c.value as MediaRecord;
+    const m = want.get(String(c.key));
+    if (!m || m.file !== rec.file || m.bytes !== rec.bytes) c.delete();
+    c.continue();
+  };
+}
 
 export class IndexedDbStore implements Store {
   readonly persistent = true;
@@ -134,6 +212,7 @@ export class IndexedDbStore implements Store {
     req.onupgradeneeded = (e) => {
       if (e.oldVersion < 1) req.result.createObjectStore(KV);
       if (e.oldVersion < 2) req.result.createObjectStore(LEX);
+      if (e.oldVersion < 3) req.result.createObjectStore(MEDIA);
     };
     let gaveUp = false;
     const db = await new Promise<IDBDatabase>((res, rej) => {
@@ -166,7 +245,7 @@ export class IndexedDbStore implements Store {
   async put(text: string, o: PutOptions = {}) {
     const lex = checkPut(text, o);
     const id = lex.source.id;
-    const tx = this.db.transaction(LEX, 'readwrite');
+    const tx = this.db.transaction([LEX, MEDIA], 'readwrite');
     const os = tx.objectStore(LEX);
     let result: 'added' | 'replaced' | 'unchanged' = 'unchanged';
     let failure: unknown;
@@ -189,6 +268,7 @@ export class IndexedDbStore implements Store {
       const rec = { revision: lex.source.revision, text };
       if (existing) {
         os.put({ ...rec, order: existing.order }, id);
+        pruneMedia(tx.objectStore(MEDIA), id, lex.media);
         return;
       }
       const all = os.getAll();
@@ -201,8 +281,9 @@ export class IndexedDbStore implements Store {
     return result;
   }
   async remove(sourceId: string) {
-    const tx = this.db.transaction(LEX, 'readwrite');
+    const tx = this.db.transaction([LEX, MEDIA], 'readwrite');
     const os = tx.objectStore(LEX);
+    tx.objectStore(MEDIA).delete(mediaRange(sourceId));
     let found = false;
     const finished = new Promise<void>((res, rej) => {
       tx.oncomplete = () => res();
@@ -216,6 +297,33 @@ export class IndexedDbStore implements Store {
     };
     await finished;
     return found;
+  }
+
+  async importMedia(): Promise<MediaImportResult> {
+    throw new Error('importMedia is not implemented yet');
+  }
+  async getMedia(sourceId: string, mediaId: string): Promise<Blob | undefined> {
+    const rec = (await done(this.db.transaction(MEDIA).objectStore(MEDIA).get(`${sourceId}/${mediaId}`))) as MediaRecord | undefined;
+    return rec?.blob;
+  }
+  async mediaStatus(sourceId: string) {
+    const t = this.db.transaction([LEX, MEDIA]);
+    const lex = done(t.objectStore(LEX).get(sourceId));
+    let stored = 0;
+    let bytes = 0;
+    const scan = new Promise<void>((res, rej) => {
+      const cursor = t.objectStore(MEDIA).openCursor(mediaRange(sourceId));
+      cursor.onerror = () => rej(cursor.error);
+      cursor.onsuccess = () => {
+        const c = cursor.result;
+        if (!c) return res();
+        stored += 1;
+        bytes += (c.value as MediaRecord).bytes;
+        c.continue();
+      };
+    });
+    const [rec] = await Promise.all([lex, scan]);
+    return { declared: declaredOf((rec as LexRecord | undefined)?.text), stored, bytes };
   }
 
   async readRaw(key: string): Promise<string | undefined> {

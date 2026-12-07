@@ -91,7 +91,7 @@ describe('IndexedDbStore lexicons', () => {
     await s.put(text({ id: 'good' }));
     await s.put(text({ id: 'stale' }));
     const db = await new Promise<IDBDatabase>((res) => {
-      const req = idb.open('kotoburst', 2);
+      const req = idb.open('kotoburst');
       req.onsuccess = () => res(req.result);
     });
     await new Promise<void>((res) => {
