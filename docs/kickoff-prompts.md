@@ -1,6 +1,6 @@
 # Kick-off prompts
 
-Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompt for M4 is written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
+Paste one block into a fresh session in this repo (after `/clear`). Each starts a ticket from `docs/backlog.md`; the progress snapshot there says what is done. The prompts for I2 and M4 are written; the rest of the chain is sketched at the end. When a ticket is merged, check that the next prompt's "Where we are" still matches `main` and update it in the same commit as the backlog row.
 
 ## How we work (every ticket)
 
@@ -13,13 +13,36 @@ Paste one block into a fresh session in this repo (after `/clear`). Each starts 
 
 ---
 
+## I2: media storage
+
+We are starting **I2: media storage** in kotoburst (Epic I, M). L2 and I1 are merged.
+
+**Read first:** `CLAUDE.md`, "How we work", `docs/backlog.md` (I1, I2, R-I1-* follow-ups), `docs/superpowers/specs/2026-12-07-anki-import-script-design.md` (the "Media" and "Hand-offs" parts), `docs/credits.md` (Kaishi), `src/core/store.ts` (`IndexedDbStore`, `DB_VERSION` 2: stores `KV` and `LEX`; `MemoryStore`; `openStore` falls back to memory), `src/core/lexicon.ts` (`LexMedia`: `kind`, `mime`, `file`, `bytes`; `LIMITS.mediaBytes` 5 MB, `mediaTotalBytes` 500 MB), `scripts/anki/build_deck.py` (`read_deck`, `media_entity`).
+
+**Where we are:** `main` after I1. A lexicon can declare media entities, and `scripts/anki/build_deck.py` produces one for the real Kaishi 1.5k deck: 4,345 media (116,067,657 bytes declared) with `file` paths `audio/<sha1[:16]>.mp3` and `img/<sha1[:16]>.<ext>`. The bytes are not in that file; they are still in the `.apkg`, and the script never reads a media member (it uses the map's size and SHA-1). Nothing in the app stores or plays media yet.
+
+**Goal:** audio and pictures that a lexicon declares are kept on the device and can be fetched by media id, so the import UI (I3) can offer them and later activities (listening, cloze) can play them.
+
+**What the code already tells us:**
+- **How the bytes get to the app is the open question.** The release is only the newest Anki format: members are zstd-compressed, and the app has no zstd. In-app `.apkg` reading was left out of I1 for that reason. The offline script could instead write the media out (a folder, or a zip the browser can read with no new dependency), checked against the SHA-1s the lexicon's `file` names already carry.
+- Storage is the risk: 116 MB for one deck, 4,345 small files, quota and eviction differ by browser (Safari clears script-written data after a period of no use). Ask for persistent storage and say what happens when it is refused; `openStore` already falls back to memory, so media needs the same honest fallback.
+- A new IndexedDB store means bumping `DB_VERSION` to 3 with an upgrade path (`e.oldVersion < 3`) that leaves progress and lexicons alone. Removing a source must remove its media.
+- Trust: media bytes come from an untrusted file. Check size against the declared `bytes`, the MIME type against the declared `mime`, and the SHA-1 against the name; play only through a blob URL, never inline.
+- Licence: the Kaishi media (NHK audio, irasutoya pictures) is not ours to redistribute. Nothing derived from it is committed; tests use invented bytes.
+
+**Not in I2:** the import UI (I3), required topics (I4), any activity that plays the audio, a media cache policy beyond what the storage forces.
+
+**First reply:** echo, what changes it, and the one question (I expect: how the bytes reach the app: a media bundle written by the script, or reading the `.apkg` in the app).
+
+---
+
 ## M4: credits screen
 
 We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merged.
 
 **Read first:** `CLAUDE.md`, "How we work", `docs/credits.md`, `docs/backlog.md` (M4), `src/hub/Settings.svelte`, `src/hub/settings/sections.ts` (`SETTINGS_SECTIONS`: adding a section is one entry), `src/hub/settings/SessionInfo.svelte`, `src/content/app-source.ts`, `src/core/lexicon-source.ts`, `content/lexicon/core.json` and `kanji.json` (`source.credits[]`).
 
-**Where we are:** `main` after M2 (L2b or later is enough). Two bundled lexicons carry credits: JMdict in `core`, KANJIDIC2 in `kanji`. The data carries its attribution (`source.credits[]` with `attribution`, `licence`, `url`), but nothing in the app shows it.
+**Where we are:** `main` after I1 (L2b or later is enough). Two bundled lexicons carry credits: JMdict in `core`, KANJIDIC2 in `kanji`. The data carries its attribution (`source.credits[]` with `attribution`, `licence`, `url`), but nothing in the app shows it.
 
 **Goal:** a settings section ("About" or "Credits") listing every loaded source's credits: name, licence, attribution text, link.
 
@@ -38,8 +61,7 @@ We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merg
 
 ## After these
 
-- **I2 media storage:** audio and pictures kept on the device; the format has `bytes` and `mime` per file and a 5 MB / 500 MB limit; storage quotas and eviction are the risk.
-- **I3 import UI:** the first real file to import is the `kaishi` lexicon from `scripts/anki/build_deck.py` (it holds own-id words tagged `x-kaishi:unmatched`, two credits and media entities whose bytes are still in the `.apkg`); a "Content" section in `SETTINGS_SECTIONS`; surfaces `Session.warnings`, `RevisionError` confirmation, and the reload prompt for a tab that lost its connection (R-L2-2).
+- **I3 import UI:** the first real file to import is the `kaishi` lexicon from `scripts/anki/build_deck.py` (it holds own-id words tagged `x-kaishi:unmatched`, two credits and media entities whose bytes are still in the `.apkg` until I2); a "Content" section in `SETTINGS_SECTIONS`; surfaces `Session.warnings`, `RevisionError` confirmation, and the reload prompt for a tab that lost its connection (R-L2-2).
 - **I4 required topics:** default imported verbs to the matching bundled topic, import can override. Today an imported verb with no `requires` is reported left out (`conjugation: jm… left out: no requires.conjugation`).
 - **E1 progress export/import:** a v2 backup imported later must go through `migrateToV3` (R-L2b follow-up); `importLegacyV1` still takes a deck argument.
 - **B2 N4 verbs:** reuse `scripts/jmdict/build_core.py` and the list format; `v5aru` and noun+する verbs need rules first (the group rule leaves them out).
