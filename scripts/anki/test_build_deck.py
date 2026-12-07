@@ -160,6 +160,11 @@ class ReadDeck(Base):
         with self.assertRaises(ValueError):
             bd.read_deck(self.apkg, max_steps=1)
 
+    def test_a_note_type_missing_any_field_the_script_reads_is_refused_naming_it(self):
+        make_apkg(self.apkg, [WELCOME], rename={'Word Reading': 'Reading'})
+        with self.assertRaisesRegex(ValueError, 'Word Reading'):
+            bd.read_deck(self.apkg)
+
     def test_a_note_type_without_a_word_field_is_refused(self):
         self.refused(drop_word=True)
 
@@ -413,6 +418,10 @@ class BuildLexicon(unittest.TestCase):
         skipped = {(m['note'], m['name']): m['reason'] for m in self.report['media_skipped']}
         self.assertEqual(sorted(skipped), [(108, 'anim.gif'), (108, 'big.png'), (108, 'nowhere.png')])
         self.assertTrue(all(l['to'] in media or l['to'].startswith('jm') or l['to'].startswith('kaishi-s') for l in self.lex['links']))
+
+    def test_a_deck_with_nothing_to_import_fails_instead_of_writing_an_empty_lexicon(self):
+        with self.assertRaisesRegex(ValueError, 'no note'):
+            build([NOTES[0]])
 
     def test_the_ignored_note_is_listed_and_counts_add_up(self):
         self.assertEqual(self.report['ignored'], [{'note': 1, 'word': 'Welcome', 'reason': 'no reading'}])

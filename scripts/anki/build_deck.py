@@ -35,6 +35,10 @@ MAX_MEDIA_MAP = 16 * 1024 * 1024
 MAX_MEMBERS = 100_000
 MAX_STEPS = 500_000_000  # SQLite virtual-machine instructions one read of the collection may use
 PACKAGE_VERSION = 3  # the newest .apkg format: zstd collection and media map
+READ_FIELDS = (  # the note-type fields the script reads; a deck without any of them is not the deck it was written for
+    'Word', 'Word Reading', 'Word Meaning', 'Word Furigana', 'Word Audio',
+    'Sentence', 'Sentence Meaning', 'Sentence Furigana', 'Sentence Audio', 'Picture',
+)
 VERSION_RE = re.compile(r'\(version ([0-9][0-9.]*[0-9])\)')
 ACCEPT_SCORE = 0.5  # a candidate must score at least this, and lead the next by MARGIN, to win by meaning
 MARGIN = 0.2
@@ -180,6 +184,9 @@ def _notes(raw, max_steps=MAX_STEPS):
         notes = []
         for ntid in types:
             names = [r[0] for r in db.execute('select name from fields where ntid = ? order by ord', (ntid,))]
+            missing = [f for f in READ_FIELDS if f not in names]
+            if missing:
+                raise ValueError(f'the note type lacks the field "{missing[0]}": this is not the Kaishi deck the script reads')
             rows = db.execute(
                 'select n.id, n.flds, (select min(c.due) from cards c where c.nid = n.id) from notes n where n.mid = ?', (ntid,)
             ).fetchall()
@@ -605,6 +612,8 @@ def build_lexicon(results, deck, jm, revision):
                 report['merged'].append({'entry': int(wid[2:]), 'word': wid, 'notes': [m[0]['note']['id'] for m in members]})
         else:
             words.append(_own_word(wid, members[0], report))
+    if not words:
+        raise ValueError('no note could be imported: every note was ignored')
     word_of = {m[0]['note']['id']: wid for wid in order for m in groups[wid]}
     sentences, media, links, seen = [], {}, [], set()
 
