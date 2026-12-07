@@ -175,6 +175,12 @@ class BuildKanji(unittest.TestCase):
                 bk.build_kanji('鬱', rare(misc))
 
 
+    def test_a_present_but_malformed_rank_or_grade_fails_instead_of_being_dropped(self):
+        for misc in ('<freq>-5</freq>', '<freq></freq>', '<freq>12a</freq>', '<freq>\u00b2</freq>', '<grade>two</grade>', '<grade></grade>'):
+            with self.assertRaisesRegex(ValueError, '鬱', msg=misc):
+                bk.build_kanji('鬱', rare(misc))
+
+
 class BuildLexicon(unittest.TestCase):
     def test_shape_source_and_codepoint_order(self):
         found, header = bk.read_kanji(FRAGMENT, ALL)

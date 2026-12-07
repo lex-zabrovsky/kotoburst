@@ -13,6 +13,7 @@ import gzip
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -100,9 +101,15 @@ def freq_tag(rank):
     return f'kd{(rank - 1) // BAND + 1}'
 
 
-def _int(element, path):
-    text = element.findtext(path)
-    return int(text) if text and text.strip().isdigit() else None
+def _int(char, element, path):
+    """The integer in `path`, or None when the element is absent. A present element must be plain digits."""
+    node = element.find(path)
+    if node is None:
+        return None
+    text = (node.text or '').strip()
+    if not re.fullmatch(r'[0-9]+', text):
+        raise ValueError(f'{char}: {path.split("/")[-1]} "{text}" is not a number')
+    return int(text)
 
 
 def build_kanji(char, element):
@@ -119,7 +126,7 @@ def build_kanji(char, element):
     if not meanings:
         raise ValueError(f'{char}: no English meaning')
     tags = []
-    grade, rank = _int(element, 'misc/grade'), _int(element, 'misc/freq')
+    grade, rank = _int(char, element, 'misc/grade'), _int(char, element, 'misc/freq')
     if grade is not None:
         if not 1 <= grade <= 10:
             raise ValueError(f'{char}: grade {grade} is outside 1-10')
