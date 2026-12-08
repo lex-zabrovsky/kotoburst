@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-08",
-  "mainAt": "I3",
-  "next": "I4",
+  "mainAt": "I3 (branch i4-imported-verb-topics is ready, not merged)",
+  "next": "B2",
   "pushed": "Nothing has been pushed or deployed; origin (GitHub) is set up and main is ahead of it.",
   "suite": [
-    { "label": "unit tests", "value": "671" },
+    { "label": "unit tests", "value": "679" },
     { "label": "script tests", "value": "172" },
     { "label": "e2e tests", "value": "58" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-08, on main after the I3 merge.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-08, on the I4 branch.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -49,7 +49,7 @@
         { "id": "I1", "title": "Anki parse, match and enrich", "size": "L", "needs": ["L2", "M1"], "done": true, "blurb": "An offline script turns the Kaishi deck into a lexicon of 1,478 words with sentences, audio and pictures linked." },
         { "id": "I2", "title": "Media storage", "size": "M", "needs": ["L2"], "done": true, "blurb": "The script writes a checked media bundle; the app keeps its audio and pictures in IndexedDB." },
         { "id": "I3", "title": "Import UI", "size": "M", "needs": ["L2"], "done": true, "blurb": "A Content section in hub settings: choose a lexicon and its media bundle, preview, add, remove; a lost-connection banner and a way out of a failed start." },
-        { "id": "I4", "title": "What imported verbs require", "size": "S", "needs": ["I1"], "blurb": "Imported verbs unlock through a briefing topic." }
+        { "id": "I4", "title": "What imported verbs require", "size": "S", "needs": ["I1"], "done": true, "blurb": "Imported verbs unlock through the briefing topic of their group; a file can state its own." }
       ]
     },
     {
@@ -104,6 +104,7 @@
     { "area": "I1", "what": "Anki import", "count": 12 },
     { "area": "I2", "what": "media storage", "count": 11 },
     { "area": "I3", "what": "import UI", "count": 8 },
+    { "area": "I4", "what": "imported verb topics", "count": 4 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -128,7 +129,8 @@
     { "date": "2026-12-07", "ids": "M2", "title": "Kanji and links", "text": "86 kanji from KANJIDIC2 as a bundled lexicon, and a word to kanji link for each verb." },
     { "date": "2026-12-07", "ids": "I1", "title": "Anki import", "text": "A script turns the Kaishi 1.5k deck into a lexicon with its sentences, audio and pictures linked; the output stays outside the repo." },
     { "date": "2026-12-07", "ids": "I2", "title": "Media storage", "text": "The script writes a checked media bundle (4,345 files, 116 MB for Kaishi); the app keeps it in IndexedDB, fetchable by media id. The bundle stays outside the repo." },
-    { "date": "2026-12-08", "ids": "I3", "title": "Import UI", "text": "A Content section in hub settings previews, adds, lists and removes imported lexicons and their media; a change applies on reload. A banner warns when this tab can no longer save, and the startup error screen can remove imported content. Imported verbs enter missions with I4." }
+    { "date": "2026-12-08", "ids": "I3", "title": "Import UI", "text": "A Content section in hub settings previews, adds, lists and removes imported lexicons and their media; a change applies on reload. A banner warns when this tab can no longer save, and the startup error screen can remove imported content. Imported verbs enter missions with I4." },
+    { "date": "2026-12-08", "ids": "I4", "title": "Imported verb topics", "text": "An imported verb with a group and no stated topic unlocks through the bundled topic of its group; on the real Kaishi deck 315 new verbs join the 100 core ones." }
   ]
 }
 </script>

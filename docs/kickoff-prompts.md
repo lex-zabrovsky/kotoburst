@@ -38,6 +38,5 @@ We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merg
 
 ## After these
 
-- **I4 required topics:** default imported verbs to the matching bundled topic, import can override. Today an imported verb with no `requires` is reported left out (`conjugation: jm… left out: no requires.conjugation`).
 - **E1 progress export/import:** a v2 backup imported later must go through `migrateToV3` (R-L2b follow-up); `importLegacyV1` still takes a deck argument.
 - **B2 N4 verbs:** reuse `scripts/jmdict/build_core.py` and the list format; `v5aru` and noun+する verbs need rules first (the group rule leaves them out).

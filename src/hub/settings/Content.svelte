@@ -130,9 +130,6 @@
           </li>
         {/each}
       </ul>
-      {#if installed.length > 0}
-        <p class="fnt">Imported verbs join missions once they are given a briefing topic.</p>
-      {/if}
     </div>
 
     <h4 class="lbl">Add content</h4>
