@@ -23,7 +23,7 @@
   {#each d.rows as r (r.id)}
     <div class="row-line" data-testid={`stats-row-${r.id}`}>
       <span>{r.title}</span>
-      <span class="fnt">lessons {r.lessonsDone}/{r.lessonsTotal} · {r.seen} seen · {r.solid} solid · {r.due} due</span>
+      <span class="fnt">{r.lessonsTotal > 0 ? `lessons ${r.lessonsDone}/${r.lessonsTotal} · ` : ''}{r.seen} seen · {r.solid} solid · {r.due} due</span>
     </div>
   {/each}
 </section>

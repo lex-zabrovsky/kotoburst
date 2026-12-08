@@ -24,7 +24,7 @@
     <h2>{a.title}</h2>
     <p class="sub">{a.blurb}</p>
     <p class="fnt">
-      {#if hasLessons}Lessons {st.lessonsDone}/{st.lessonsTotal} · {/if}{st.poolCards} cards unlocked
+      {hasLessons ? `Lessons ${st.lessonsDone}/${st.lessonsTotal} · ` : ''}{st.poolCards} cards unlocked
       {#if st.poolCards > 0} · {st.newCards} new · {st.dueCards} due{/if}
     </p>
     <div class="row">

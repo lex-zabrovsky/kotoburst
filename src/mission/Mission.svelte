@@ -160,7 +160,7 @@
           {card.gap.before}<input
             bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
             class="gap" data-testid="gap-input" type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false"
-            placeholder={card.gap.hint} aria-label="Fill in the gap" style:width={`${Math.max(card.gap.hint.length * 0.55, card.to.length) + 1.5}em`}
+            placeholder={card.gap.hint} aria-label="Fill in the gap" style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
           />{card.gap.after}
         {:else if card.ruby}
           <ruby>{card.ruby.base}{#if session.settings.furigana}<rt>{card.ruby.reading}</rt>{/if}</ruby>
@@ -237,8 +237,9 @@
   .good { color: var(--ok); }
   .badc { color: var(--bad); }
   .swap { font: 1.6rem var(--serif); margin: 6px 0; }
-  .big.sentence { font-size: 1.9rem; letter-spacing: .02em; line-height: 1.9; }
+  .big.sentence { font-size: 1.6rem; letter-spacing: .02em; line-height: 1.9; }
   .gap { display: inline-block; vertical-align: baseline; margin: 0 .15em; height: auto; padding: 0 .2em; border: 0; border-bottom: 2px solid var(--acc); border-radius: 0; background: transparent; font: inherit; text-align: center; }
+  .gap:focus-visible { outline: none; border-bottom-width: 3px; background: rgba(255, 142, 126, .08); }
   .gap::placeholder { color: var(--mut); font-size: .6em; }
   .reveal { margin: 8px 0; }
   .rvtext { font: 1.4rem/2 var(--serif); }
