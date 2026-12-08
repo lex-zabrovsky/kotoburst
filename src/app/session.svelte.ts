@@ -95,6 +95,7 @@ export class Session {
       // The database opened but would not read (lost connection, damaged profile): keep going in memory.
       store = new MemoryStore();
       progress = emptyProgress();
+      this.hasStoredContent = false; // what was read from the failed store is out of reach now
     }
     this.store = store;
     this.persistent = store.persistent;
@@ -202,8 +203,11 @@ export class Session {
     return s && typeof s.put === 'function' && typeof s.importMedia === 'function' ? (s as Store) : null;
   }
 
+  /** True from the moment an add or remove starts until it ends: taken before any await, so two clicks cannot both pass. */
+  private changing = false;
+
   private canChangeContent(): Store | null {
-    if (this.importState.phase === 'importing' || this.connectionLost || !this.contentAvailable) return null;
+    if (this.changing || this.importState.phase === 'importing' || this.connectionLost || !this.contentAvailable) return null;
     return this.fullStore();
   }
 
@@ -232,22 +236,28 @@ export class Session {
   }
 
   async previewContent(text: string): Promise<ContentPreview> {
-    const store = this.fullStore();
-    return previewContent(text, store ? await store.list() : [], { ctx: { sections: this.sectionIds() } });
+    try {
+      const store = this.fullStore();
+      return previewContent(text, store ? await store.list() : [], { ctx: { sections: this.sectionIds() } });
+    } catch (e) {
+      return { ok: false, reason: `The stored content could not be read: ${e instanceof Error ? e.message : String(e)}` };
+    }
   }
 
   /** Add a lexicon file and its optional media bundle. Does nothing while another import runs, or when content cannot be kept. */
   async addContent(text: string, bundle: Blob | null, o: { allowDowngrade?: boolean } = {}): Promise<void> {
     const store = this.canChangeContent();
     if (!store) return;
-    const preview = await this.previewContent(text);
-    if (!preview.ok) {
-      this.importState = { phase: 'failed', message: preview.reason };
-      return;
-    }
-    const sourceId = preview.source.id;
-    this.importState = { phase: 'importing', sourceId, done: 0, total: 0 };
+    this.changing = true;
+    this.importState = { phase: 'importing', sourceId: '', done: 0, total: 0 };
     try {
+      const preview = await this.previewContent(text);
+      if (!preview.ok) {
+        this.importState = { phase: 'failed', message: preview.reason };
+        return;
+      }
+      const sourceId = preview.source.id;
+      this.importState = { phase: 'importing', sourceId, done: 0, total: 0 };
       const result = await addContent(store, text, bundle, {
         ctx: { sections: this.sectionIds() },
         allowDowngrade: o.allowDowngrade,
@@ -260,6 +270,8 @@ export class Session {
       this.importState = { phase: 'done', sourceId, result };
     } catch (e) {
       this.importState = { phase: 'failed', message: e instanceof Error ? e.message : String(e) };
+    } finally {
+      this.changing = false;
     }
   }
 
@@ -267,9 +279,14 @@ export class Session {
   async removeContent(id: string): Promise<boolean> {
     const store = this.canChangeContent();
     if (!store) return false;
-    const removed = await store.remove(id);
-    if (removed) this.needsReload = true;
-    return removed;
+    this.changing = true;
+    try {
+      const removed = await store.remove(id);
+      if (removed) this.needsReload = true;
+      return removed;
+    } finally {
+      this.changing = false;
+    }
   }
 
   /** Remove every stored source (the way out when stored content stops the app from starting). */

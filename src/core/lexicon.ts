@@ -120,6 +120,15 @@ export interface LexiconContext {
 const SOURCE_ID_RE = /^[a-z0-9]{1,24}$/;
 const RESERVED_SOURCES = ['jm', 'kj'];
 const HTTPS_RE = /^https:\/\/\S+$/;
+/** An https URL the browser can parse (the pattern alone lets `https://[x` through, which `new URL` rejects). */
+function isHttpsUrl(u: string): boolean {
+  if (!HTTPS_RE.test(u)) return false;
+  try {
+    return new URL(u).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 /** Reject any key not in `allowed`, so a typo (`requries`) is caught instead of silently kept. */
 export function strict(o: Record<string, unknown>, allowed: readonly string[], path: string): void {
@@ -149,7 +158,7 @@ function checkSource(raw: unknown): LexSource {
     for (const f of ['name', 'licence', 'attribution'] as const) {
       if (!nonEmpty(c[f])) fail(`${cp}.${f}`, 'must be a non-empty string');
     }
-    if (c.url !== undefined && (typeof c.url !== 'string' || !HTTPS_RE.test(c.url))) fail(`${cp}.url`, 'must be an https:// URL');
+    if (c.url !== undefined && (typeof c.url !== 'string' || !isHttpsUrl(c.url))) fail(`${cp}.url`, 'must be an https:// URL');
   });
   return raw as unknown as LexSource;
 }

@@ -70,6 +70,9 @@ describe('lexicon source', () => {
     rejects(lex({ source: source({ credits: [credit('jmdict', { extra: 1 })] }) }), 'lexicon.source.credits[0]: unknown key "extra"');
     rejects(lex({ source: source({ extra: 1 }) }), 'lexicon.source: unknown key "extra"');
   });
+  test.each(['https://[x', 'https://:80', 'https://%zz'])('a credit url that is not a real https URL is rejected: %s', (url) => {
+    rejects(lex({ source: source({ credits: [credit('jmdict', { url })] }) }), 'lexicon.source.credits[0].url');
+  });
   test('a credit with an https url is accepted; too many credits are not', () => {
     expect(validateLexicon(lex({ source: source({ credits: [credit('jmdict', { url: 'https://www.edrdg.org/' })] }) })).source.credits).toHaveLength(1);
     const many = Array.from({ length: LIMITS.credits + 1 }, (_, i) => credit(`c${i}`));

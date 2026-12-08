@@ -60,9 +60,15 @@ export function previewContent(
 
 const SHOWN_REJECTIONS = 3;
 
+/** True when the bundle holds none of the files the lexicon declares: most likely a bundle for another lexicon. */
+export function mediaMismatch(r: MediaImportResult): boolean {
+  return r.stored + r.kept === 0 && r.missing > 0;
+}
+
 /** The result of a media import as plain lines for the screen. */
 export function describeMediaResult(r: MediaImportResult): string[] {
-  const lines = [`${r.stored} stored, ${r.kept} already there`];
+  const lines = mediaMismatch(r) ? ['This bundle does not belong to this lexicon: none of its declared files are in it.'] : [];
+  lines.push(`${r.stored} stored, ${r.kept} already there`);
   if (r.missing > 0) lines.push(`${r.missing} declared files are not in the bundle`);
   if (r.ignored > 0) lines.push(`${r.ignored} bundle files are not declared and were skipped`);
   if (r.rejected.length > 0) {

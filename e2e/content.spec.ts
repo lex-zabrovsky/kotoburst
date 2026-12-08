@@ -202,3 +202,52 @@ test.describe('recovery from a failed start', () => {
     await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
   });
 });
+
+test('progress ticks do not reload the installed list', async ({ browser }) => {
+  // `records()` in the store reads the lexicons with getAllKeys: count those reads during one add.
+  const reads = async (withBundle: boolean) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      const w = window as unknown as { __reads: number };
+      w.__reads = 0;
+      const orig = IDBObjectStore.prototype.getAllKeys;
+      IDBObjectStore.prototype.getAllKeys = function (...a: Parameters<typeof orig>) {
+        if (this.name === 'lexicons') w.__reads++;
+        return orig.apply(this, a);
+      };
+    });
+    await openContent(page);
+    await page.getByTestId('content-lexicon-input').setInputFiles(LEXICON);
+    if (withBundle) await page.getByTestId('content-bundle-input').setInputFiles(BUNDLE);
+    await page.getByTestId('content-add').click();
+    await expect(page.getByTestId('content-result')).toBeVisible();
+    await page.waitForTimeout(300);
+    const n = await page.evaluate(() => (window as unknown as { __reads: number }).__reads);
+    await ctx.close();
+    return n;
+  };
+  expect(await reads(true)).toBe(await reads(false));
+});
+
+test('a credit url that is not a real https URL is refused, not stored', async ({ page }) => {
+  await openContent(page);
+  const bad = (await import('node:fs')).readFileSync(LEXICON, 'utf8').replace('"url": "https://github.com/donkuri/kaishi"', '"url": "https://[x"');
+  await page.getByTestId('content-lexicon-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(bad) });
+  await expect(page.getByTestId('content-preview')).toContainText('https');
+  await expect(page.getByTestId('content-add')).toBeDisabled();
+});
+
+test('a bundle that holds none of the declared files is called a mismatch, in an alert', async ({ page }) => {
+  await openContent(page);
+  await page.getByTestId('content-lexicon-input').setInputFiles(LEXICON);
+  await page.getByTestId('content-bundle-input').setInputFiles({
+    name: 'empty.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('504b0506' + '00'.repeat(18), 'hex'), // an empty zip: just the end record
+  });
+  await page.getByTestId('content-add').click();
+  const result = page.getByTestId('content-result');
+  await expect(result).toContainText('does not belong to this lexicon');
+  await expect(result).toHaveAttribute('role', 'alert');
+});

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { session, type InstalledContent } from '../../app/session.svelte';
-  import { describeMediaResult, type ContentPreview } from '../../core/content-import';
+  import { describeMediaResult, mediaMismatch, type ContentPreview } from '../../core/content-import';
 
   const MAX_LEXICON_BYTES = 50_000_000;
   const MAX_NOTES = 50;
@@ -15,7 +15,8 @@
   let confirming = $state<string | null>(null);
   let reading = 0;
 
-  const importing = $derived(session.importState.phase === 'importing');
+  const phase = $derived(session.importState.phase);
+  const importing = $derived(phase === 'importing');
   const locked = $derived(importing || session.connectionLost);
   const canAdd = $derived(
     !locked &&
@@ -37,7 +38,7 @@
   }
   // Re-read the list once on opening, and whenever an import ends or content is removed.
   $effect(() => {
-    void session.importState.phase;
+    void phase; // not importState itself: it is replaced on every progress tick
     void session.needsReload;
     void refresh();
   });
@@ -82,7 +83,13 @@
   }
 
   const lexiconLine = { added: 'Lexicon added.', replaced: 'Lexicon replaced.', unchanged: 'Lexicon already installed (unchanged).' } as const;
-  const safeUrl = (u: string | undefined) => (u && /^https:\/\/\S+$/.test(u) ? u : null);
+  const host = (u: string | undefined) => {
+    try {
+      return u && new URL(u).protocol === 'https:' ? new URL(u).hostname : null;
+    } catch {
+      return null;
+    }
+  };
   const kb = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 </script>
 
@@ -110,7 +117,7 @@
             {#each s.credits as c (c.id)}
               <p class="fnt">
                 {c.name} · {c.licence}. {c.attribution}
-                {#if safeUrl(c.url)}<a href={safeUrl(c.url)} target="_blank" rel="noopener noreferrer">{new URL(c.url!).hostname}</a>{/if}
+                {#if host(c.url)}<a href={c.url} target="_blank" rel="noopener noreferrer">{host(c.url)}</a>{/if}
               </p>
             {/each}
             {@render removeButton(s.id)}
@@ -172,7 +179,7 @@
       <p class="notice" role="alert" data-testid="content-result">{session.importState.message}</p>
     {:else if session.importState.phase === 'done'}
       {@const r = session.importState.result}
-      <div class="notice" data-testid="content-result">
+      <div class="notice" data-testid="content-result" role={r.media && mediaMismatch(r.media) ? 'alert' : undefined}>
         <p>{lexiconLine[r.lexicon]}</p>
         {#if r.media}{#each describeMediaResult(r.media) as line, i (i)}<p class="line">{line}</p>{/each}{/if}
         {#if r.mediaError}<p>Media was not stored: {r.mediaError}</p>{/if}

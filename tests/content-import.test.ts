@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
-import { addContent, describeMediaResult, previewContent } from '../src/core/content-import';
+import { addContent, describeMediaResult, mediaMismatch, previewContent } from '../src/core/content-import';
 import { parseLexicon } from '../src/core/lexicon';
 import { IndexedDbStore, MemoryStore, RevisionError, type MediaImportResult, type Store } from '../src/core/store';
 import { lexText, mp3 } from './helpers/media';
@@ -100,6 +100,15 @@ describe('describeMediaResult', () => {
       'This browser cannot ask to keep the data; it may be cleared when space runs low.',
     );
     expect(describeMediaResult({ ...base, persistence: 'granted' })).toHaveLength(1);
+  });
+
+  test('a bundle holding none of the declared files is called out first, as not belonging to the lexicon', () => {
+    const none = { ...base, stored: 0, kept: 0, missing: 3, ignored: 1 };
+    expect(mediaMismatch(none)).toBe(true);
+    expect(describeMediaResult(none)[0]).toBe('This bundle does not belong to this lexicon: none of its declared files are in it.');
+    expect(mediaMismatch(base)).toBe(false);
+    expect(mediaMismatch({ ...base, stored: 0, kept: 2, missing: 1 })).toBe(false);
+    expect(mediaMismatch({ ...base, stored: 0, kept: 0, missing: 0 })).toBe(false);
   });
 
   test('an early stop is reported', () => {

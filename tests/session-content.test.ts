@@ -108,6 +108,56 @@ describe('Session content: one import at a time', () => {
   });
 });
 
+describe('Session content: failure paths and the lock', () => {
+  test('two adds started together run once: the second does nothing and the first result stands', async () => {
+    const { s } = await ready();
+    const first = s.addContent(sampleText, sampleZip());
+    const second = s.addContent(sampleText, sampleZip());
+    await Promise.all([first, second]);
+    expect(s.importState.phase).toBe('done');
+    if (s.importState.phase === 'done') expect(s.importState.result.lexicon).toBe('added');
+  });
+
+  test('a remove started while an add is starting does nothing', async () => {
+    const { s, real } = await ready();
+    await real.put(sampleText); // already installed, so a wrongly allowed remove would really remove it
+    const add = s.addContent(sampleText, sampleZip());
+    expect(await s.removeContent('kaishi')).toBe(false);
+    await add;
+    expect((await s.contentSources()).installed).toHaveLength(1);
+  });
+
+  test('a store that cannot be read while previewing gives a refusal, not a throw', async () => {
+    const { s } = await ready((st) =>
+      Object.assign(Object.create(st) as Store, {
+        list: async () => {
+          throw new Error('The database connection is closing.');
+        },
+      }),
+    );
+    const p = await s.previewContent(sampleText);
+    expect(p.ok).toBe(false);
+    await s.addContent(sampleText, null);
+    expect(s.importState.phase).toBe('failed');
+  });
+
+  test('when the store could not be read and the session fell back to memory, there is no stored content to offer', async () => {
+    const idb = new IDBFactory();
+    const real = await IndexedDbStore.open(idb);
+    await real.put(sampleText);
+    const unreadable = Object.assign(Object.create(real) as Store, {
+      load: async () => {
+        throw new Error('Connection to Indexed Database server lost');
+      },
+    });
+    const s = new Session();
+    await s.init({ open: async () => unreadable });
+    expect(s.persistent).toBe(false);
+    expect(s.hasStoredContent).toBe(false);
+    expect(s.contentAvailable).toBe(false);
+  });
+});
+
 describe('Session content: remove', () => {
   test('removing a source asks for a reload and leaves progress alone', async () => {
     const { s } = await ready();
