@@ -10,6 +10,7 @@ export const conjugationActivity: Activity = {
 
   cardsFor(item, settings, sourceId) {
     const cards: Card[] = [];
+    if (!item.group) return cards; // not a verb the rules can conjugate
     for (const f of FORMS) {
       if (!settings.forms[f.id]) continue;
       const conj = conjugate(item, f.id);

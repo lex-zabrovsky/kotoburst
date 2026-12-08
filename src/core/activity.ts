@@ -29,6 +29,8 @@ export interface Activity {
   why(card: Card, item: Item): string;
   /** The items the learner can practise now. Absent: the lesson-and-depth pool (`unlockedItems`). */
   pool?(deck: Deck, progress: ProgressState, depth: number): Item[];
+  /** True when the activity may have no items at all (it is not needed for the app to start). */
+  optional?: boolean;
   /** One line describing the current mission setup, e.g. "Dictionary → form · ます". */
   setupSummary(settings: Settings): string;
 }

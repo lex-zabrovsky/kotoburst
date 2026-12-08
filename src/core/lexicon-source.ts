@@ -26,6 +26,11 @@ export function lexiconSource(o: {
   skipped?: readonly { id: string; reason: string }[];
   /** The owner's order override (pinned words first). */
   order?: OrderFile;
+  /**
+   * Activities that may have no items (an empty deck, no error): they keep the builder's order in one stage and are
+   * validated as sentence decks.
+   */
+  optional?: readonly string[];
 }): ContentSource & { cardScope: ''; migration: MigrationMaps; warnings(): string[] } {
   const index = buildIndex(o.lexicons);
   const leftOut = new Map<string, string[]>();
@@ -35,7 +40,8 @@ export function lexiconSource(o: {
     cardScope: '',
     migration: {
       legacy: index.legacy,
-      decks: Object.fromEntries(Object.keys(o.builders).map((a) => [`${a}-core`, `${a}-lexicon`])),
+      // Only activities that predate the lexicon have an old deck id to carry over (an optional one is new).
+      decks: Object.fromEntries(Object.keys(o.builders).filter((a) => !o.optional?.includes(a)).map((a) => [`${a}-core`, `${a}-lexicon`])),
     },
     lessons: (a) => o.bundled.lessons(a),
     insights: o.bundled.insights ? (a) => o.bundled.insights!(a) : undefined,
@@ -45,6 +51,9 @@ export function lexiconSource(o: {
       const sections = (await o.bundled.lessons(activityId)).map((s) => s.id);
       const { items, leftOut: left } = build(index, sections);
       leftOut.set(activityId, left.map((l) => `${activityId}: ${l.id} left out: ${l.reason}`));
+      if (o.optional?.includes(activityId)) {
+        return validateDeck({ id: `${activityId}-lexicon`, stages: items.length ? [items.length] : [], items }, sections, { kind: 'cloze' });
+      }
       if (items.length === 0) throw new Error(`no ${activityId} items in the loaded lexicons`);
       const seq = sequence(index, items.map((i) => i.id), { pin: o.order?.pin });
       sequenced.set(activityId, seq.warnings.map((w) => `${activityId}: ${w}`));

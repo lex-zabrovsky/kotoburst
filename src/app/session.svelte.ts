@@ -125,8 +125,8 @@ export class Session {
 
   private async loadContent(source: ContentSource): Promise<void> {
     this.sourceId = source.cardScope ?? source.id;
-    try {
-      for (const a of this.activities) {
+    for (const a of this.activities) {
+      try {
         this.decks[a.id] = await source.deck(a.id);
         this.lessons[a.id] = await source.lessons(a.id);
         // Insights are general rules above the briefing, not gating: losing them must not block missions (T5).
@@ -136,7 +136,20 @@ export class Session {
           this.insights[a.id] = [];
           this.warnings.push(`Insights for ${a.id} could not be loaded: ${e instanceof Error ? e.message : String(e)}`);
         }
+      } catch (e) {
+        const why = e instanceof Error ? e.message : String(e);
+        if (!a.optional) {
+          this.error = `Could not load content: ${why}`;
+          return;
+        }
+        // An optional activity (fill-in sentences) that cannot load is left empty; the others keep working.
+        this.decks[a.id] = { id: a.deckId, stages: [], items: [] };
+        this.lessons[a.id] = [];
+        this.insights[a.id] = [];
+        this.warnings.push(`${a.id} could not be loaded: ${why}`);
       }
+    }
+    try {
       this.warnings.push(...(source.warnings?.() ?? []));
     } catch (e) {
       this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;

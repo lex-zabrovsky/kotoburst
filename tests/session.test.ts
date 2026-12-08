@@ -177,3 +177,34 @@ describe('Session with the app source and old progress', () => {
     expect(Object.keys(s.progress.cards).sort()).toEqual(['conjugation:jm1169870.neg.r', 'conjugation:jm1358280.pos.f']);
   });
 });
+
+describe('Session.init: one activity failing does not take the others down', () => {
+  const memory = async () => {
+    const { MemoryStore } = await import('../src/core/store');
+    return new MemoryStore();
+  };
+  const optionalActivity = { ...conjugationActivity, id: 'extra', deckId: 'extra-lexicon', optional: true };
+  const sourceFailingFor = (id: string) => ({
+    ...bundledSource,
+    deck: async (a: string) => {
+      if (a === id) throw new Error('bad extra deck');
+      return bundledSource.deck(a);
+    },
+    lessons: async (a: string) => (a === 'extra' ? [] : bundledSource.lessons(a)),
+    insights: async (a: string) => (a === 'extra' ? [] : bundledSource.insights!(a)),
+  });
+  test('an optional activity that fails to load is a warning with an empty deck, and no error', async () => {
+    const s = new Session();
+    s.activities.push(optionalActivity);
+    await s.init({ open: memory, source: sourceFailingFor('extra') });
+    expect(s.error).toBeNull();
+    expect(s.decks['extra']!.items).toEqual([]);
+    expect(s.decks['conjugation']!.items.length).toBeGreaterThan(0);
+    expect(s.warnings.some((w) => w.includes('bad extra deck'))).toBe(true);
+  });
+  test('a required activity that fails still sets the error', async () => {
+    const s = new Session();
+    await s.init({ open: memory, source: sourceFailingFor('conjugation') });
+    expect(s.error).toContain('bad extra deck');
+  });
+});

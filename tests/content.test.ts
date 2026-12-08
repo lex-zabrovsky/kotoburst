@@ -96,7 +96,7 @@ describe('bundled conjugation content', () => {
   test('irregulars require the irregulars section; verbs map to their group section', async () => {
     const d = await bundledSource.deck('conjugation');
     const want = { irr: 'irregulars', ru: 'ru-verbs', u: 'u-verbs' } as const;
-    for (const i of d.items) expect(i.requires, i.id).toBe(want[i.group]);
+    for (const i of d.items) expect(i.requires, i.id).toBe(want[i.group!]);
   });
   test('unknown activity is rejected', async () => {
     await expect(bundledSource.deck('nope')).rejects.toThrow(/nope/);
@@ -265,5 +265,26 @@ describe('requires is checked against real sections', () => {
     expect(validateDeck(raw, ids).items).toHaveLength(10);
     raw.items[2].requires = 'u-verb';
     expect(() => validateDeck(raw, ids)).toThrow('deck.items[2].requires: unknown section "u-verb"');
+  });
+});
+
+describe('validateDeck for a sentence deck', () => {
+  const cloze = (items: unknown[], stages: number[]) => ({ id: 'cloze-lexicon', stages, items });
+  const item = (over: object = {}) => ({
+    id: 'jm1', reading: 'たべる', meaning: 'to eat',
+    sentence: { id: 's1', text: '食べる。', before: '', after: '。', answer: 'たべる' }, ...over,
+  });
+  test('an empty deck is valid, and so is a deck with sentence blocks and no group or requires', () => {
+    expect(validateDeck(cloze([], []), undefined, { kind: 'cloze' }).items).toEqual([]);
+    expect(validateDeck(cloze([item()], [1]), undefined, { kind: 'cloze' }).items).toHaveLength(1);
+  });
+  test('an item with no sentence, or with an empty answer, is rejected', () => {
+    expect(() => validateDeck(cloze([item({ sentence: undefined })], [1]), undefined, { kind: 'cloze' })).toThrow('sentence');
+    expect(() => validateDeck(cloze([item({ sentence: { id: 's', text: 't', before: '', after: '', answer: '' } })], [1]), undefined, { kind: 'cloze' })).toThrow('answer');
+  });
+  test('the default kind is still the strict conjugation deck', () => {
+    expect(() => validateDeck({ id: 'x', stages: [1], items: [{ id: 'a', reading: 'a', meaning: 'm', requires: 's' }] })).toThrow('group');
+    expect(() => validateDeck({ id: 'x', stages: [1], items: [{ id: 'a', reading: 'a', meaning: 'm', group: 'u' }] })).toThrow('requires');
+    expect(() => validateDeck({ id: 'x', stages: [], items: [] })).toThrow('non-empty');
   });
 });

@@ -24,8 +24,9 @@ export const bundledSource: ContentSource = {
     const e = entry(activityId);
     return validateDeck(e.deck, validateLessons(e.lessons).map((s) => s.id));
   },
-  lessons: async (activityId) => validateLessons(entry(activityId).lessons),
-  insights: async (activityId) => validateInsights(entry(activityId).insights ?? []),
+  // Fill-in sentences has no lessons or insights; its deck is built from the lexicon, never bundled.
+  lessons: async (activityId) => (activityId === 'cloze' ? [] : validateLessons(entry(activityId).lessons)),
+  insights: async (activityId) => (activityId === 'cloze' ? [] : validateInsights(entry(activityId).insights ?? [])),
 };
 
 /** The bundled `core` lexicon (100 JMdict verbs), validated against the bundled lesson section ids. */

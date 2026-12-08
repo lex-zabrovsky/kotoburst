@@ -10,7 +10,12 @@ export const FORMS: readonly { id: FormId; ending: string; label: string }[] = [
 
 interface Conjugable {
   reading: string;
-  group: Group;
+  group?: Group;
+}
+
+function groupOf(v: Conjugable): Group {
+  if (!v.group) throw new Error(`${v.reading} has no verb group`);
+  return v.group;
 }
 
 /** u-verb final kana → the い-row kana of its stem. */
@@ -20,11 +25,12 @@ const I_ROW: Record<string, string> = {
 
 export function stem(v: Conjugable): string {
   const r = v.reading;
-  if (v.group === 'irr') {
+  const group = groupOf(v);
+  if (group === 'irr') {
     if (r.endsWith('する')) return r.slice(0, -2) + 'し';
     if (r.endsWith('くる')) return r.slice(0, -2) + 'き';
   }
-  if (v.group === 'ru') return r.slice(0, -1);
+  if (group === 'ru') return r.slice(0, -1);
   const last = r.slice(-1);
   return r.slice(0, -1) + (I_ROW[last] ?? last);
 }
@@ -36,10 +42,11 @@ export function conjugate(v: Conjugable, form: FormId): string {
 }
 
 export function explainStem(v: Conjugable): string {
-  if (v.group === 'irr') {
+  const group = groupOf(v);
+  if (group === 'irr') {
     return 'irregular: ' + (v.reading.endsWith('する') ? 'する becomes し' : 'くる becomes き');
   }
-  if (v.group === 'ru') return 'ru-verb: drop る';
+  if (group === 'ru') return 'ru-verb: drop る';
   const last = v.reading.slice(-1);
   return 'u-verb: ' + last + ' becomes ' + (I_ROW[last] ?? last);
 }

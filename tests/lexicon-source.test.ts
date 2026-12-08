@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { conjugationItems } from '../src/activities/conjugation/lexicon';
+import { clozeItems } from '../src/activities/cloze/lexicon';
 import { bundledSource } from '../src/content/bundled';
 import { validateDeck } from '../src/core/content';
 import { lexiconSource } from '../src/core/lexicon-source';
@@ -88,5 +89,30 @@ describe('lexiconSource: sequencing', () => {
     const deck = await make([leveled(['n4', 'n5', 'n4'])]).deck('conjugation');
     expect(deck.items.map((i) => i.id)).toEqual(['jm7002', 'jm7001', 'jm7003']);
     expect(deck.stages).toEqual([1, 3]);
+  });
+});
+
+describe('lexiconSource: an optional activity', () => {
+  const withCloze = (lexicons: Lexicon[]) =>
+    lexiconSource({
+      bundled: bundledSource, lexicons,
+      builders: { conjugation: conjugationItems, cloze: clozeItems }, optional: ['cloze'],
+    });
+  test('with no sentences it gives an empty deck instead of throwing, and conjugation still builds', async () => {
+    const src = withCloze([core()]);
+    const deck = await src.deck('cloze');
+    expect(deck).toEqual({ id: 'cloze-lexicon', stages: [], items: [] });
+    expect((await src.deck('conjugation')).items.length).toBeGreaterThan(0);
+  });
+  test('a required activity with no items still throws', async () => {
+    await expect(withCloze([anki()]).deck('conjugation')).rejects.toThrow('no conjugation items');
+  });
+  test('its items keep builder order, one stage holds them all, and it has no lessons', async () => {
+    const sample = parseLexicon(readFileSync('tests/fixtures/anki/kaishi-sample.json', 'utf8'));
+    const src = withCloze([sample]);
+    const deck = await src.deck('cloze');
+    expect(deck.items.map((i) => i.id)).toEqual(['jm1358280', 'jm9000001']);
+    expect(deck.stages).toEqual([2]);
+    expect(await src.lessons('cloze')).toEqual([]);
   });
 });
