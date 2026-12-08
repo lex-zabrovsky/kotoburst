@@ -38,7 +38,6 @@ We are starting **M4: credits screen** in kotoburst (Epic M, small). L2b is merg
 
 ## After these
 
-- **I3 import UI:** the first real file to import is the `kaishi` lexicon from `scripts/anki/build_deck.py` (it holds own-id words tagged `x-kaishi:unmatched`, two credits and media entities whose bytes are in the bundle written by `--media-out`); a "Content" section in `SETTINGS_SECTIONS`; it takes the lexicon file and its media bundle (116 MB for Kaishi): `put` the lexicon, then `store.importMedia(sourceId, bundle, { storage: navigator.storage })`, and show `stored`, `missing`, `rejected`, `persistence` (a refusal means the browser may clear the data) and `error` (Safari private browsing cannot store media); it surfaces `Session.warnings`, `RevisionError` confirmation, and the reload prompt for a tab that lost its connection (R-L2-2).
 - **I4 required topics:** default imported verbs to the matching bundled topic, import can override. Today an imported verb with no `requires` is reported left out (`conjugation: jm… left out: no requires.conjugation`).
 - **E1 progress export/import:** a v2 backup imported later must go through `migrateToV3` (R-L2b follow-up); `importLegacyV1` still takes a deck argument.
 - **B2 N4 verbs:** reuse `scripts/jmdict/build_core.py` and the list format; `v5aru` and noun+する verbs need rules first (the group rule leaves them out).
