@@ -156,6 +156,27 @@ test.describe('a lost connection', () => {
   });
 });
 
+test('opening the Content section on a lost connection says so without an uncaught error', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.evaluate(
+    () =>
+      new Promise<void>((res) => {
+        const r = indexedDB.open('kotoburst', 99);
+        r.onsuccess = () => {
+          r.result.close();
+          res();
+        };
+      }),
+  );
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByTestId('content-section')).toContainText('Reload to continue');
+  await expect(page.getByTestId('content-add')).toBeDisabled();
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
 test.describe('recovery from a failed start', () => {
   test('stored content can be removed from the error screen, and progress stays', async ({ page }) => {
     await page.goto('/#/briefing/conjugation');

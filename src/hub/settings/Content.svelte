@@ -26,9 +26,13 @@
   );
 
   async function refresh() {
-    const r = await session.contentSources();
-    installed = r.installed;
-    skipped = r.skipped;
+    try {
+      const r = await session.contentSources();
+      installed = r.installed;
+      skipped = r.skipped;
+    } catch {
+      // The connection was lost (the notice above says so); keep what is shown.
+    }
     loaded = true;
   }
   // Re-read the list once on opening, and whenever an import ends or content is removed.
@@ -106,7 +110,7 @@
             {#each s.credits as c (c.id)}
               <p class="fnt">
                 {c.name} · {c.licence}. {c.attribution}
-                {#if safeUrl(c.url)}<a href={safeUrl(c.url)} target="_blank" rel="noopener noreferrer">link</a>{/if}
+                {#if safeUrl(c.url)}<a href={safeUrl(c.url)} target="_blank" rel="noopener noreferrer">{new URL(c.url!).hostname}</a>{/if}
               </p>
             {/each}
             {@render removeButton(s.id)}
