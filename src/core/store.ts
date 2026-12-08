@@ -100,11 +100,13 @@ interface LexRecord {
 }
 type PutOptions = NonNullable<Parameters<LexiconStore['put']>[1]>;
 
+/** Source ids of the lexicons bundled with the app; an import may not use them. */
+export const BUNDLED_SOURCE_IDS: readonly string[] = ['core', 'kanji'];
+export const bundledSourceMessage = (id: string) => `lexicon.source.id: "${id}" is a bundled source and cannot be imported`;
+
 function checkPut(text: string, o: PutOptions): Lexicon {
   const lex = parseLexicon(text, o.ctx);
-  if ((o.reserved ?? ['core', 'kanji']).includes(lex.source.id)) {
-    throw new Error(`lexicon.source.id: "${lex.source.id}" is a bundled source and cannot be imported`);
-  }
+  if ((o.reserved ?? BUNDLED_SOURCE_IDS).includes(lex.source.id)) throw new Error(bundledSourceMessage(lex.source.id));
   return lex;
 }
 
