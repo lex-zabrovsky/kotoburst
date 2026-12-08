@@ -86,7 +86,8 @@
         anim = 'hit';
         burst = { key: ++burstKey, n: burstCount(r.streak), streak: r.streak };
       }
-      timer = setTimeout(advance, advanceDelayMs(r.streak));
+      // A fill-in card shows its sentence after the answer: it waits for Next instead of moving on by itself.
+      if (!card.reveal) timer = setTimeout(advance, advanceDelayMs(r.streak));
     } else {
       holdMs = stopHoldMs(r.prevStreak);
       locked = true;
@@ -154,8 +155,14 @@
       data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'}
     >
       <CardMeter percent={meterPercent(stats.streak)} hot={stats.streak >= 5} broken={brk} />
-      <div class="big" data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
-        {#if card.ruby}
+      <div class="big" class:sentence={!!card.gap} data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
+        {#if card.gap}
+          {card.gap.before}<input
+            bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
+            class="gap" data-testid="gap-input" type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false"
+            placeholder={card.gap.hint} aria-label="Fill in the gap" style:width={`${Math.max(card.gap.hint.length * 0.55, card.to.length) + 1.5}em`}
+          />{card.gap.after}
+        {:else if card.ruby}
           <ruby>{card.ruby.base}{#if session.settings.furigana}<rt>{card.ruby.reading}</rt>{/if}</ruby>
         {:else}{card.from}{/if}
       </div>
@@ -168,11 +175,13 @@
       {#if burst}{#key burst.key}<Burst n={burst.n} streak={burst.streak} />{/key}{/if}
     </div>
     <div class="answerrow">
-      <input
-        bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
-        type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
-        placeholder="Answer in hiragana"
-      />
+      {#if !card.gap}
+        <input
+          bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
+          type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="Answer in hiragana"
+        />
+      {/if}
       <button class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">→</span></button>
     </div>
 
@@ -182,7 +191,20 @@
         <div class="res" class:good={result.ok} class:badc={!result.ok}>
           {result.ok ? 'Correct' : `Not quite. You wrote ${wrote}`}
         </div>
-        <div class="swap">{result.from.slice(0, i)}<s>{result.from.slice(i)}</s> {result.expected.slice(0, i)}<b>{result.expected.slice(i)}</b></div>
+        {#if result.card.reveal}
+          {@const rv = result.card.reveal}
+          <div class="swap" data-testid="expected">{result.expected}</div>
+          <div class="reveal" data-testid="reveal">
+            <div class="rvtext" lang="ja">
+              {#if rv.furigana && session.settings.furigana}
+                {#each rv.furigana as seg, n (n)}{#if seg[1]}<ruby>{seg[0]}<rt>{seg[1]}</rt></ruby>{:else}{seg[0]}{/if}{/each}
+              {:else}{rv.text}{/if}
+            </div>
+            {#if rv.translation}<div class="sub" data-testid="reveal-translation">{rv.translation}</div>{/if}
+          </div>
+        {:else}
+          <div class="swap">{result.from.slice(0, i)}<s>{result.from.slice(i)}</s> {result.expected.slice(0, i)}<b>{result.expected.slice(i)}</b></div>
+        {/if}
         <div class="sub">{result.why}</div>
         {#if !result.ok}
           {#if !RM}<div class="hold"><i style:--hd={holdMs + 'ms'}></i></div>{/if}
@@ -215,6 +237,11 @@
   .good { color: var(--ok); }
   .badc { color: var(--bad); }
   .swap { font: 1.6rem var(--serif); margin: 6px 0; }
+  .big.sentence { font-size: 1.9rem; letter-spacing: .02em; line-height: 1.9; }
+  .gap { display: inline-block; vertical-align: baseline; margin: 0 .15em; height: auto; padding: 0 .2em; border: 0; border-bottom: 2px solid var(--acc); border-radius: 0; background: transparent; font: inherit; text-align: center; }
+  .gap::placeholder { color: var(--mut); font-size: .6em; }
+  .reveal { margin: 8px 0; }
+  .rvtext { font: 1.4rem/2 var(--serif); }
   .swap s { color: var(--mut); text-decoration-thickness: 2px; }
   .swap b { color: var(--acc); font-weight: 700; }
   .hold { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 10px auto 0; max-width: 220px; }
