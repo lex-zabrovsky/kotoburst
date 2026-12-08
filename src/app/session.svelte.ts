@@ -1,3 +1,4 @@
+import { clozeActivity } from '../activities/cloze';
 import { conjugationActivity } from '../activities/conjugation';
 import type { Activity } from '../core/activity';
 import type { ContentSource, Deck, Insight, LessonSection } from '../core/content';
@@ -62,7 +63,7 @@ export class Session {
   /** The store holds imported lexicons (also true when startup failed, so they can be removed). */
   hasStoredContent = $state(false);
   importState = $state<ImportState>({ phase: 'idle' });
-  readonly activities: Activity[] = [conjugationActivity];
+  readonly activities: Activity[] = [conjugationActivity, clozeActivity];
   /** Scope segment of card ids: the source's `cardScope`, else its id ('' means source-independent ids). */
   sourceId: string = bundledSource.id;
   private store: ProgressStore | null = null;

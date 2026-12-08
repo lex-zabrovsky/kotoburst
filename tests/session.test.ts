@@ -208,3 +208,17 @@ describe('Session.init: one activity failing does not take the others down', () 
     expect(s.error).toContain('bad extra deck');
   });
 });
+
+describe('Session: fill-in sentences', () => {
+  test('is registered after conjugation, and with only bundled content its pool is empty and nothing fails', async () => {
+    const { MemoryStore } = await import('../src/core/store');
+    const s = new Session();
+    await s.init({ open: async () => new MemoryStore() });
+    expect(s.activities.map((a) => a.id)).toEqual(['conjugation', 'cloze']);
+    expect(s.error).toBeNull();
+    expect(s.decks['cloze']!.items).toEqual([]);
+    const cloze = s.activity('cloze')!;
+    expect(s.status(cloze).poolCards).toBe(0);
+    expect(s.status(s.activity('conjugation')!).lessonsTotal).toBeGreaterThan(0);
+  });
+});

@@ -32,6 +32,7 @@
     <span class="fnt">Briefing · {doneCount}/{sections.length} topics reviewed</span>
   </header>
   <h1>Briefing: {activity.title}</h1>
+  {#if sections.length === 0 && !Setup}<p class="sub">This activity has no briefing.</p>{/if}
 
   {#if Setup}<Setup />{/if}
 

@@ -21,6 +21,8 @@ function entry(activityId: string) {
 export const bundledSource: ContentSource = {
   id: 'core',
   deck: async (activityId) => {
+    // Fill-in sentences has no bundled deck (the bundled lexicon has no sentences): an empty one.
+    if (activityId === 'cloze') return validateDeck({ id: 'cloze-lexicon', stages: [], items: [] }, undefined, { kind: 'cloze' });
     const e = entry(activityId);
     return validateDeck(e.deck, validateLessons(e.lessons).map((s) => s.id));
   },

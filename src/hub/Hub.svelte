@@ -19,15 +19,16 @@
 
 {#each session.activities as a (a.id)}
   {@const st = session.status(a)}
+  {@const hasLessons = (session.lessons[a.id] ?? []).length > 0}
   <section class="panel" data-activity={a.id}>
     <h2>{a.title}</h2>
     <p class="sub">{a.blurb}</p>
     <p class="fnt">
-      Lessons {st.lessonsDone}/{st.lessonsTotal} · {st.poolCards} cards unlocked
+      {#if hasLessons}Lessons {st.lessonsDone}/{st.lessonsTotal} · {/if}{st.poolCards} cards unlocked
       {#if st.poolCards > 0} · {st.newCards} new · {st.dueCards} due{/if}
     </p>
     <div class="row">
-      <a class="btn ghost" href={`#/briefing/${a.id}`}>Briefing</a>
+      {#if hasLessons}<a class="btn ghost" href={`#/briefing/${a.id}`}>Briefing</a>{/if}
       {#if st.poolCards > 0}
         <a class="btn" href={`#/mission/${a.id}`}>Mission</a>
       {:else}
@@ -36,7 +37,8 @@
     </div>
     {#if st.poolCards === 0}
       <p class="fnt" data-testid="mission-locked">
-        To unlock missions, review any of: {session.sectionTitles(a.id, st.lockedBy).join(' · ')}
+        {#if a.lockedText}{a.lockedText({ deckEmpty: (session.decks[a.id]?.items.length ?? 0) === 0 })}
+        {:else}To unlock missions, review any of: {session.sectionTitles(a.id, st.lockedBy).join(' · ')}{/if}
       </p>
     {/if}
   </section>

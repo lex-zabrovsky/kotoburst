@@ -14,14 +14,16 @@ const text = (id: string, pred: string, index: LexiconIndex): string | undefined
   return typeof v === 'string' ? v : undefined;
 };
 
+const NO_SENTENCE = 'no example sentence';
+
 const sentence: Step<string> = (id, index) => {
   const s = sentenceOf(id, index);
-  return s ? { value: s } : { reason: 'no example sentence' };
+  return s ? { value: s } : { reason: NO_SENTENCE };
 };
 
 const gap: Step<ReturnType<typeof findGap> extends infer R ? Extract<R, { gap: unknown }>['gap'] : never> = (id, index) => {
   const s = sentenceOf(id, index);
-  if (!s) return { reason: 'no example sentence' };
+  if (!s) return { reason: NO_SENTENCE };
   const r = findGap(
     { written: text(id, 'written', index), reading: String(index.value(id, 'reading')), pos: posOf(id, index) },
     { text: String(index.value(s, 'text')), furigana: index.value(s, 'furigana') as Segments | undefined },
@@ -35,7 +37,9 @@ const gap: Step<ReturnType<typeof findGap> extends infer R ? Extract<R, { gap: u
  * no lessons.
  */
 export function clozeItems(index: LexiconIndex, _sections: readonly string[]): { items: Item[]; leftOut: LeftOut[] } {
-  const { rows, leftOut } = select(index, 'word', { sentence, gap });
+  const { rows, leftOut: all } = select(index, 'word', { sentence, gap });
+  // A word with no example sentence was never a candidate (most words have none): only real misses are reported.
+  const leftOut = all.filter((l) => l.reason !== NO_SENTENCE);
   const items = rows.map((r): Item => {
     const media = index.linksFrom('sentence-audio', r.sentence)[0];
     const origin = media === undefined ? undefined : index.origin(media);

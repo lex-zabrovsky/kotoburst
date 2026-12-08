@@ -39,12 +39,14 @@ describe('clozeItems on the Kaishi sample', () => {
     expect(items.map((i) => i.id)).toEqual(['jm1358280', 'jm9000001']);
   });
 
-  test('the others are left out with a reason, never guessed', () => {
-    const why = Object.fromEntries(leftOut.map((l) => [l.id, l.reason]));
-    expect(why['jm1591110']).toContain('no reading'); // 聞く: its sentences have no furigana
-    expect(why['jm1586270']).toContain('no example sentence');
-    expect(why['jm9000002']).toContain('no example sentence');
-    expect(Object.keys(why).sort()).toEqual(['jm1586270', 'jm1591110', 'jm9000002', 'jm9000003', 'kaishi-107', 'kaishi-108']);
+  test('a word with a sentence that cannot be cut exactly is left out with a reason, never guessed', () => {
+    expect(leftOut.map((l) => l.id)).toEqual(['jm1591110']);
+    expect(leftOut[0]!.reason).toContain('no reading'); // 聞く: its sentences have no furigana
+  });
+
+  test('a word with no example sentence was never a candidate, so it is not reported', () => {
+    const ids = leftOut.map((l) => l.id);
+    for (const id of ['jm1586270', 'jm9000002', 'jm9000003', 'kaishi-107', 'kaishi-108']) expect(ids).not.toContain(id);
   });
 
   test('conjugation items for the same index are unchanged by the new builder', () => {

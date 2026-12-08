@@ -126,8 +126,13 @@
 {:else if empty}
   <div class="panel" data-testid="mission-empty">
     <p>Nothing to practise yet.</p>
-    <p class="sub">Missions draw from topics you have reviewed. Review any of: {session.sectionTitles(id, session.status(activity).lockedBy).join(' · ')}</p>
-    <p class="row"><a class="btn" href={`#/briefing/${id}`}>Open the briefing</a> <a class="btn ghost" href="#/">Hub</a></p>
+    {#if activity.lockedText}
+      <p class="sub">{activity.lockedText({ deckEmpty: (deck?.items.length ?? 0) === 0 })}</p>
+      <p class="row"><a class="btn ghost" href="#/">Hub</a></p>
+    {:else}
+      <p class="sub">Missions draw from topics you have reviewed. Review any of: {session.sectionTitles(id, session.status(activity).lockedBy).join(' · ')}</p>
+      <p class="row"><a class="btn" href={`#/briefing/${id}`}>Open the briefing</a> <a class="btn ghost" href="#/">Hub</a></p>
+    {/if}
   </div>
 {:else}
   <header class="bar">

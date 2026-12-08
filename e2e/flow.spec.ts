@@ -53,8 +53,9 @@ async function correctAnswer(page: Page) {
 
 test('hub → briefing → mission → progress persists', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Mission' })).toBeDisabled();
-  await expect(page.getByTestId('mission-locked')).toBeVisible();
+  const conj = page.locator('[data-activity="conjugation"]'); // the hub also has the fill-in tile
+  await expect(conj.getByRole('button', { name: 'Mission' })).toBeDisabled();
+  await expect(conj.getByTestId('mission-locked')).toBeVisible();
 
   await page.getByRole('link', { name: 'Briefing' }).click();
   await expect(page).toHaveURL(/#\/briefing\/conjugation$/);
@@ -122,9 +123,10 @@ test('reading sections that unlock nothing does not offer a dead-end mission', a
   await expect(page.getByRole('link', { name: 'Go to mission' })).toHaveCount(0);
   await expect(page.getByTestId('unlock-hint')).toContainText('ru-verbs');
   await page.getByRole('link', { name: '← Hub' }).click();
-  await expect(page.getByTestId('mission-locked')).toContainText('ru-verbs');
-  await expect(page.getByTestId('mission-locked')).toContainText(/irregular/i);
-  await expect(page.getByRole('button', { name: 'Mission' })).toBeDisabled();
+  const conj = page.locator('[data-activity="conjugation"]');
+  await expect(conj.getByTestId('mission-locked')).toContainText('ru-verbs');
+  await expect(conj.getByTestId('mission-locked')).toContainText(/irregular/i);
+  await expect(conj.getByRole('button', { name: 'Mission' })).toBeDisabled();
 });
 
 test('opening a mission with nothing unlocked explains why instead of bouncing to the hub', async ({ page }) => {
