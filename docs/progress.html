@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-08",
-  "mainAt": "I4",
-  "next": "B2",
+  "mainAt": "I4 (branch f1-fill-in-sentences is ready, not merged)",
+  "next": "F2",
   "pushed": "Nothing has been pushed or deployed; origin (GitHub) is set up and main is ahead of it.",
   "suite": [
-    { "label": "unit tests", "value": "679" },
+    { "label": "unit tests", "value": "723" },
     { "label": "script tests", "value": "172" },
-    { "label": "e2e tests", "value": "58" },
+    { "label": "e2e tests", "value": "65" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-08, on main after the I4 merge.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-08, on the F1 branch.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -50,6 +50,15 @@
         { "id": "I2", "title": "Media storage", "size": "M", "needs": ["L2"], "done": true, "blurb": "The script writes a checked media bundle; the app keeps its audio and pictures in IndexedDB." },
         { "id": "I3", "title": "Import UI", "size": "M", "needs": ["L2"], "done": true, "blurb": "A Content section in hub settings: choose a lexicon and its media bundle, preview, add, remove; a lost-connection banner and a way out of a failed start." },
         { "id": "I4", "title": "What imported verbs require", "size": "S", "needs": ["I1"], "done": true, "blurb": "Imported verbs unlock through the briefing topic of their group; a file can state its own." }
+      ]
+    },
+    {
+      "id": "F", "name": "Word activities",
+      "goal": "Each kind of word gets the exercise that fits it; fill-in sentences is the shared second stage.",
+      "tickets": [
+        { "id": "F1", "title": "Fill-in sentences", "size": "M", "needs": ["I4"], "done": true, "blurb": "An example sentence with the word cut out and an inline field; a word unlocks once answered correctly in another activity." },
+        { "id": "F2", "title": "Nouns, kanji to kana", "size": "M", "needs": ["I3"], "blurb": "Show the written noun, type its reading; makes nouns discoverable for fill-in." },
+        { "id": "F3", "title": "Adjectives paired with nouns", "size": "M", "needs": ["F1"], "blurb": "Couple each adjective with a noun through particles, from a curated list of about 194." }
       ]
     },
     {
@@ -105,6 +114,7 @@
     { "area": "I2", "what": "media storage", "count": 11 },
     { "area": "I3", "what": "import UI", "count": 8 },
     { "area": "I4", "what": "imported verb topics", "count": 4 },
+    { "area": "F1", "what": "fill-in sentences", "count": 8 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -130,7 +140,8 @@
     { "date": "2026-12-07", "ids": "I1", "title": "Anki import", "text": "A script turns the Kaishi 1.5k deck into a lexicon with its sentences, audio and pictures linked; the output stays outside the repo." },
     { "date": "2026-12-07", "ids": "I2", "title": "Media storage", "text": "The script writes a checked media bundle (4,345 files, 116 MB for Kaishi); the app keeps it in IndexedDB, fetchable by media id. The bundle stays outside the repo." },
     { "date": "2026-12-08", "ids": "I3", "title": "Import UI", "text": "A Content section in hub settings previews, adds, lists and removes imported lexicons and their media; a change applies on reload. A banner warns when this tab can no longer save, and the startup error screen can remove imported content. Imported verbs enter missions with I4." },
-    { "date": "2026-12-08", "ids": "I4", "title": "Imported verb topics", "text": "An imported verb with a group and no stated topic unlocks through the bundled topic of its group; on the real Kaishi deck 315 new verbs join the 100 core ones." }
+    { "date": "2026-12-08", "ids": "I4", "title": "Imported verb topics", "text": "An imported verb with a group and no stated topic unlocks through the bundled topic of its group; on the real Kaishi deck 315 new verbs join the 100 core ones." },
+    { "date": "2026-12-08", "ids": "F1", "title": "Fill-in sentences", "text": "A second activity: an example sentence with the word cut out, an inline field showing its meaning, the learner types the kana. Words unlock once answered correctly in another activity; the reveal shows the full sentence, translation and audio. On the real Kaishi deck 1,464 of 1,478 words get a card." }
   ]
 }
 </script>
