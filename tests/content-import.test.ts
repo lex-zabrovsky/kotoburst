@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { describeMediaResult, previewContent } from '../src/core/content-import';
+import { IDBFactory } from 'fake-indexeddb';
+import { addContent, describeMediaResult, previewContent } from '../src/core/content-import';
 import { parseLexicon } from '../src/core/lexicon';
-import type { MediaImportResult } from '../src/core/store';
-import { lexText } from './helpers/media';
+import { IndexedDbStore, MemoryStore, RevisionError, type MediaImportResult, type Store } from '../src/core/store';
+import { lexText, mp3 } from './helpers/media';
+import { makeZip } from './helpers/make-zip';
 
 const sampleText = readFileSync('tests/fixtures/anki/kaishi-sample.json', 'utf8');
 const fixture = (name: string) => readFileSync(`tests/fixtures/lexicon/bad/${name}`, 'utf8');
@@ -102,5 +104,80 @@ describe('describeMediaResult', () => {
 
   test('an early stop is reported', () => {
     expect(describeMediaResult({ ...base, error: 'quota full' }).at(-1)).toBe('Stopped early: quota full');
+  });
+});
+
+describe('addContent', () => {
+  const files = [mp3('a'), mp3('b'), mp3('c')];
+  const zip = () => new Blob([makeZip(files.map((f) => ({ name: f.file, data: f.data })))]);
+  const text = (revision = 1) => lexText({ revision, media: files });
+  const fresh = () => IndexedDbStore.open(new IDBFactory());
+  const storage = { persist: async () => true, estimate: async () => ({ usage: 0, quota: 10 ** 12 }) } as unknown as StorageManager;
+
+  test('a lexicon alone is stored and has no media part', async () => {
+    const s = await fresh();
+    expect(await addContent(s, text(), null)).toEqual({ lexicon: 'added' });
+    expect(await addContent(s, text(), null)).toEqual({ lexicon: 'unchanged' });
+    expect(await addContent(s, text(2), null)).toEqual({ lexicon: 'replaced' });
+    expect(await s.list()).toEqual([{ id: 'demo', revision: 2 }]);
+  });
+
+  test('a lexicon with its bundle stores the media and reports progress to the end', async () => {
+    const s = await fresh();
+    const seen: [number, number][] = [];
+    const r = await addContent(s, text(), zip(), { storage, onProgress: (d, t) => void seen.push([d, t]) });
+    expect(r.lexicon).toBe('added');
+    expect(r.mediaError).toBeUndefined();
+    expect(r.media).toEqual({ stored: 3, kept: 0, bytes: 120, missing: 0, rejected: [], ignored: 0, persistence: 'granted' });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.at(-1)![0]).toBe(seen.at(-1)![1]);
+  });
+
+  test('running it again keeps what is stored', async () => {
+    const s = await fresh();
+    await addContent(s, text(), zip());
+    const r = await addContent(s, text(), zip());
+    expect(r.lexicon).toBe('unchanged');
+    expect([r.media?.stored, r.media?.kept]).toEqual([0, 3]);
+  });
+
+  test('a lower revision needs a confirmed downgrade', async () => {
+    const s = await fresh();
+    await addContent(s, text(2), null);
+    await expect(addContent(s, text(1), null)).rejects.toBeInstanceOf(RevisionError);
+    expect((await addContent(s, text(1), null, { allowDowngrade: true })).lexicon).toBe('replaced');
+  });
+
+  test('a bundle that is not a zip leaves the lexicon stored and says why', async () => {
+    const s = await fresh();
+    const r = await addContent(s, text(), new Blob(['not a zip']));
+    expect(r.lexicon).toBe('added');
+    expect(r.media).toBeUndefined();
+    expect(r.mediaError).toBeTruthy();
+    expect(await s.list()).toEqual([{ id: 'demo', revision: 1 }]);
+  });
+
+  test('a store that cannot keep media says so and still keeps the lexicon', async () => {
+    const s = new MemoryStore();
+    const r = await addContent(s, text(), zip());
+    expect(r.lexicon).toBe('added');
+    expect(r.mediaError).toContain('cannot be stored');
+  });
+
+  test('what the browser said about a failed write reaches the screen', async () => {
+    const s = await fresh();
+    const failing = Object.assign(Object.create(s) as Store, {
+      importMedia: async () => {
+        throw new Error('QuotaExceededError: full');
+      },
+    });
+    const r = await addContent(failing, text(), zip());
+    expect(r.mediaError).toContain('QuotaExceededError: full');
+  });
+
+  test('an invalid lexicon is refused and nothing is stored', async () => {
+    const s = await fresh();
+    await expect(addContent(s, 'not json', zip())).rejects.toThrow();
+    expect(await s.list()).toEqual([]);
   });
 });

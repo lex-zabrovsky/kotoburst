@@ -1,5 +1,5 @@
 import { parseLexicon, type Credit, type LexiconContext } from './lexicon';
-import { BUNDLED_SOURCE_IDS, bundledSourceMessage, type MediaImportResult } from './store';
+import { BUNDLED_SOURCE_IDS, bundledSourceMessage, type LexiconStore, type MediaImportResult, type MediaStore } from './store';
 
 export interface ContentCounts {
   words: number;
@@ -74,4 +74,38 @@ export function describeMediaResult(r: MediaImportResult): string[] {
   if (r.persistence === 'unsupported') lines.push('This browser cannot ask to keep the data; it may be cleared when space runs low.');
   if (r.error) lines.push(`Stopped early: ${r.error}`);
   return lines;
+}
+
+export interface AddContentResult {
+  lexicon: 'added' | 'replaced' | 'unchanged';
+  /** Present when a bundle was given and its import ran (it may still hold `error`, rejected files, and so on). */
+  media?: MediaImportResult;
+  /** Present when the media import could not run at all; the lexicon stays stored. */
+  mediaError?: string;
+}
+
+/**
+ * Store a lexicon file and, if a bundle is given, its media. A bad lexicon or an unconfirmed downgrade
+ * (`RevisionError`) throws before anything is written; a media failure is returned as `mediaError`, so the
+ * lexicon stays and running the same call again completes the media.
+ */
+export async function addContent(
+  store: LexiconStore & MediaStore,
+  text: string,
+  bundle: Blob | null,
+  o: {
+    ctx?: LexiconContext;
+    allowDowngrade?: boolean;
+    storage?: StorageManager;
+    onProgress?: (done: number, total: number) => void | Promise<void>;
+  } = {},
+): Promise<AddContentResult> {
+  const lexicon = await store.put(text, { ctx: o.ctx, allowDowngrade: o.allowDowngrade });
+  if (!bundle) return { lexicon };
+  const id = parseLexicon(text).source.id;
+  try {
+    return { lexicon, media: await store.importMedia(id, bundle, { storage: o.storage, onProgress: o.onProgress }) };
+  } catch (e) {
+    return { lexicon, mediaError: e instanceof Error ? e.message : String(e) };
+  }
 }
