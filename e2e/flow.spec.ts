@@ -1,5 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/**
+ * These tests read each verb's reading off the furigana line, so they pin furigana to "on" (the default, Auto, hides it
+ * on a card that has been answered a few times). A setting the test saves itself is kept: only an empty store is set.
+ */
+async function pinFuriganaOn(page: Page) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('kotoburst-settings')) localStorage.setItem('kotoburst-settings', JSON.stringify({ furigana: 'on' }));
+  });
+}
+test.beforeEach(async ({ page }) => pinFuriganaOn(page));
+
 /** Read the ru-verbs briefing section: scroll its end into view and wait until it is marked read. */
 async function readRuVerbs(page: Page) {
   await page.goto('/#/briefing/conjugation');
@@ -165,7 +176,7 @@ test('the hub no longer holds activity-specific settings', async ({ page }) => {
   await expect(page.getByText('Direction')).toHaveCount(0);
   await expect(page.getByText('Endings to drill')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /ません/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Furigana/ })).toBeVisible(); // app-level display stays
+  await expect(page.getByRole('button', { name: 'Furigana auto' })).toBeVisible(); // app-level display stays
 });
 
 test('mission setup chosen in the briefing drives the mission', async ({ page }) => {
@@ -382,6 +393,7 @@ test.describe('combo meter around the card', () => {
     expect(await anim(page)).not.toBe('none');
 
     const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    await pinFuriganaOn(calm);
     await startMission(calm);
     for (let i = 0; i < 5; i++) await answerCorrectly(calm);
     await expect(meter(calm)).toHaveAttribute('data-percent', '50');
@@ -561,6 +573,7 @@ test.describe('combo meter geometry', () => {
 
   test('a mistake lights both halves red even with reduced motion', async ({ browser }) => {
     const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    await pinFuriganaOn(calm);
     await startMission(calm);
     await answerCorrectly(calm);
     await calm.getByTestId('answer').fill('ちがう');
