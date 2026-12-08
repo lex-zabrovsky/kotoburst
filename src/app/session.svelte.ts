@@ -249,6 +249,27 @@ export class Session {
     return { installed, skipped };
   }
 
+  private mediaUrls = new Map<string, string>();
+
+  /**
+   * A blob URL for a stored media file (play it with `Audio`, show it in `img`), or null when the file is not stored,
+   * the store cannot keep media or reading it failed: callers treat media as a bonus and never as an error.
+   */
+  async mediaUrl(source: string, mediaId: string): Promise<string | null> {
+    const key = `${source}/${mediaId}`;
+    const known = this.mediaUrls.get(key);
+    if (known) return known;
+    try {
+      const blob = await this.fullStore()?.getMedia(source, mediaId);
+      if (!blob) return null;
+      const url = URL.createObjectURL(blob);
+      this.mediaUrls.set(key, url);
+      return url;
+    } catch {
+      return null;
+    }
+  }
+
   async previewContent(text: string): Promise<ContentPreview> {
     try {
       const store = this.fullStore();

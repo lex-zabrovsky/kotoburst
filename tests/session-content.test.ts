@@ -242,3 +242,31 @@ describe('Session content: recovery from a failed start', () => {
     expect(s.hasStoredContent).toBe(false);
   });
 });
+
+describe('Session.mediaUrl', () => {
+  const AUDIO = 'kaishi-a12a8159a8f230039';
+  test('a stored file gives a blob URL, the same one each time', async () => {
+    const { s } = await ready();
+    await s.addContent(sampleText, sampleZip());
+    const url = await s.mediaUrl('kaishi', AUDIO);
+    expect(url).toMatch(/^blob:/);
+    expect(await s.mediaUrl('kaishi', AUDIO)).toBe(url);
+  });
+  test('an unknown file, a file not stored, a memory-only store and a failing store all give null', async () => {
+    const { s } = await ready();
+    await s.addContent(sampleText, null); // the lexicon without its media
+    expect(await s.mediaUrl('kaishi', 'nope')).toBeNull();
+    expect(await s.mediaUrl('kaishi', AUDIO)).toBeNull();
+    const m = new Session();
+    await m.init({ open: async () => new MemoryStore() });
+    expect(await m.mediaUrl('kaishi', AUDIO)).toBeNull();
+    const failing = await ready((st) =>
+      Object.assign(Object.create(st) as Store, {
+        getMedia: async () => {
+          throw new Error('boom');
+        },
+      }),
+    );
+    expect(await failing.s.mediaUrl('kaishi', AUDIO)).toBeNull();
+  });
+});

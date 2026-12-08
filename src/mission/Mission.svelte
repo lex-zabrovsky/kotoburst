@@ -41,6 +41,7 @@
   let combo = $state<string | null>(null);
   let burst = $state<{ key: number; n: number; streak: number } | null>(null);
   let brk = $state(false);
+  let audioUrl = $state<string | null>(null);
   let inputEl = $state<HTMLInputElement>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let advancing = false;
@@ -64,6 +65,7 @@
     advancing = false;
     combo = null;
     burst = null;
+    audioUrl = null;
     fontIdx = session.settings.fonts ? pickFont(fontIdx, Math.random) : null;
     anim = animateIn && !RM ? 'in' : '';
     tick().then(() => inputEl?.focus({ preventScroll: true }));
@@ -79,6 +81,13 @@
     stats = engine.stats;
     phase = r.ok ? 'ok' : 'no';
     void session.commit(structuredClone(engine.progress));
+    const audio = card.reveal?.audio;
+    if (audio) {
+      const shown = card;
+      void session.mediaUrl(audio.source, audio.id).then((u) => {
+        if (card === shown) audioUrl = u;
+      });
+    }
     clearTimeout(timer);
     if (r.ok) {
       combo = comboLabel(r.streak);
@@ -201,6 +210,9 @@
               {:else}{rv.text}{/if}
             </div>
             {#if rv.translation}<div class="sub" data-testid="reveal-translation">{rv.translation}</div>{/if}
+            {#if audioUrl}
+              <button class="btn ghost" data-testid="play-audio" onmousedown={(e) => e.preventDefault()} onclick={() => new Audio(audioUrl!).play().catch(() => {})}>▶ Play</button>
+            {/if}
           </div>
         {:else}
           <div class="swap">{result.from.slice(0, i)}<s>{result.from.slice(i)}</s> {result.expected.slice(0, i)}<b>{result.expected.slice(i)}</b></div>

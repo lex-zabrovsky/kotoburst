@@ -103,4 +103,22 @@ test.describe('fill-in sentences: the card', () => {
     await page.reload();
     await expect(page.locator('[data-activity="cloze"]').getByTestId('mission-locked')).toContainText('answer words correctly');
   });
+
+  test('the reveal offers the sentence audio when it is stored, and not otherwise', async ({ page }) => {
+    await importAndDiscover(page);
+    await page.goto('/#/mission/cloze');
+    await page.getByTestId('gap-input').fill('たべる');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('play-audio')).toBeVisible();
+  });
+
+  test('without the media bundle the card works and there is no audio button', async ({ page }) => {
+    await importAndDiscover(page, false);
+    await page.goto('/#/mission/cloze');
+    await page.getByTestId('gap-input').fill('たべる');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('reveal-translation')).toHaveText('I like eating.');
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('play-audio')).toHaveCount(0);
+  });
 });
