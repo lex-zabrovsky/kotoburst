@@ -131,3 +131,53 @@ test('one add after another works; the section never ends in an uncaught error',
   await expect(page.getByTestId('content-result')).toContainText('3 already there');
   expect(errors).toEqual([]);
 });
+
+test.describe('a lost connection', () => {
+  test('a banner shows on every screen once another tab upgrades the database', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('lost-banner')).toHaveCount(0);
+    await page.evaluate(
+      () =>
+        new Promise<void>((res) => {
+          const r = indexedDB.open('kotoburst', 99);
+          r.onsuccess = () => {
+            r.result.close();
+            res();
+          };
+        }),
+    );
+    // Hash changes only: a reload would open the upgraded database again and start afresh.
+    for (const route of ['#/', '#/briefing/conjugation', '#/mission/conjugation']) {
+      await page.evaluate((h) => (location.hash = h), route);
+      const banner = page.getByTestId('lost-banner');
+      await expect(banner).toContainText('This tab can no longer save your progress.');
+      await expect(page.getByTestId('lost-reload')).toBeVisible();
+    }
+  });
+});
+
+test.describe('recovery from a failed start', () => {
+  test('stored content can be removed from the error screen, and progress stays', async ({ page }) => {
+    await page.goto('/#/briefing/conjugation');
+    await page.getByTestId('review-ru-verbs').check();
+    await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
+    await waitSaved(page, 'ru-verbs');
+    await openContent(page);
+    await addSample(page);
+
+    // The bundled lexicon fails to load: the app cannot start, and the error screen offers the way out.
+    await page.route(/core\.json/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'export default "not json"' }));
+    await page.reload();
+    await expect(page.getByRole('alert').filter({ hasText: 'Could not load content' })).toBeVisible();
+    await page.getByTestId('recover-remove').click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Could not load content' })).toBeVisible();
+    await expect(page.getByTestId('recover-remove')).toHaveCount(0); // nothing stored any more
+
+    await page.unroute(/core\.json/);
+    await page.reload();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByTestId('content-installed')).toContainText('Nothing imported yet');
+    await page.goto('/#/briefing/conjugation');
+    await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
+  });
+});
