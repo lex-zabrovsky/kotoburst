@@ -5,9 +5,13 @@
 </script>
 
 <div class="seg">
-  <button class:on={s.furigana} onclick={() => session.setSettings({ furigana: !s.furigana })}>
-    {s.furigana ? 'Furigana on' : 'Kanji only'}
-  </button>
+  {#each [['on', 'Furigana on'], ['auto', 'Furigana auto'], ['off', 'Kanji only']] as const as [mode, label] (mode)}
+    <button class:on={s.furigana === mode} aria-pressed={s.furigana === mode} onclick={() => session.setSettings({ furigana: mode })}>
+      {label}
+    </button>
+  {/each}
+</div>
+<div class="seg">
   <button class:on={s.fonts} onclick={() => session.setSettings({ fonts: !s.fonts })}>
     {s.fonts ? 'Random fonts on' : 'Fonts off'}
   </button>

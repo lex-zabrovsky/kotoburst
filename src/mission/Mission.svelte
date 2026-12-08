@@ -2,6 +2,7 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { session } from '../app/session.svelte';
   import type { Card } from '../core/activity';
+  import { showFurigana } from '../core/furigana';
   import { commonPrefixLength } from '../core/japanese';
   import { MissionEngine, type AnswerResult } from '../core/mission';
   import Burst from '../ui/Burst.svelte';
@@ -42,6 +43,8 @@
   let burst = $state<{ key: number; n: number; streak: number } | null>(null);
   let brk = $state(false);
   let audioUrl = $state<string | null>(null);
+  /** Whether this card's prompt shows furigana; decided when the card is drawn and held until the next one. */
+  let showRuby = $state(true);
   let inputEl = $state<HTMLInputElement>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let advancing = false;
@@ -58,6 +61,7 @@
       return;
     }
     card = c;
+    showRuby = showFurigana(session.settings.furigana, engine!.progress.cards[c.id]);
     result = null;
     phase = 'idle';
     input = '';
@@ -172,7 +176,7 @@
             placeholder={card.gap.hint} aria-label={`Fill in the gap: ${card.gap.hint}`} style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
           />{card.gap.after}
         {:else if card.ruby}
-          <ruby>{card.ruby.base}{#if session.settings.furigana}<rt>{card.ruby.reading}</rt>{/if}</ruby>
+          <ruby>{card.ruby.base}{#if showRuby}<rt>{card.ruby.reading}</rt>{/if}</ruby>
         {:else}{card.from}{/if}
       </div>
       <div class="sub">{card.sub}</div>
@@ -205,7 +209,7 @@
           <div class="swap" data-testid="expected">{result.expected}</div>
           <div class="reveal" data-testid="reveal">
             <div class="rvtext" lang="ja">
-              {#if rv.furigana && session.settings.furigana}
+              {#if rv.furigana && session.settings.furigana !== 'off'}
                 {#each rv.furigana as seg, n (n)}{#if seg[1]}<ruby>{seg[0]}<rt>{seg[1]}</rt></ruby>{:else}{seg[0]}{/if}{/each}
               {:else}{rv.text}{/if}
             </div>
