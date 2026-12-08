@@ -121,4 +121,15 @@ test.describe('fill-in sentences: the card', () => {
     await page.waitForTimeout(500);
     await expect(page.getByTestId('play-audio')).toHaveCount(0);
   });
+
+  test('the field is named with its meaning, and there is no link to a briefing that does not exist', async ({ page }) => {
+    await importAndDiscover(page);
+    await page.goto('/#/mission/cloze');
+    await expect(page.getByRole('textbox', { name: /to eat/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Change in briefing/ })).toHaveCount(0);
+    await page.getByTestId('gap-input').fill('たべ');
+    await page.getByTestId('check').click();
+    await expect(page.getByTestId('feedback')).toContainText('Not quite');
+    await expect(page.getByRole('link', { name: /Review in the briefing/ })).toHaveCount(0);
+  });
 });

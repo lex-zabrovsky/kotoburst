@@ -74,3 +74,44 @@ describe('findGap: guards against a wrong gap', () => {
     expect(reason(findGap({ written: '水', reading: 'みず', pos: ['n'] }, { text: '私は学生です。' }))).toBe('not found in the sentence');
   });
 });
+
+describe('findGap: the cut must read the way the word does', () => {
+  test('a kanji inside a compound is skipped for the later occurrence that is the word', () => {
+    const f: Segments = [['私', 'わたし'], ['は'], ['哲', 'てつ'], ['学', 'がく'], ['を'], ['学', 'まな'], ['んでいます。']];
+    const g = ok(findGap({ written: '学ぶ', reading: 'まなぶ', pos: ['v5b'] }, { text: '私は哲学を学んでいます。', furigana: f }));
+    expect(g).toEqual({ before: '私は哲学を', after: 'んでいます。', answer: 'まな' });
+  });
+  test('行く in 銀行 is skipped for the 行 that is the verb', () => {
+    const f: Segments = [['銀', 'ぎん'], ['行', 'こう'], ['に'], ['行', 'い'], ['きます。']];
+    const g = ok(findGap({ written: '行く', reading: 'いく', pos: ['v5k-s'] }, { text: '銀行に行きます。', furigana: f }));
+    expect(g).toMatchObject({ before: '銀行に', after: 'きます。', answer: 'い' });
+  });
+  test('来る takes き, こ or く, so 来週 is skipped and 来ます is the gap', () => {
+    const f: Segments = [['来', 'らい'], ['週', 'しゅう'], ['、'], ['友', 'とも'], ['達', 'だち'], ['が'], ['来', 'き'], ['ます。']];
+    const g = ok(findGap({ written: '来る', reading: 'くる', pos: ['vk'] }, { text: '来週、友達が来ます。', furigana: f }));
+    expect(g).toMatchObject({ before: '来週、友達が', after: 'ます。', answer: 'き' });
+  });
+  test('the first occurrence that reads right is the leftmost one', () => {
+    const f: Segments = [['水', 'みず'], ['を'], ['飲', 'の'], ['む。'], ['水', 'みず'], ['が'], ['好', 'す'], ['き。']];
+    const g = ok(findGap({ written: '水', reading: 'みず', pos: ['n'] }, { text: '水を飲む。水が好き。', furigana: f }));
+    expect(g).toMatchObject({ before: '', after: 'を飲む。水が好き。', answer: 'みず' });
+  });
+  test('a word read two ways (なに, なん) accepts either', () => {
+    const f: Segments = [['何', 'なん'], ['時', 'じ'], ['ですか。']];
+    expect(ok(findGap({ written: '何', reading: 'なに', alts: ['なん'], pos: ['pn'] }, { text: '何時ですか。', furigana: f })).answer).toBe('なん');
+  });
+  test('when no occurrence reads the way the word does, the word is left out', () => {
+    const f: Segments = [['一', 'ひと'], ['人', 'り'], ['で']];
+    expect(reason(findGap({ written: '人', reading: 'ひと', pos: ['n'] }, { text: '一人で', furigana: f }))).toContain('reads it differently');
+  });
+});
+
+describe('findGap: real mismatches stay left out', () => {
+  test.each([
+    ['かかる', 'かかる', ['v5r'], '綺麗なカレンダーが掛かっていますね。'],
+    ['早い', 'はやい', ['adj-i'], '彼は走るのが速い。'],
+    ['愛する', 'あいする', ['vs-s', 'vt'], '私は家族を愛しています。'],
+  ])('%s', (written, reading, pos, text) => {
+    expect(reason(findGap({ written, reading, pos }, { text }))).toBe('not found in the sentence');
+  });
+});

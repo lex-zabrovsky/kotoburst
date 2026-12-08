@@ -154,7 +154,7 @@
 
   <p class="setup fnt" data-testid="setup-line">
     {activity.setupSummary(session.settings)}
-    <a class="link" href={`#/briefing/${id}`}>Change in briefing</a>
+    {#if (session.lessons[id] ?? []).length > 0}<a class="link" href={`#/briefing/${id}`}>Change in briefing</a>{/if}
   </p>
 
   {#if card}
@@ -169,7 +169,7 @@
           {card.gap.before}<input
             bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
             class="gap" data-testid="gap-input" type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false"
-            placeholder={card.gap.hint} aria-label="Fill in the gap" style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
+            placeholder={card.gap.hint} aria-label={`Fill in the gap: ${card.gap.hint}`} style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
           />{card.gap.after}
         {:else if card.ruby}
           <ruby>{card.ruby.base}{#if session.settings.furigana}<rt>{card.ruby.reading}</rt>{/if}</ruby>
@@ -222,7 +222,7 @@
           {#if !RM}<div class="hold"><i style:--hd={holdMs + 'ms'}></i></div>{/if}
           <div class="fnt">
             {result.prevStreak >= 3 ? `Streak of ${result.prevStreak} stopped. ` : ''}Look at the change before moving on.
-            <a class="link" href={`#/briefing/${activityId}`} onclick={() => (session.briefingTarget = requires ?? null)}>Review in the briefing</a>
+            {#if (session.lessons[activityId] ?? []).length > 0}<a class="link" href={`#/briefing/${activityId}`} onclick={() => (session.briefingTarget = requires ?? null)}>Review in the briefing</a>{/if}
           </div>
         {/if}
       {/if}

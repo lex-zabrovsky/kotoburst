@@ -53,3 +53,24 @@ describe('clozeActivity', () => {
     expect(clozeActivity.optional).toBe(true);
   });
 });
+
+describe('MissionEngine on a fill-in deck', () => {
+  test('answers and records cards, and the depth never moves', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { buildAppSource } = await import('../src/content/app-source');
+    const { MissionEngine } = await import('../src/core/mission');
+    const { parseLexicon } = await import('../src/core/lexicon');
+    const sample = parseLexicon(readFileSync('tests/fixtures/anki/kaishi-sample.json', 'utf8'));
+    const real = await (await buildAppSource({ lexicons: [sample] })).deck('cloze');
+    const progress = { ...emptyProgress(), cards: { 'conjugation:jm1358280.pos.f': rec(1), 'conjugation:jm9000001.pos.f': rec(1) } };
+    const engine = new MissionEngine({ activity: clozeActivity, deck: real, sourceId: '', settings: DEFAULT_SETTINGS, progress, now: () => 1_000_000, rng: () => 0.5 });
+    for (let n = 0; n < 12; n++) {
+      const card = engine.next()!;
+      const r = engine.answer(card.to);
+      expect(r.ok).toBe(true);
+      expect(r.depthAdvanced).toBe(false);
+    }
+    expect(engine.progress.depth['cloze-lexicon']).toBeUndefined();
+    expect(engine.progress.cards['cloze:jm1358280.gap.f']!.ok + engine.progress.cards['cloze:jm9000001.gap.f']!.ok).toBe(12);
+  });
+});

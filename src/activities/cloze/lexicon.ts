@@ -16,6 +16,9 @@ const text = (id: string, pred: string, index: LexiconIndex): string | undefined
 
 const NO_SENTENCE = 'no example sentence';
 
+const altReadings = (id: string, index: LexiconIndex): string[] =>
+  index.all(id, 'alt').flatMap((a) => (typeof a === 'object' && a !== null && 'reading' in a ? [String(a.reading)] : []));
+
 const sentence: Step<string> = (id, index) => {
   const s = sentenceOf(id, index);
   return s ? { value: s } : { reason: NO_SENTENCE };
@@ -25,7 +28,7 @@ const gap: Step<ReturnType<typeof findGap> extends infer R ? Extract<R, { gap: u
   const s = sentenceOf(id, index);
   if (!s) return { reason: NO_SENTENCE };
   const r = findGap(
-    { written: text(id, 'written', index), reading: String(index.value(id, 'reading')), pos: posOf(id, index) },
+    { written: text(id, 'written', index), reading: String(index.value(id, 'reading')), alts: altReadings(id, index), pos: posOf(id, index) },
     { text: String(index.value(s, 'text')), furigana: index.value(s, 'furigana') as Segments | undefined },
   );
   return 'gap' in r ? { value: r.gap } : { reason: r.reason };
