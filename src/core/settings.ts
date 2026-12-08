@@ -1,15 +1,18 @@
 import { FORMS, type FormId } from '../activities/conjugation/rules';
 
+/** Furigana: always, never, or only while a card is new or was just missed (see `furigana.ts`). */
+export type FuriganaMode = 'on' | 'off' | 'auto';
+
 export interface Settings {
   fonts: boolean;
-  furigana: boolean;
+  furigana: FuriganaMode;
   dir: 'fwd' | 'rev';
   forms: Record<FormId, boolean>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   fonts: true,
-  furigana: true,
+  furigana: 'auto',
   dir: 'fwd',
   forms: { pos: true, neg: false, past: false, pneg: false },
 };
@@ -30,7 +33,8 @@ export function parseSettings(raw: string | null): Settings {
   if (!FORMS.some((f) => forms[f.id])) forms.pos = true;
   return {
     fonts: j.fonts !== false,
-    furigana: j.furigana !== false,
+    // Settings saved before Auto existed hold a boolean: keep what the owner chose.
+    furigana: j.furigana === true || j.furigana === 'on' ? 'on' : j.furigana === false || j.furigana === 'off' ? 'off' : 'auto',
     dir: j.dir === 'rev' ? 'rev' : 'fwd',
     forms,
   };

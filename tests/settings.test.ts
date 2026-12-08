@@ -7,20 +7,35 @@ describe('parseSettings', () => {
     expect(s.forms.pos).toBe(true);
     expect(s.dir).toBe('fwd');
     expect(s.fonts).toBe(true);
-    expect(s.furigana).toBe(true);
+    expect(s.furigana).toBe('auto');
   });
-  test('defaults are pos only, forward, fonts and furigana on', () => {
+  test('defaults are pos only, forward, fonts on and furigana auto', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      fonts: true, furigana: true, dir: 'fwd',
+      fonts: true, furigana: 'auto', dir: 'fwd',
       forms: { pos: true, neg: false, past: false, pneg: false },
     });
   });
   test('saved values survive', () => {
     const raw = JSON.stringify({ fonts: false, furigana: false, dir: 'rev', forms: { pos: false, past: true } });
     expect(parseSettings(raw)).toEqual({
-      fonts: false, furigana: false, dir: 'rev',
+      fonts: false, furigana: 'off', dir: 'rev',
       forms: { pos: false, neg: false, past: true, pneg: false },
     });
+  });
+  test.each([
+    [true, 'on'],
+    [false, 'off'],
+    ['on', 'on'],
+    ['off', 'off'],
+    ['auto', 'auto'],
+    ['maybe', 'auto'],
+    [3, 'auto'],
+    [null, 'auto'],
+  ])('a stored furigana of %j reads as %s', (stored, mode) => {
+    expect(parseSettings(JSON.stringify({ furigana: stored })).furigana).toBe(mode);
+  });
+  test('a stored object without furigana reads as auto', () => {
+    expect(parseSettings('{"fonts":false}').furigana).toBe('auto');
   });
   test('an unknown dir falls back to fwd', () => {
     expect(parseSettings('{"dir":"sideways"}').dir).toBe('fwd');
