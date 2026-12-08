@@ -1,4 +1,5 @@
-import type { Item } from './content';
+import type { Deck, Item } from './content';
+import type { ProgressState } from './progress-file';
 import type { Settings } from './settings';
 
 /** One question a mission can ask. Activity-agnostic: the mission only compares an answer with `to`. */
@@ -26,6 +27,8 @@ export interface Activity {
   deckId: string;
   cardsFor(item: Item, settings: Settings, sourceId: string): Card[];
   why(card: Card, item: Item): string;
+  /** The items the learner can practise now. Absent: the lesson-and-depth pool (`unlockedItems`). */
+  pool?(deck: Deck, progress: ProgressState, depth: number): Item[];
   /** One line describing the current mission setup, e.g. "Dictionary → form · ます". */
   setupSummary(settings: Settings): string;
 }

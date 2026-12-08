@@ -1,6 +1,6 @@
 import type { Activity, Card } from './activity';
 import type { Deck, Item } from './content';
-import { nextDepth, shouldAdvance, SOLID_BOX, unlockedItems } from './drip';
+import { nextDepth, poolOf, shouldAdvance, SOLID_BOX } from './drip';
 import { normalizeAnswer } from './japanese';
 import type { ProgressState } from './progress-file';
 import { applyAnswer, pickCard } from './scheduler';
@@ -57,8 +57,7 @@ export class MissionEngine {
 
   private nowMin = () => Math.floor(this.o.now() / 60_000);
   private depth = () => this.state.depth[this.o.deck.id] ?? this.o.deck.stages[0] ?? this.o.deck.items.length;
-  private pool = (): Item[] =>
-    unlockedItems(this.o.deck, this.o.activity.id, this.depth(), this.state.lessons);
+  private pool = (): Item[] => poolOf(this.o.activity, this.o.deck, this.state, this.depth());
   private cardsOf = (item: Item) => this.o.activity.cardsFor(item, this.o.settings, this.o.sourceId);
 
   /** Draw the next card from the pool; null when nothing is unlocked yet. */
@@ -125,7 +124,7 @@ export class MissionEngine {
       const next = nextDepth(this.o.deck, depth);
       if (next <= depth) return false;
       depth = next;
-      const grown = unlockedItems(this.o.deck, this.o.activity.id, depth, this.state.lessons);
+      const grown = poolOf(this.o.activity, this.o.deck, this.state, depth);
       if (grown.length > pool.length) {
         this.state.depth[this.o.deck.id] = depth;
         return true;

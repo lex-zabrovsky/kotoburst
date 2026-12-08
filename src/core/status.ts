@@ -1,6 +1,6 @@
 import type { Activity } from './activity';
 import type { Deck } from './content';
-import { SOLID_BOX, unlockedItems } from './drip';
+import { poolOf, SOLID_BOX } from './drip';
 import type { ProgressState } from './progress-file';
 import { isDue } from './scheduler';
 import type { Settings } from './settings';
@@ -30,7 +30,7 @@ export function activityStatus(o: {
   const { activity, deck, progress } = o;
   const lessonsDone = o.sections.filter((s) => progress.lessons.includes(`${activity.id}:${s}`)).length;
   const depth = progress.depth[deck.id] ?? deck.stages[0] ?? deck.items.length;
-  const items = unlockedItems(deck, activity.id, depth, progress.lessons);
+  const items = poolOf(activity, deck, progress, depth);
   const cards = items.flatMap((i) => activity.cardsFor(i, o.settings, o.sourceId));
   let newCards = 0;
   let dueCards = 0;
@@ -43,8 +43,8 @@ export function activityStatus(o: {
     ...new Set(
       deck.items
         .slice(0, depth)
-        .filter((i) => !progress.lessons.includes(`${activity.id}:${i.requires}`))
-        .map((i) => i.requires),
+        .filter((i) => i.requires !== undefined && !progress.lessons.includes(`${activity.id}:${i.requires}`))
+        .map((i) => i.requires as string),
     ),
   ];
   return {
