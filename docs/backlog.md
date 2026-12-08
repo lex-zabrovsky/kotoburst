@@ -2,9 +2,9 @@
 
 No issue tracker, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Epic I (import) is done; Epic F (word activities) is next, then B, C, D or E (M4 any time).** See the progress snapshot below for what is done and what is ready. The same state as a page: `docs/progress.html`. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
 
-## Progress snapshot (2026-12-08)
+## Progress snapshot (2026-12-09)
 
-`main` holds F1. Suite (last run 2026-12-08, on `main` after the F1 merge): 733 unit tests, 172 script tests (`npm run test:mining`), 66 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed; `origin` (GitHub) is set up and `main` is ahead of it. The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. I1 adds a script and a validated synthetic sample and changes nothing in the app: the lexicon built from the real Kaishi deck stays outside the repo. I2 adds `--media-out` to that script and, in the app, a media store (`DB_VERSION` 3) behind `Store`: `importMedia`, `getMedia` and `mediaStatus`; nothing in the UI calls them until I3, and the real bundle stays outside the repo. I3 adds the Content section to hub settings: choose a lexicon file and optionally its media bundle, preview, add, list, remove; a change applies after a reload. A one-line banner on every screen says when this tab can no longer save, and the startup error screen can remove all imported content. I4 gives imported verbs the bundled topic of their group, so they join missions behind the 100 core verbs. F1 adds a second activity, "Fill in the sentence": an example sentence with the word cut out, an inline field showing the word's meaning, the learner types the kana; a word enters it once one of its cards was answered correctly in another activity (today only verbs). It needs an imported lexicon with sentences; without one its hub tile is locked. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
+`main` holds G1 once branch `g1-dynamic-furigana` is merged. Suite (last run 2026-12-09, on the G1 branch): 754 unit tests, 172 script tests (`npm run test:mining`), 73 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed; `origin` (GitHub) is set up and `main` is ahead of it. The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. I1 adds a script and a validated synthetic sample and changes nothing in the app: the lexicon built from the real Kaishi deck stays outside the repo. I2 adds `--media-out` to that script and, in the app, a media store (`DB_VERSION` 3) behind `Store`: `importMedia`, `getMedia` and `mediaStatus`; nothing in the UI calls them until I3, and the real bundle stays outside the repo. I3 adds the Content section to hub settings: choose a lexicon file and optionally its media bundle, preview, add, list, remove; a change applies after a reload. A one-line banner on every screen says when this tab can no longer save, and the startup error screen can remove all imported content. I4 gives imported verbs the bundled topic of their group, so they join missions behind the 100 core verbs. F1 adds a second activity, "Fill in the sentence": an example sentence with the word cut out, an inline field showing the word's meaning, the learner types the kana; a word enters it once one of its cards was answered correctly in another activity (today only verbs). It needs an imported lexicon with sentences; without one its hub tile is locked. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet. G1 adds a third furigana setting, "Furigana auto" (the new default), that hides furigana on a card once it was answered three times with the last answer right, and shows it again after a wrong answer.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
@@ -12,7 +12,7 @@ No issue tracker, so tickets live here. Size: S ≈ half a day, M ≈ a day or t
 | M | M1 (with the per-verb sense choice), M2, M3 | M4 | |
 | I | I1, I2, I3, I4 | | |
 | F | F1 | F2, F3 | |
-| G | | G1 (proposed; open questions first) | |
+| G | G1 | | |
 | B | | B2, B3 | |
 | C | | C1 | C2-C4 |
 | D | | D1, D3 | D2 (after D1) |
@@ -22,7 +22,6 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 
 ### Open questions for the owner
 
-- G1 dynamic furigana: are the "first 3 encounters" counted per session or across sessions (a card record's `n` is across sessions)? Counted per card (a verb has several cards) or per word? After a mistake, does furigana stay until the next correct answer, or for another 3 encounters?
 - Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the L2b review's tab-mixing note matters (R-L2b-2).
 - The EDRDG licence must be re-read before any release: the version CC BY-SA applies (4.0 or 3.0) and what the in-app attribution must name and link (M4 does this).
 - Ten Kaishi notes stay own words because no JMdict entry clearly fits (さん, 三, 何, ちゃん, くん, やる, つもり, つい, いとこ, and つく, which has a `core` verb among its candidates). Do you want to settle them with an `--overrides` file (note id to entry id) after reading the report? The first run needs none.
@@ -98,7 +97,7 @@ Goal: small aids that adapt what the learner sees to what they already know.
 
 | ID | Ticket | Size | Needs |
 |---|---|---|---|
-| G1 | **Dynamic furigana (proposed by the owner 2026-12-08; not started).** Furigana is shown for a card's first three encounters, then hidden; if a later encounter is answered wrongly, it is shown again. Today furigana is one global switch (`settings.furigana`, "Furigana on" / "Kanji only" in Display) read by the mission prompt (`card.ruby`) and the fill-in reveal. The proposal adds a third state, "Auto", next to on and off. A card record already holds `n` (answers) and `streak` (reset to 0 by a wrong answer), so a candidate rule needs no change to the progress file: show furigana while `n < 3` or `streak === 0`. Open questions (see below): per session or counted across sessions, per card or per word, and how long a mistake brings it back. | S | none |
+| G1 | **Dynamic furigana.** **Done** (branch `g1-dynamic-furigana`; spec `docs/superpowers/specs/2026-12-08-dynamic-furigana-design.md`, plan `docs/superpowers/plans/2026-12-08-dynamic-furigana.md`). The furigana setting has three states, "Furigana on", "Furigana auto" (the default for a fresh install) and "Kanji only"; stored `true` and `false` keep their meaning. In Auto the rule is per card and across sessions, read from the card record (`showFurigana` in `src/core/furigana.ts`): show furigana while the card has no record, `n < 3`, or `streak === 0`, so a wrong answer brings it back until the next correct one. The decision is made once when a card is drawn, so the prompt does not change after the answer. The fill-in reveal keeps its furigana in on and auto. No change to the progress file. | S | none |
 
 ## Epic B: Core deck growth
 
@@ -147,7 +146,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1. Next: F2, F3 (M4 can go any time after L2b; G1 once its questions are settled), then B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1 → G1. Next: F2, F3 (M4 can go any time after L2b), then B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
