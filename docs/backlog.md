@@ -1,10 +1,10 @@
 # kotoburst backlog
 
-No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: L (lexicon core).** See the progress snapshot below for what is done and what is ready. The same state as a page: `docs/progress.html`. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
+No issue tracker, so tickets live here. Size: S ≈ half a day, M ≈ a day or two, L ≈ a few days. Each ticket becomes a design, then a plan, through the usual workflow. Tickets are ordered; each lists what it needs first. **Current epic: I (import).** See the progress snapshot below for what is done and what is ready. The same state as a page: `docs/progress.html`. The old Epic A (data loader) was decomposed into L, M and I; its tickets map as A1→L1, A2→L2, A3→I3, A4→I1, A5→I4.
 
-## Progress snapshot (2026-12-07)
+## Progress snapshot (2026-12-08)
 
-`main` holds I1; branch `i2-media-storage` (I2, not merged yet) sits on it. Suite: 624 unit tests, 172 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed (no remote). The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. I1 adds a script and a validated synthetic sample and changes nothing in the app: the lexicon built from the real Kaishi deck stays outside the repo. I2 adds `--media-out` to that script and, in the app, a media store (`DB_VERSION` 3) behind `Store`: `importMedia`, `getMedia` and `mediaStatus`; nothing in the UI calls them until I3, and the real bundle stays outside the repo. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
+`main` holds I2. Suite (last run 2026-12-07, on the I2 branch): 624 unit tests, 172 script tests (`npm run test:mining`), 46 e2e tests, 0 type errors, build OK. Nothing has been pushed or deployed; `origin` (GitHub) is set up and `main` is ahead of it. The app runs on the 100-verb lexicon (`content/lexicon/core.json`), ordered by `sequence` with the owner pins in `content/lexicon/order.json` (the order and stages for `core` are unchanged), card ids are `conjugation:<wordId>.<form>.<dir>`, and old progress migrates to v3 on first load with a backup under `progress.v2-backup`. I1 adds a script and a validated synthetic sample and changes nothing in the app: the lexicon built from the real Kaishi deck stays outside the repo. I2 adds `--media-out` to that script and, in the app, a media store (`DB_VERSION` 3) behind `Store`: `importMedia`, `getMedia` and `mediaStatus`; nothing in the UI calls them until I3, and the real bundle stays outside the repo. The app also loads `content/lexicon/kanji.json` (86 kanji from KANJIDIC2) and `core.json` links each verb to the kanji of its written form (revision 2); no activity reads them yet.
 
 | Epic | Done | Ready next (needs met) | Waiting |
 |---|---|---|---|
@@ -16,7 +16,7 @@ No tracker and no remote yet, so tickets live here. Size: S ≈ half a day, M �
 | D | | D1, D3 | D2 (after D1) |
 | E | | E1, E2 | E3 (after E2) |
 
-Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch`, `l3-sequencing`, `l4-activity-queries` and `m2-kanjidic2` are merged and can be deleted.
+Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch` and `docs-tracker-update` are merged and can be deleted.
 
 ### Open questions for the owner
 
@@ -40,7 +40,7 @@ Pick these up while touching the area; none blocks a ticket.
 - **L2b (app switch):** R-L2b-1 a card with no `legacyIds` match warns on every load. R-L2b-2 a tab still running the L2 build could write `core:` ids that migrate over newer history; prefer the record with more answers on a collision if that build ever shipped. R-L2b-3 the v3 rewrite drops progress lines it cannot parse (only the first v2 backup keeps them). R-L2b-4 the fallback in-memory store after a failed load gets no migration. R-L2b-5 `deck()` is lazy, so a bad bundled deck is found only after the v3 rewrite (the backup covers it). R-L2b-6 `core.json` adds about 81 KB, unminified, to the bundle.
 - **Cleanup:** `content/conjugation/verbs.json` and `bundledSource.deck` are now test-only fixtures; remove them when those tests use the lexicon deck.
 
-## Epic L: Lexicon core (CURRENT)
+## Epic L: Lexicon core
 
 Goal: one normalized internal lexicon that every source feeds and every activity queries. Entities are words, kanji, example sentences and media (audio, pictures); typed links connect them (word→kanji, word→sentence, sentence→audio). Content stays data behind `ContentSource`: a lexicon-backed source hands `Session` and `Mission` the same `Deck` they get today, so slices 1-4 are untouched. "Graph" means typed links plus in-memory indexes built at load, not a graph database.
 
@@ -63,7 +63,7 @@ Goal: build the curated base from open data with a script in the repo, not in th
 | M3 | **Attribution and licence record.** JMdict and KANJIDIC2 fall under the EDRDG licence (CC BY-SA); record credits in the repo and in the lexicon. Check any community JLPT list and the exact UniDic release before using them. **Done** with M1: `docs/credits.md`; the checks are recorded as "not used yet". | S | M1 |
 | M4 | **Credits screen.** Show the attribution text from `docs/credits.md` and the lexicon's `credits[]` inside the app (hub settings or an About page). | S | L2b |
 
-## Epic I: Import
+## Epic I: Import (CURRENT)
 
 Goal: plug in an Anki deck, parse it, enrich it from the lexicon and use it in missions right away.
 
