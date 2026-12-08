@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import Display from './Display.svelte';
 import SessionInfo from './SessionInfo.svelte';
+import Content from './Content.svelte';
 
 export interface SettingsSection {
   id: string;
@@ -12,4 +13,5 @@ export interface SettingsSection {
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: 'display', title: 'Display', component: Display },
   { id: 'session', title: 'Session', component: SessionInfo },
+  { id: 'content', title: 'Content', component: Content },
 ];
