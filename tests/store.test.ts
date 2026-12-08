@@ -180,3 +180,33 @@ describe('progress migration to v3', () => {
     expect((await mem.load()).cards).toEqual({ 'conjugation:jm1358280.pos.f': rec(5000) });
   });
 });
+
+describe('IndexedDbStore.onLost', () => {
+  const upgrade = (idb: IDBFactory) =>
+    new Promise<void>((res, rej) => {
+      const r = idb.open('kotoburst', 99);
+      r.onsuccess = () => {
+        r.result.close();
+        res();
+      };
+      r.onerror = () => rej(r.error);
+    });
+
+  test('is called once when another tab upgrades the database', async () => {
+    const idb = new IDBFactory();
+    const store = await IndexedDbStore.open(idb);
+    let calls = 0;
+    store.onLost(() => void calls++);
+    await upgrade(idb);
+    expect(calls).toBe(1);
+  });
+
+  test('a listener added after the connection closed is called at once', async () => {
+    const idb = new IDBFactory();
+    const store = await IndexedDbStore.open(idb);
+    await upgrade(idb);
+    let calls = 0;
+    store.onLost(() => void calls++);
+    expect(calls).toBe(1);
+  });
+});

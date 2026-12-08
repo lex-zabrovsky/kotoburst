@@ -13,6 +13,8 @@ export interface ProgressStore {
    * stored before a save merges, after which the store writes v3. Without it files are read and written as v2.
    */
   setMigration?(fn: (s: ProgressState) => ProgressState): void;
+  /** Call `fn` once when the connection is lost (another tab upgraded the database, or the browser closed it); at once if it already was. */
+  onLost?(fn: () => void): void;
 }
 
 /** Thrown when a lexicon file has a lower revision than the stored one and the downgrade was not confirmed. */
@@ -230,9 +232,25 @@ function pruneMedia(os: IDBObjectStore, sourceId: string, declared: LexMedia[]):
 
 export class IndexedDbStore implements Store {
   readonly persistent = true;
+  private lost = false;
+  private lostListeners: (() => void)[] = [];
   constructor(private readonly db: IDBDatabase) {
     // Let another tab upgrade the database instead of blocking on this connection.
-    db.onversionchange = () => db.close();
+    db.onversionchange = () => {
+      db.close();
+      this.markLost();
+    };
+    db.onclose = () => this.markLost();
+  }
+
+  private markLost(): void {
+    if (this.lost) return;
+    this.lost = true;
+    for (const fn of this.lostListeners.splice(0)) fn();
+  }
+  onLost(fn: () => void): void {
+    if (this.lost) fn();
+    else this.lostListeners.push(fn);
   }
 
   static async open(idb: IDBFactory): Promise<IndexedDbStore> {
