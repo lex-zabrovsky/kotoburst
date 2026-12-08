@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { buildAppSource } from '../src/content/app-source';
 import { bundledKanjiLexicon, bundledLexicon } from '../src/content/bundled';
 import { parseLexicon } from '../src/core/lexicon';
+import { unlockedItems } from '../src/core/drip';
 import { buildIndex } from '../src/core/lexicon-index';
 
 // tests/fixtures/anki/kaishi-sample.json is what scripts/anki/build_deck.py makes from a synthetic deck
@@ -29,14 +30,21 @@ describe('the Anki import sample', () => {
     expect(index.linksTo('sentence-audio', audio!)).toEqual(['kaishi-s101', 'kaishi-s103']);
   });
 
-  test('leaves the conjugation deck as it is and reports the imported verbs left out', async () => {
+  test('keeps the first 100 deck items and gives the imported verbs their group topic', async () => {
     const [plain, withSample] = [await buildAppSource(), await buildAppSource({ lexicons: [sample()] })];
     const [a, b] = [await plain.deck('conjugation'), await withSample.deck('conjugation')];
-    expect(b.items.map((i) => i.id)).toEqual(a.items.map((i) => i.id));
-    expect(b.stages).toEqual(a.stages);
-    // 食べる, 聞く and 開く are already core verbs and keep core's topic; the synthetic verbs have none yet (I4).
-    expect(withSample.warnings()).toContain('conjugation: jm9000003 left out: no requires.conjugation');
-    expect(withSample.warnings()).toContain('conjugation: jm9000002 left out: no requires.conjugation');
-    expect(withSample.warnings().some((w) => w.startsWith('conjugation: jm1586270 left out'))).toBe(false);
+    expect(b.items.slice(0, a.items.length).map((i) => [i.id, i.requires])).toEqual(a.items.map((i) => [i.id, i.requires]));
+    expect(b.stages.slice(0, a.stages.length)).toEqual(a.stages);
+    // 食べる, 聞く and 開く are already core verbs and keep core's topic; the synthetic verbs get their group's.
+    const added = new Map(b.items.slice(a.items.length).map((i) => [i.id, i.requires]));
+    expect(added.get('jm9000002')).toBe('ru-verbs');
+    expect(added.get('jm9000003')).toBe('u-verbs');
+    const pool = unlockedItems(b, 'conjugation', b.items.length, ['conjugation:ru-verbs', 'conjugation:u-verbs']).map((i) => i.id);
+    expect(pool).toContain('jm9000002');
+    expect(pool).toContain('jm9000003');
+    const notes = withSample.warnings();
+    expect(notes.some((w) => w.startsWith('conjugation: jm9000002 left out') || w.startsWith('conjugation: jm9000003 left out'))).toBe(false);
+    expect(notes.some((w) => w.startsWith('conjugation: jm9000001 left out'))).toBe(true);
+    expect(notes.some((w) => w.startsWith('conjugation: kaishi-107 left out'))).toBe(true);
   });
 });

@@ -53,11 +53,11 @@ describe('lexiconSource', () => {
     expect(deck.items.slice(0, 10).map((i) => i.reading)).toEqual((await bundledSource.deck('conjugation')).items.map((i) => i.reading));
   });
   test('left-out words, unresolved links and skipped files are all reported', async () => {
-    const src = make([core(), anki(), extra('xxx', 1, { requires: undefined })], [{ id: 'old', reason: 'lexicon: not valid JSON' }]);
+    const src = make([core(), anki(), extra('xxx', 1, { tags: [{ t: 'pos:n', src: 'jmdict' }] })], [{ id: 'old', reason: 'lexicon: not valid JSON' }]);
     await src.deck('conjugation');
     const w = src.warnings().join('\n');
     expect(w).toContain('old: lexicon: not valid JSON');
-    expect(w).toContain('jm5000'); // left out: no requires
+    expect(w).toContain('jm5000'); // left out: no verb group
     expect(src.warnings().length).toBeGreaterThanOrEqual(2);
   });
   test('an unresolved link is reported', async () => {

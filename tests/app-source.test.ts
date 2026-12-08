@@ -44,7 +44,7 @@ describe('buildAppSource', () => {
     expect(deck.stages.slice(-2)).toEqual([100, 101]);
   });
   test('a core with nothing to conjugate is a clear error', async () => {
-    const empty = lex('core', [verb('jm1', { requires: undefined })]);
+    const empty = lex('core', [verb('jm1', { requires: undefined, tags: [{ t: 'pos:n', src: 'jmdict' }] })]);
     await expect(buildAppSource({ core: empty }).then((s) => s.deck('conjugation'))).rejects.toThrow('no conjugation items');
   });
   test('skipped stored lexicons show up in the warnings', async () => {

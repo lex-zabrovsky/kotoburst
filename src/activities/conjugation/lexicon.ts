@@ -29,13 +29,28 @@ const group: Step<Group> = (id, index) => {
   return { value: g };
 };
 
+/** The bundled briefing topic that teaches each verb group; a word that states no topic of its own unlocks with this one. */
+const DEFAULT_SECTION: Record<Group, string> = { ru: 'ru-verbs', u: 'u-verbs', irr: 'irregulars' };
+
+/** The topic that unlocks the word: the one it states, else its group's default if the bundled lessons have it. */
+function requiresFor(sections: readonly string[]): Step<string> {
+  const stated = requiresSection(ACTIVITY, sections);
+  return (id, index) => {
+    if (index.value(id, `requires.${ACTIVITY}`) !== undefined) return stated(id, index);
+    const g = group(id, index);
+    if (!('value' in g)) return g;
+    const section = DEFAULT_SECTION[g.value];
+    return sections.includes(section) ? { value: section } : { reason: `no requires.${ACTIVITY} and no "${section}" section` };
+  };
+}
+
 /**
  * Conjugation items from the lexicon, in the index's load order (`sequence` orders the deck). Built on `select`: the shared
  * query walks the words and reports each miss; the verb-group rule stays here. `pos` is read from the first source that
  * states it, so a later source cannot change a word's group. Words that cannot be conjugated are reported, not guessed.
  */
 export function conjugationItems(index: LexiconIndex, sections: readonly string[]): { items: Item[]; leftOut: LeftOut[] } {
-  const { rows, leftOut } = select(index, 'word', { group, requires: requiresSection(ACTIVITY, sections) });
+  const { rows, leftOut } = select(index, 'word', { group, requires: requiresFor(sections) });
   const items = rows.map((r): Item => ({
     id: r.id,
     reading: String(index.value(r.id, 'reading')),

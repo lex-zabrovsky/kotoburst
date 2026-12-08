@@ -56,12 +56,11 @@ describe('conjugationItems', () => {
       verb('jm5', ['v1']),
     ]);
     const { items, leftOut } = conjugationItems(buildIndex([l]), SECTIONS);
-    expect(items.map((i) => i.id)).toEqual(['jm5']);
-    expect(leftOut.map((x) => x.id)).toEqual(['jm1', 'jm2', 'jm3', 'jm4']);
+    expect(items.map((i) => i.id)).toEqual(['jm3', 'jm5']); // jm3 states no topic: it gets its group's
+    expect(leftOut.map((x) => x.id)).toEqual(['jm1', 'jm2', 'jm4']);
     expect(leftOut[0]!.reason).toMatch(/group/);
     expect(leftOut[1]!.reason).toMatch(/disagree|conflict/);
-    expect(leftOut[2]!.reason).toMatch(/requires/);
-    expect(leftOut[3]!.reason).toContain('u-verbz');
+    expect(leftOut[2]!.reason).toContain('u-verbz');
   });
   test('a word that fails the group and requires reports the group reason', () => {
     const { items, leftOut } = conjugationItems(buildIndex([lex('aaa', [verb('jm1', ['vs'], { requires: undefined })])]), SECTIONS);
@@ -81,5 +80,43 @@ describe('conjugationItems', () => {
     const b = lex('bbb', [verb('jm1', ['v1'], { reading: 'いいい' })]);
     const { items } = conjugationItems(buildIndex([a, b]), SECTIONS);
     expect(items.map((i) => i.reading)).toEqual(['あああ']);
+  });
+});
+
+describe('default topic by group', () => {
+  const noTopic = (id: string, pos: string[]) => verb(id, pos, { requires: undefined });
+  const run = (words: object[], sections = SECTIONS) => conjugationItems(buildIndex([lex('aaa', words)]), sections);
+
+  test.each([
+    [['v1'], 'ru-verbs'],
+    [['v5k'], 'u-verbs'],
+    [['vk'], 'irregulars'],
+    [['vs-i'], 'irregulars'],
+  ])('a word with pos %j and no stated topic unlocks with %s', (pos, section) => {
+    const { items, leftOut } = run([noTopic('jm1', pos)]);
+    expect(leftOut).toEqual([]);
+    expect(items.map((i) => i.requires)).toEqual([section]);
+  });
+
+  test('a stated topic wins, even one that does not match the group', () => {
+    const { items } = run([verb('jm1', ['v5k'], { requires: { conjugation: 'ru-verbs' } })]);
+    expect(items.map((i) => i.requires)).toEqual(['ru-verbs']);
+  });
+
+  test('a stated unknown topic is still left out with its reason', () => {
+    const { items, leftOut } = run([verb('jm1', ['v1'], { requires: { conjugation: 'nope' } })]);
+    expect(items).toEqual([]);
+    expect(leftOut[0]!.reason).toBe('requires unknown section "nope"');
+  });
+
+  test('without the default section the word is left out with a reason, not a throw', () => {
+    const { items, leftOut } = run([noTopic('jm1', ['v1'])], ['intro']);
+    expect(items).toEqual([]);
+    expect(leftOut[0]!.reason).toBe('no requires.conjugation and no "ru-verbs" section');
+  });
+
+  test('a word with no verb group keeps the group reason', () => {
+    const { leftOut } = run([noTopic('jm1', ['n'])]);
+    expect(leftOut[0]!.reason).toBe('no verb group in its pos tags');
   });
 });
