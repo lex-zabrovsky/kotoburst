@@ -12,6 +12,7 @@ No issue tracker, so tickets live here. Size: S ≈ half a day, M ≈ a day or t
 | M | M1 (with the per-verb sense choice), M2, M3 | M4 | |
 | I | I1, I2, I3, I4 | | |
 | F | F1 | F2, F3 | |
+| G | | G1 (proposed; open questions first) | |
 | B | | B2, B3 | |
 | C | | C1 | C2-C4 |
 | D | | D1, D3 | D2 (after D1) |
@@ -21,6 +22,7 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 
 ### Open questions for the owner
 
+- G1 dynamic furigana: are the "first 3 encounters" counted per session or across sessions (a card record's `n` is across sessions)? Counted per card (a verb has several cards) or per word? After a mistake, does furigana stay until the next correct answer, or for another 3 encounters?
 - Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the L2b review's tab-mixing note matters (R-L2b-2).
 - The EDRDG licence must be re-read before any release: the version CC BY-SA applies (4.0 or 3.0) and what the in-app attribution must name and link (M4 does this).
 - Ten Kaishi notes stay own words because no JMdict entry clearly fits (さん, 三, 何, ちゃん, くん, やる, つもり, つい, いとこ, and つく, which has a `core` verb among its candidates). Do you want to settle them with an `--overrides` file (note id to entry id) after reading the report? The first run needs none.
@@ -90,6 +92,14 @@ Goal: each kind of word gets the exercise that fits it, and fill-in sentences is
 | F2 | **Nouns, kanji to kana.** An entry activity for nouns: show the written word, type its reading (the existing card model fits). Makes nouns discoverable, so fill-in covers them. | M | I3 |
 | F3 | **Adjectives paired with nouns.** An entry activity for adjectives: couple each with a noun through particles, from a curated list (194 adjectives on the owner's Kaishi deck: 83 i-adjectives, 111 na-adjectives). Needs its own design and the list. | M | F1 |
 
+## Epic G: Learning aids
+
+Goal: small aids that adapt what the learner sees to what they already know.
+
+| ID | Ticket | Size | Needs |
+|---|---|---|---|
+| G1 | **Dynamic furigana (proposed by the owner 2026-12-08; not started).** Furigana is shown for a card's first three encounters, then hidden; if a later encounter is answered wrongly, it is shown again. Today furigana is one global switch (`settings.furigana`, "Furigana on" / "Kanji only" in Display) read by the mission prompt (`card.ruby`) and the fill-in reveal. The proposal adds a third state, "Auto", next to on and off. A card record already holds `n` (answers) and `streak` (reset to 0 by a wrong answer), so a candidate rule needs no change to the progress file: show furigana while `n < 3` or `streak === 0`. Open questions (see below): per session or counted across sessions, per card or per word, and how long a mistake brings it back. | S | none |
+
 ## Epic B: Core deck growth
 
 | ID | Ticket | Size | Needs |
@@ -137,7 +147,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1. Next: F2, F3 (M4 can go any time after L2b), then B2/B3 → B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1. Next: F2, F3 (M4 can go any time after L2b; G1 once its questions are settled), then B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
