@@ -5,7 +5,9 @@ import { emptyProgress, migrateToV3, type MigrationMaps, type ProgressState } fr
 import { DEFAULT_SETTINGS, parseSettings, toggleForm, type Settings } from '../core/settings';
 import { dashboard, type Dashboard } from '../core/dashboard';
 import { activityStatus, type ActivityStatus } from '../core/status';
-import { MemoryStore, openStore, type LexiconStore, type ProgressStore } from '../core/store';
+import { addContent, previewContent, type AddContentResult, type ContentPreview } from '../core/content-import';
+import type { Credit } from '../core/lexicon';
+import { MemoryStore, openStore, type LexiconStore, type ProgressStore, type Store } from '../core/store';
 import { buildAppSource } from '../content/app-source';
 import { bundledSource } from '../content/bundled';
 import type { FormId } from '../activities/conjugation/rules';
@@ -18,6 +20,23 @@ function readSettings(): Settings {
   } catch {
     return parseSettings(null);
   }
+}
+
+/** A running or finished import, as the Content section shows it. */
+export type ImportState =
+  | { phase: 'idle' }
+  | { phase: 'importing'; sourceId: string; done: number; total: number }
+  | { phase: 'done'; sourceId: string; result: AddContentResult }
+  | { phase: 'failed'; message: string };
+
+/** A stored lexicon as the Content section lists it. */
+export interface InstalledContent {
+  id: string;
+  title: string;
+  revision: number;
+  credits: Credit[];
+  counts: { words: number; sentences: number; media: number };
+  media: { declared: number; stored: number; bytes: number };
 }
 
 export class Session {
@@ -34,6 +53,15 @@ export class Session {
   insights = $state<Record<string, Insight[]>>({});
   /** Problems that did not stop the app: skipped files, unresolved links, optional content that failed. */
   warnings = $state<string[]>([]);
+  /** True when imported content can be kept: a persistent store with lexicon and media storage. */
+  contentAvailable = $state(false);
+  /** Set after content was added or removed: the decks only change on the next load. */
+  needsReload = $state(false);
+  /** Set when this tab can no longer save: its database connection was closed, or a save failed. */
+  connectionLost = $state(false);
+  /** The store holds imported lexicons (also true when startup failed, so they can be removed). */
+  hasStoredContent = $state(false);
+  importState = $state<ImportState>({ phase: 'idle' });
   readonly activities: Activity[] = [conjugationActivity];
   /** Scope segment of card ids: the source's `cardScope`, else its id ('' means source-independent ids). */
   sourceId: string = bundledSource.id;
@@ -49,8 +77,10 @@ export class Session {
     }
     // Content first: its legacy ids are what old progress is migrated with.
     let source: ContentSource | null = o.source ?? null;
+    const stored = await this.storedLexicons(store);
+    this.hasStoredContent = stored.lexicons.length + stored.skipped.length > 0;
     try {
-      source ??= await buildAppSource(await this.storedLexicons(store));
+      source ??= await buildAppSource(stored);
     } catch (e) {
       this.error = `Could not load content: ${e instanceof Error ? e.message : String(e)}`;
     }
@@ -68,6 +98,8 @@ export class Session {
     }
     this.store = store;
     this.persistent = store.persistent;
+    this.contentAvailable = store.persistent && this.fullStore() !== null;
+    store.onLost?.(() => (this.connectionLost = true));
     this.progress = progress;
     if (source && !this.error) await this.loadContent(source);
     this.ready = true;
@@ -160,7 +192,93 @@ export class Session {
       await this.store?.save($state.snapshot(next) as ProgressState);
     } catch {
       this.persistent = false;
+      this.connectionLost = true;
     }
+  }
+
+  /** The store as a lexicon and media store, when it is one. */
+  private fullStore(): Store | null {
+    const s = this.store as Partial<Store> | null;
+    return s && typeof s.put === 'function' && typeof s.importMedia === 'function' ? (s as Store) : null;
+  }
+
+  private canChangeContent(): Store | null {
+    if (this.importState.phase === 'importing' || this.connectionLost || !this.contentAvailable) return null;
+    return this.fullStore();
+  }
+
+  /** Bundled lesson section ids per activity, so an imported `requires` can be checked. */
+  private sectionIds(): Record<string, string[]> {
+    return Object.fromEntries(Object.entries(this.lessons).map(([id, ls]) => [id, ls.map((x) => x.id)]));
+  }
+
+  /** The stored lexicons with their counts and media status (read once per call; call it once per screen refresh). */
+  async contentSources(): Promise<{ installed: InstalledContent[]; skipped: { id: string; reason: string }[] }> {
+    const store = this.fullStore();
+    if (!store) return { installed: [], skipped: [] };
+    const { lexicons, skipped } = await store.loadAll();
+    const installed: InstalledContent[] = [];
+    for (const lex of lexicons) {
+      installed.push({
+        id: lex.source.id,
+        title: lex.source.title,
+        revision: lex.source.revision,
+        credits: lex.source.credits,
+        counts: { words: lex.words.length, sentences: lex.sentences.length, media: lex.media.length },
+        media: await store.mediaStatus(lex.source.id),
+      });
+    }
+    return { installed, skipped };
+  }
+
+  async previewContent(text: string): Promise<ContentPreview> {
+    const store = this.fullStore();
+    return previewContent(text, store ? await store.list() : [], { ctx: { sections: this.sectionIds() } });
+  }
+
+  /** Add a lexicon file and its optional media bundle. Does nothing while another import runs, or when content cannot be kept. */
+  async addContent(text: string, bundle: Blob | null, o: { allowDowngrade?: boolean } = {}): Promise<void> {
+    const store = this.canChangeContent();
+    if (!store) return;
+    const preview = await this.previewContent(text);
+    if (!preview.ok) {
+      this.importState = { phase: 'failed', message: preview.reason };
+      return;
+    }
+    const sourceId = preview.source.id;
+    this.importState = { phase: 'importing', sourceId, done: 0, total: 0 };
+    try {
+      const result = await addContent(store, text, bundle, {
+        ctx: { sections: this.sectionIds() },
+        allowDowngrade: o.allowDowngrade,
+        storage: typeof navigator !== 'undefined' ? navigator.storage : undefined,
+        onProgress: (done, total) => {
+          this.importState = { phase: 'importing', sourceId, done, total };
+        },
+      });
+      if (result.lexicon !== 'unchanged') this.needsReload = true;
+      this.importState = { phase: 'done', sourceId, result };
+    } catch (e) {
+      this.importState = { phase: 'failed', message: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  /** Remove one stored source with its media; progress is not touched. */
+  async removeContent(id: string): Promise<boolean> {
+    const store = this.canChangeContent();
+    if (!store) return false;
+    const removed = await store.remove(id);
+    if (removed) this.needsReload = true;
+    return removed;
+  }
+
+  /** Remove every stored source (the way out when stored content stops the app from starting). */
+  async removeAllContent(): Promise<void> {
+    const store = this.fullStore();
+    if (!store) return;
+    for (const { id } of await store.list()) await store.remove(id);
+    this.hasStoredContent = false;
+    this.needsReload = true;
   }
 
   setSettings(patch: Partial<Omit<Settings, 'forms'>>): void {
