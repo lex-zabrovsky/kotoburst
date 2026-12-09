@@ -68,4 +68,28 @@ describe('dashboard', () => {
     expect(d.totals.percentCorrect).toBe(50);
     expect(d.rows).toHaveLength(1);
   });
+
+  test('forecast and spread cover answered pool cards; cards outside the pool change nothing', async () => {
+    const progress: ProgressState = {
+      ...emptyProgress(),
+      lessons: ['conjugation:ru-verbs'],
+      cards: {
+        'conjugation:core:taberu.pos.f': rec(4, 3, 3), // box 3, due a day after minute 0
+        'conjugation:core:miru.pos.f': rec(4, 1, 1), // box 1, due after 10 minutes
+        'conjugation:core:nomu.pos.f': rec(4, 3, 5), // u-verbs not read: outside the pool
+      },
+    };
+    const d = await dashboard(await input(progress));
+    expect(d.spread.boxes).toEqual([0, 1, 0, 1, 0, 0]);
+    expect(d.spread.new).toBe(0); // both pool cards were answered
+    expect(d.forecast.now).toBe(1);
+    const f = d.forecast;
+    expect(f.now + f.today + f.days.reduce((a, b) => a + b, 0) + f.later).toBe(2);
+  });
+
+  test('empty progress: all-zero forecast and spread', async () => {
+    const d = await dashboard(await input(emptyProgress()));
+    expect(d.forecast).toEqual({ now: 0, today: 0, days: [0, 0, 0, 0, 0, 0, 0], later: 0 });
+    expect(d.spread).toEqual({ new: 0, boxes: [0, 0, 0, 0, 0, 0] });
+  });
 });
