@@ -1,5 +1,6 @@
 <script lang="ts">
   import { session } from '../app/session.svelte';
+  import { boxLabels } from '../core/format';
 
   const d = $derived(session.dashboard());
 
@@ -14,7 +15,7 @@
   ]);
   const boxes = $derived([
     { id: 'new', label: 'New', title: undefined, n: d.spread.new },
-    ...['Missed', '10 min', '8 h', '1 day', '3 days', '7 days'].map((label, k) => ({ id: `box-${k}`, label, title: undefined, n: d.spread.boxes[k] ?? 0 })),
+    ...boxLabels().map((label, k) => ({ id: `box-${k}`, label, title: undefined, n: d.spread.boxes[k] ?? 0 })),
   ]);
   const tallest = (rows: { n: number }[]) => Math.max(1, ...rows.map((r) => r.n));
 </script>

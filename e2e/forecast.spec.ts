@@ -56,6 +56,7 @@ test('the stats show when cards fall due and how they spread over the review box
   await expect(page.getByTestId('forecast-scope')).toHaveText('Cards in your current missions');
   await expect(page.getByTestId('spread-scope')).toHaveText('Cards in your current missions');
 
+  await expect(page.getByTestId('spread').locator('span')).toHaveText(['New', 'Missed', '10 min', '8 h', '1 day', '3 days', '7 days']);
   await expect(count(page, 'spread-box-2')).toHaveText('2');
   await expect(count(page, 'spread-box-3')).toHaveText('1');
   await expect(count(page, 'spread-box-5')).toHaveText('1');
