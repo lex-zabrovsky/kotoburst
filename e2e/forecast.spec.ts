@@ -51,7 +51,7 @@ test('the stats show when cards fall due and how they spread over the review box
   await expect(count(page, 'forecast-day-0')).toHaveText('1');
   for (const k of [1, 2, 3, 4, 5]) await expect(count(page, `forecast-day-${k}`)).toHaveText('0');
   await expect(count(page, 'forecast-day-6')).toHaveText('1');
-  await expect(page.getByTestId('forecast')).toContainText('Tomorrow');
+  await expect(page.getByTestId('forecast')).toContainText('Tmrw');
 
   await expect(count(page, 'spread-box-2')).toHaveText('2');
   await expect(count(page, 'spread-box-3')).toHaveText('1');
