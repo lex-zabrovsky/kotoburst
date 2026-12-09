@@ -1,4 +1,6 @@
+import contextlib
 import gzip
+import io
 import json
 import importlib.util
 import os
@@ -376,6 +378,81 @@ class Assemble(unittest.TestCase):
         self.addCleanup(lambda: os.path.exists(inside) and os.remove(inside))
         self.assertNotEqual(self.run_main(out=inside), 0)
         self.assertFalse(os.path.exists(inside))
+
+
+def fragment_bytes():
+    with open(FRAGMENT, 'rb') as f:
+        return f.read()
+
+
+class Malformed(unittest.TestCase):
+    """A hostile or damaged dump ends in a `build_core:` message, a non-zero exit and no output file."""
+    ITEM = {'id': 1, 'headword': '食べる', 'reading': 'たべる', 'masu': 'たべます'}
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.list = os.path.join(self.dir, 'list.json')
+        with open(self.list, 'w', encoding='utf-8') as f:
+            json.dump([self.ITEM], f, ensure_ascii=False)
+        self.out = os.path.join(self.dir, 'out', 'core.json')
+        os.makedirs(os.path.dirname(self.out))
+
+    def dump(self, entry, *, gz=False):
+        text = (
+            '<?xml version="1.0"?>\n<!DOCTYPE JMdict [\n<!ENTITY v1 "Ichidan verb">\n]>\n<JMdict>\n'
+            '<!-- JMdict created: 2026-12-06 -->\n<entry>' + entry + '</entry>\n</JMdict>\n'
+        )
+        return self.write(text.encode('utf-8'), gz=gz)
+
+    def write(self, data, *, gz=False):
+        path = os.path.join(self.dir, 'dump', 'JMdict_e')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(gzip.compress(data) if gz else data)
+        return path
+
+    def entry(self, *, seq='<ent_seq>1</ent_seq>', keb='<keb>食べる</keb>', reb='<reb>たべる</reb>', pos='<pos>&v1;</pos>',
+              gloss='<gloss>to eat</gloss>', kpri='', rpri=''):
+        return f'{seq}<k_ele>{keb}{kpri}</k_ele><r_ele>{reb}{rpri}</r_ele><sense>{pos}{gloss}</sense>'
+
+    def assertRefusedCleanly(self, jmdict):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = bc.main(['--jmdict', jmdict, '--list', self.list, '--out', self.out])
+        self.assertEqual(code, 1)
+        self.assertRegex(err.getvalue(), r'\Abuild_core: [^\n]+\n\Z')
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+        return err.getvalue()
+
+    def test_a_good_entry_builds(self):
+        self.assertEqual(bc.main(['--jmdict', self.dump(self.entry()), '--list', self.list, '--out', self.out]), 0)
+
+    def test_an_entry_without_a_usable_ent_seq_is_refused_with_a_message(self):
+        for label, seq in (('missing', ''), ('empty', '<ent_seq/>'), ('not a number', '<ent_seq>x</ent_seq>')):
+            with self.subTest(label):
+                self.assertIn('ent_seq', self.assertRefusedCleanly(self.dump(self.entry(seq=seq))))
+
+    def test_an_empty_element_in_the_wanted_entry_is_refused_with_a_message(self):
+        for label, kw in (
+            ('pos', {'pos': '<pos/>'}), ('keb', {'keb': '<keb/>'}), ('reb', {'reb': '<reb/>'}),
+            ('ke_pri', {'kpri': '<ke_pri/>'}), ('re_pri', {'rpri': '<re_pri/>'}), ('gloss', {'gloss': '<gloss/>'}),
+        ):
+            with self.subTest(label):
+                self.assertRefusedCleanly(self.dump(self.entry(**kw)))
+
+    def test_a_truncated_or_damaged_gz_is_refused_with_a_message(self):
+        whole = gzip.compress(fragment_bytes())
+        for label, data in (
+            ('truncated', whole[:len(whole) // 2]),
+            ('no trailer', whole[:-8]),
+            ('damaged', whole[:20] + bytes(b ^ 0xFF for b in whole[20:60]) + whole[60:]),
+        ):
+            with self.subTest(label):
+                self.assertRefusedCleanly(self.write(data))
+
+    def test_a_dump_that_is_not_utf8_is_refused_with_a_message(self):
+        self.assertRefusedCleanly(self.write(fragment_bytes().replace(b'JMdict created', b'JMdict created\xff')))
 
 
 if __name__ == '__main__':

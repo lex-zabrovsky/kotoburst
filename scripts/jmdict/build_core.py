@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+import zlib
 
 CODE_DECL = re.compile(r'<!ENTITY\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"|\'[^\']*\')\s*>')
 CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
@@ -25,7 +26,12 @@ CREATED = re.compile(r'<!--\s*JMdict created:\s*(\d{4}-\d{2}-\d{2})\s*-->')
 def _read_bytes(path):
     with open(path, 'rb') as f:
         data = f.read()
-    return gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data
+    if data[:2] != b'\x1f\x8b':
+        return data
+    try:
+        return gzip.decompress(data)
+    except (EOFError, OSError, zlib.error) as e:  # truncated or damaged (BadGzipFile is an OSError)
+        raise ValueError(f'the gzip file is truncated or damaged: {e}') from None
 
 
 def read_entries(path, ids):
@@ -59,7 +65,10 @@ def read_entries(path, ids):
                 continue
             if elem.tag != 'entry':
                 continue
-            seq = int(elem.findtext('ent_seq'))
+            try:
+                seq = int(elem.findtext('ent_seq'))
+            except (TypeError, ValueError):  # no ent_seq, an empty one, or one that is not a number
+                raise ValueError(f'an entry has no numeric ent_seq (found {elem.findtext("ent_seq")!r})') from None
             root.remove(elem)
             if seq in ids:
                 wanted[seq] = elem
@@ -90,9 +99,17 @@ def group_of(codes):
     return groups.pop()
 
 
+def _texts(elems, entry_id):
+    """The text of each element; an empty element is a malformed dump, not a None for later code to trip on."""
+    out = [e.text for e in elems]
+    if None in out:
+        raise ValueError(f'entry {entry_id}: an empty <{elems[out.index(None)].tag}> element')
+    return out
+
+
 def _check_pin(entry, item):
-    kebs = [k.text for k in entry.findall('k_ele/keb')]
-    rebs = [r.text for r in entry.findall('r_ele/reb')]
+    kebs = _texts(entry.findall('k_ele/keb'), item['id'])
+    rebs = _texts(entry.findall('r_ele/reb'), item['id'])
     # A kana headword pins an entry only when that entry has no kanji form at all; otherwise pin its kanji form.
     ok_headword = item['headword'] in kebs or (not kebs and item['headword'] == item['reading'])
     if not ok_headword or item['reading'] not in rebs:
@@ -168,21 +185,21 @@ def build_word(entry, item):
         if not available[n - 1].findall('pos'):
             raise ValueError(f'entry {ident}: sense {n} has no part of speech')
         chosen.append(available[n - 1])
-    codes = list(dict.fromkeys(p.text for sense in chosen for p in sense.findall('pos')))
+    codes = list(dict.fromkeys(_texts([p for sense in chosen for p in sense.findall('pos')], ident)))
     try:
         group = group_of(codes)
     except ValueError as e:
         raise ValueError(f'entry {ident} ({item["headword"]}): {e}') from None
-    glosses = list(dict.fromkeys(g.text for sense in chosen for g in sense.findall('gloss')))
+    glosses = list(dict.fromkeys(_texts([g for sense in chosen for g in sense.findall('gloss')], ident)))
     if not glosses or len(glosses) > MAX_GLOSSES or any(not g or len(g) > MAX_GLOSS_CHARS for g in glosses):
         raise ValueError(f'entry {ident}: the chosen senses need 1-{MAX_GLOSSES} glosses of at most {MAX_GLOSS_CHARS} characters')
     pri = []
     for k in entry.findall('k_ele'):
         if k.findtext('keb') == item['headword']:
-            pri += [m.text for m in k.findall('ke_pri')]
+            pri += _texts(k.findall('ke_pri'), ident)
     for r in entry.findall('r_ele'):
         if r.findtext('reb') == item['reading']:
-            pri += [m.text for m in r.findall('re_pri')]
+            pri += _texts(r.findall('re_pri'), ident)
     tags = [{'t': f'pos:{c}', 'src': 'jmdict'} for c in codes]
     tags += [{'t': f'freq:{m}', 'src': 'jmdict'} for m in dict.fromkeys(pri)]
     word = {'id': f'jm{ident}', 'reading': item['reading']}
