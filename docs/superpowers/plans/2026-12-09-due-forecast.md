@@ -91,7 +91,7 @@
 
 **Interfaces:** Consumes `session.dashboard().forecast` and `.spread` (Task 2). Test ids: `forecast` (the row), `forecast-now`, `forecast-today`, `forecast-day-0` … `forecast-day-6`, `forecast-later`, `spread` (the row), `spread-new`, `spread-box-0` … `spread-box-5`; each holds its count as text.
 
-- [ ] **Step 1: Write failing e2e** (`e2e/forecast.spec.ts`). `test.use({ timezoneId: 'Europe/Berlin' })`; before navigating call `await page.clock.setFixedTime(new Date('2026-12-09T09:00:00Z'))` (10:00 in Berlin). Seed progress as `e2e/furigana.spec.ts` does (copy its small IndexedDB seeding helper; extracting it is out of scope): lessons `['conjugation:ru-verbs']` and four cards of the two ru verbs (`jm1358280`, `jm1259290`; take four valid card ids from `conjugationActivity.cardsFor` of those items), with `last` in minutes, `now = 29_ ... ` computed from the fixed time:
+- [ ] **Step 1: Write failing e2e** (`e2e/forecast.spec.ts`). `test.use({ timezoneId: 'Europe/Berlin' })`; before navigating call `await page.clock.setFixedTime(new Date('2026-12-09T09:00:00Z'))` (10:00 in Berlin). Seed progress as `e2e/furigana.spec.ts` does (copy its small IndexedDB seeding helper; extracting it is out of scope): lessons `['conjugation:ru-verbs']` and four cards of the two ru verbs (`jm1358280`, `jm1259290`; take four valid card ids from `conjugationActivity.cardsFor` of those items), with `last` in minutes since the epoch, computed from the fixed time (`now` = `Date.UTC(2026, 11, 9, 9, 0) / 60_000`):
   - a box 2 card with `last` 9 hours before now (due 1 hour ago) → `now`;
   - a box 2 card with `last` 1 hour before now (due in 7 hours, 17:00) → `today`;
   - a box 3 card with `last` = now (due tomorrow 10:00) → `forecast-day-0`;
