@@ -30,8 +30,7 @@ recently, lately          the meaning, as the hint that tells homophones apart (
 
 A word is a noun item when its `pos:` tags include exactly `n` and it is not claimed by another activity: not a conjugatable verb (`groupFromPos` finds a group) and not an i- or na-adjective (`adj-i`, `adj-na`; F3). Words tagged `n` and `vs` (noun+する) are nouns here: the reading task is the same. `adj-no`, `pn`, `adv`, `n-suf` and the like do not count on their own. A word that is not a noun is silent (it was never a candidate); a noun that cannot be asked is reported:
 
-- written form missing or equal to the reading (kana-only: nothing to ask): "written form is the reading". 21 on Kaishi.
-- no gloss: "no gloss".
+- written form missing or equal to the reading (kana-only: nothing to ask): "written form is the reading". 21 on Kaishi. (A word with no gloss cannot occur: the lexicon format requires one.)
 
 On Kaishi (read-only check, 2026-12-09): 506 words tagged `n` that are not verbs or adjectives, 485 with kanji, 21 kana-only. 143 are also `vs`. 24 words sit in 11 homophone groups.
 
@@ -45,7 +44,7 @@ The learner-facing decision (how nouns unlock) was made with the owner: **freque
 
 ## Design
 
-- **`src/activities/noun/lexicon.ts`**: `nounItems(index, sections)` built on `select` with steps `pos` (noun test above), `written` (kana-only rule), `gloss`; items have `id`, `reading`, `kanji`, `meaning` (first two glosses, as conjugation) and no `group`, no `requires`, no `sentence`.
+- **`src/activities/noun/lexicon.ts`**: `nounItems(index, sections)` built on `select` with steps `pos` (noun test above), `written` (kana-only rule); items have `id`, `reading`, `kanji`, `meaning` (first two glosses, as conjugation) and no `group`, no `requires`, no `sentence`.
 - **`src/activities/noun/index.ts`**: `nounActivity` (`id: 'noun'`, `deckId: 'noun-lexicon'`, `optional: true`, no `pool`, no `cue`). `why` shows `written · reading`. `setupSummary` is "Kanji → kana". `lockedText`: with an empty deck, "Import a lexicon with nouns (Settings, Content) to use this."
 - **`core/content.ts`**: `validateDeck` kind `'reading'`: an item needs `reading`, `meaning` and a non-empty `kanji`; no `group`, `requires` or `sentence`; an empty deck is valid (as cloze).
 - **`core/lexicon-source.ts`**: the optional branch picks the deck kind per activity and, for a non-sentence kind, runs `sequence` for order and stages. The owner's pins are not passed to the noun deck: they name verbs and would produce a "pinned word is not in the deck" warning for each.
