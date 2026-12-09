@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { conjugationActivity } from '../src/activities/conjugation';
 import { buildAppSource } from '../src/content/app-source';
 import { bundledSource } from '../src/content/bundled';
-import { validateLexicon, type Lexicon } from '../src/core/lexicon';
+import { parseLexicon, validateLexicon, type Lexicon } from '../src/core/lexicon';
 
 const lex = (id: string, words: object[]): Lexicon =>
   validateLexicon({
@@ -66,5 +67,18 @@ describe('buildAppSource', () => {
   });
   test('the activity names the lexicon deck', () => {
     expect(conjugationActivity.deckId).toBe('conjugation-lexicon');
+  });
+});
+
+describe('buildAppSource: nouns', () => {
+  const nouns = () => parseLexicon(readFileSync('tests/fixtures/nouns-sample.json', 'utf8'));
+  test('the bundled core has no nouns: an empty, valid noun deck', async () => {
+    expect(await (await buildAppSource()).deck('noun')).toEqual({ id: 'noun-lexicon', stages: [], items: [] });
+  });
+  test('an imported lexicon gives a noun deck, and its sentence makes the noun a fill-in item', async () => {
+    const src = await buildAppSource({ lexicons: [nouns()] });
+    expect((await src.deck('noun')).items.map((i) => i.id)).toEqual(['jm9100001', 'jm9100002', 'jm9100003', 'jm9100004']);
+    expect((await src.deck('cloze')).items.map((i) => i.id)).toEqual(['jm9100001']);
+    expect(src.migration?.decks).toEqual({ 'conjugation-core': 'conjugation-lexicon' });
   });
 });

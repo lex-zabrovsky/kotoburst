@@ -1,5 +1,6 @@
 import { clozeItems } from '../activities/cloze/lexicon';
 import { conjugationItems } from '../activities/conjugation/lexicon';
+import { nounItems } from '../activities/noun/lexicon';
 import type { ContentSource } from '../core/content';
 import type { Lexicon } from '../core/lexicon';
 import { lexiconSource } from '../core/lexicon-source';
@@ -33,8 +34,8 @@ export async function buildAppSource(
   return lexiconSource({
     bundled: bundledSource,
     lexicons: [core, ...loaded, ...(o.lexicons ?? [])],
-    builders: { conjugation: conjugationItems, cloze: clozeItems },
-    optional: { cloze: 'sentence' },
+    builders: { conjugation: conjugationItems, noun: nounItems, cloze: clozeItems },
+    optional: { noun: 'reading', cloze: 'sentence' },
     skipped,
     order: o.order ?? bundledOrder(),
   });
