@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "e2e": "playwright test",
-    "test:mining": "python3 -B -I -m unittest discover -s scripts/jmdict -p \"test_*.py\" && python3 -B -I -m unittest discover -s scripts/kanjidic -p \"test_*.py\" && python3 -B -I -m unittest discover -s scripts/anki -p \"test_*.py\""
+    "test:mining": "python3 -B -I -m unittest discover -s scripts/jmdict -p \"test_*.py\" && python3 -B -I -m unittest discover -s scripts/kanjidic -p \"test_*.py\" && python3 -B -I -m unittest discover -s scripts/anki -p \"test_*.py\"",
+    "test:pwa": "playwright test -c playwright.preview.config.ts"
   },
   "type": "module",
   "private": true,
