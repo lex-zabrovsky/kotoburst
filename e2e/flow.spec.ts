@@ -385,14 +385,14 @@ test.describe('combo meter around the card', () => {
     await expect(meter(page)).toHaveAttribute('data-percent', '100');
   });
 
-  test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser }) => {
+  test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser, baseURL }) => {
     await startMission(page);
     for (let i = 0; i < 5; i++) await answerCorrectly(page);
     const anim = (p: Page) => meter(p).locator('path[data-half="right"]').evaluate((el) => getComputedStyle(el).animationName);
     await expect(meter(page)).toHaveAttribute('data-percent', '50');
     expect(await anim(page)).not.toBe('none');
 
-    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL });
     await pinFuriganaOn(calm);
     await startMission(calm);
     for (let i = 0; i < 5; i++) await answerCorrectly(calm);
@@ -571,8 +571,8 @@ test.describe('combo meter geometry', () => {
     expect(await dash('left')).toBe('50 0');
   });
 
-  test('a mistake lights both halves red even with reduced motion', async ({ browser }) => {
-    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+  test('a mistake lights both halves red even with reduced motion', async ({ browser, baseURL }) => {
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL });
     await pinFuriganaOn(calm);
     await startMission(calm);
     await answerCorrectly(calm);
