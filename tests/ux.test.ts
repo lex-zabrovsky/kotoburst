@@ -4,7 +4,7 @@ import type { Deck, Item } from '../src/core/content';
 import { emptyProgress } from '../src/core/progress-file';
 import { pickCard } from '../src/core/scheduler';
 import { DEFAULT_SETTINGS } from '../src/core/settings';
-import { parseCommand } from '../src/ux/commands';
+import { completions, parseCommand } from '../src/ux/commands';
 import { buildLattice } from '../src/ux/lattice';
 import { candidates } from '../src/ux/trace';
 
@@ -69,21 +69,61 @@ describe('buildLattice: every item of a deck with the state of its cards', () =>
 
 describe('parseCommand', () => {
   const acts = [{ id: 'conjugation', title: 'ます forms' }, { id: 'noun', title: 'Nouns' }];
-  test('run, brief and hub', () => {
-    expect(parseCommand('run conjugation', acts)).toEqual({ kind: 'go', hash: '#/mission/conjugation' });
-    expect(parseCommand('  M noun ', acts)).toEqual({ kind: 'go', hash: '#/mission/noun' });
-    expect(parseCommand('/brief con', acts)).toEqual({ kind: 'go', hash: '#/briefing/conjugation' });
-    expect(parseCommand('hub', acts)).toEqual({ kind: 'go', hash: '#/' });
+  const go = (hash: string) => ({ kind: 'go', hash });
+  test('the places: hub, dashboard, settings', () => {
+    expect(parseCommand('/hub', acts)).toEqual(go('#/'));
+    expect(parseCommand('/dashboard', acts)).toEqual(go('#/dashboard'));
+    expect(parseCommand('/stats', acts)).toEqual(go('#/dashboard'));
+    expect(parseCommand('/settings', acts)).toEqual(go('#/settings'));
+    expect(parseCommand('／dashboard', acts)).toEqual(go('#/dashboard')); // full-width slash from a Japanese input method
+  });
+  test('mission and briefing take a type, as mission:type or with a space', () => {
+    expect(parseCommand('/mission:conjugation', acts)).toEqual(go('#/mission/conjugation'));
+    expect(parseCommand('/mission noun', acts)).toEqual(go('#/mission/noun'));
+    expect(parseCommand('/briefing:con', acts)).toEqual(go('#/briefing/conjugation'));
+    expect(parseCommand('run conjugation', acts)).toEqual(go('#/mission/conjugation'));
+    expect(parseCommand('  M noun ', acts)).toEqual(go('#/mission/noun'));
+  });
+  test('"go" and "go to" are filler in front of any of them', () => {
+    expect(parseCommand('/go hub', acts)).toEqual(go('#/'));
+    expect(parseCommand('/go to dashboard', acts)).toEqual(go('#/dashboard'));
+    expect(parseCommand('/go to mission:noun', acts)).toEqual(go('#/mission/noun'));
+    expect(parseCommand('/go settings', acts)).toEqual(go('#/settings'));
   });
   test('a bare activity name runs it, matched by id prefix or title', () => {
-    expect(parseCommand('nouns', acts)).toEqual({ kind: 'go', hash: '#/mission/noun' });
-    expect(parseCommand('ます', acts)).toEqual({ kind: 'go', hash: '#/mission/conjugation' });
+    expect(parseCommand('nouns', acts)).toEqual(go('#/mission/noun'));
+    expect(parseCommand('ます', acts)).toEqual(go('#/mission/conjugation'));
   });
-  test('settings, help, and what it cannot read', () => {
-    expect(parseCommand('settings', acts)).toEqual({ kind: 'settings' });
+  test('help, and what it cannot read (a mission with no type included)', () => {
     expect(parseCommand('?', acts)).toEqual({ kind: 'help' });
+    expect(parseCommand('/help', acts)).toEqual({ kind: 'help' });
+    expect(parseCommand('/mission', acts)).toEqual({ kind: 'unknown', text: 'mission' });
     expect(parseCommand('run zzz', acts)).toEqual({ kind: 'unknown', text: 'run zzz' });
     expect(parseCommand('', acts)).toEqual({ kind: 'unknown', text: '' });
+  });
+});
+
+describe('completions', () => {
+  const acts = [{ id: 'conjugation', title: 'ます forms', briefing: true }, { id: 'noun', title: 'Nouns' }];
+  const ins = (t: string) => completions(t, acts).map((c) => c.insert);
+  test('a bare slash lists everything, places first', () => {
+    expect(ins('/')).toEqual(['/hub', '/dashboard', '/settings', '/mission:conjugation', '/mission:noun', '/briefing:conjugation', '/help']);
+  });
+  test('filters by what is typed, prefix matches first', () => {
+    expect(ins('/d')).toEqual(['/dashboard']);
+    expect(ins('/mis')).toEqual(['/mission:conjugation', '/mission:noun']);
+    expect(ins('/mission:n')).toEqual(['/mission:noun']);
+    expect(ins('/set')).toEqual(['/settings']);
+  });
+  test('knows "go" and "go to", and has nothing for text that is not a command', () => {
+    expect(ins('/go to d')).toEqual(['/dashboard']);
+    expect(ins('/go ')).toEqual(ins('/'));
+    expect(ins('／set')).toEqual(['/settings']);
+    expect(ins('/zzz')).toEqual([]);
+    expect(ins('hub')).toEqual([]);
+  });
+  test('every completion parses to the place it names', () => {
+    for (const c of completions('/', acts)) expect(parseCommand(c.insert, acts).kind, c.insert).not.toBe('unknown');
   });
 });
 

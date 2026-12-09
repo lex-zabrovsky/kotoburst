@@ -29,3 +29,9 @@ export const CUES: Record<string, CueSpec> = Object.fromEntries(
 export function cueFor(id: string | undefined): CueSpec | null {
   return (id && CUES[id]) || null;
 }
+
+/** The colour of a card's cue, or null when it has none; the card tints its verb and its instruction with it. */
+export function cueColor(id: string | undefined): string | null {
+  const cue = cueFor(id);
+  return cue ? CUE_COLORS[cue.tone] : null;
+}

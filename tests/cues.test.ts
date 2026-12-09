@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { FORMS } from '../src/activities/conjugation/rules';
-import { CUE_COLORS, CUES, cueFor } from '../src/ui/cues';
+import { CUE_COLORS, CUES, cueColor, cueFor } from '../src/ui/cues';
 
 describe('conjugation cues', () => {
   test('every ending has a cue whose label is the ending label', () => {
@@ -33,5 +33,18 @@ describe('cueFor', () => {
   test('is null for undefined or unknown ids', () => {
     expect(cueFor(undefined)).toBeNull();
     expect(cueFor('nope')).toBeNull();
+  });
+});
+
+describe('cueColor', () => {
+  test('is the colour of the cue tone, so the instruction line and the verb can share it', () => {
+    expect(cueColor('conj.pos')).toBe(CUE_COLORS.affirm);
+    expect(cueColor('conj.past')).toBe(CUE_COLORS.affirm);
+    expect(cueColor('conj.neg')).toBe(CUE_COLORS.negate);
+    expect(cueColor('conj.pneg')).toBe(CUE_COLORS.negate);
+  });
+  test('is null when the card has no cue', () => {
+    expect(cueColor(undefined)).toBeNull();
+    expect(cueColor('nope')).toBeNull();
   });
 });
