@@ -28,6 +28,7 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 - Kaishi 1.5k has no stated licence and takes its sentences, pictures and audio from other sources (`docs/credits.md`). It is used locally only; the generated lexicon and report must not be committed or shared until that is checked.
 - The KANJIDIC2 dump used (`database_version` 2026-341, created 2026-12-07) lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`), which may change meanings, readings and frequency bands.
 - The JMdict dump used is dated 2026-12-06 and lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/pub/Nihongo/JMdict_e.gz`), which may change glosses and priority markers; `core-first-glosses.json` will flag that.
+- B4 (verb group drill order) is an idea that needs a discussion before any design: should the exceptions (godan verbs that look ichidan) come interleaved with the ichidan verbs from the first sessions, or only after a block of them?
 
 ### Review follow-ups (deferred minors from the Opus reviews)
 
@@ -110,6 +111,7 @@ Goal: small aids that adapt what the learner sees to what they already know.
 | B1 | Moved into M1 (about 100 beginner verbs from a curated list). | | |
 | B2 | **N4 verbs** as later stages, with any new rule exceptions surfaced in briefing topics or insights. | M | M1 |
 | B3 | **Question and example coverage for new patterns** (e.g. the honorific verbs), keeping the distinct-verb test green. | S | M1 |
+| B4 | **Verb group drill order. Idea, needs a discussion.** Drill the most frequent ichidan verbs, then the most frequent exceptions (godan verbs that look ichidan: 知る, 帰る, 走る, 入る, 要る, 切る and a few more), and treat every other verb as godan; refine step by step. The first encounter stays the conjugation card (a ます card on 帰る already tests the exception), then furigana auto and fill-in follow as built. Only a rule or curated order on top of `sequence` (pins, `needs`), no new card type. On the owner's Kaishi deck about 147 of 400 verbs end in 〜える/〜いる: about 133 ichidan and 14 exceptions. Open: exceptions interleaved with the ichidan verbs from the start, or after a block of them. Not designed. | M | M1 |
 
 ## Epic C: Kanji activity
 
