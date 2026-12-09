@@ -54,7 +54,7 @@ The learner-facing decision (how nouns unlock) was made with the owner: **freque
 
 ## Tests (each starts failing)
 
-Unit: `nounItems` (noun, `n`+`vs` kept, verb and adjective skipped silently, kana-only and no-gloss reported); `cardsFor` (fields, no `ruby` with kanji present); `validateDeck` kind `reading` (empty valid, missing kanji rejected); `lexiconSource` (noun deck ordered and staged, no pin warnings, empty without nouns); pool (first batch open, next batch at 80% solid); discovery (a correct noun card makes the word a cloze item); homophone cards show different meanings. e2e as F1: with a noun added to the Kaishi sample fixture imported, the card shows the kanji with no furigana, a typed reading is right or wrong, and the fill-in tile unlocks the noun afterwards; with no import the tile is locked with the message.
+Unit: `nounItems` (noun, `n`+`vs` kept, verb and adjective skipped silently, kana-only reported); `cardsFor` (fields, no `ruby` with kanji present); `validateDeck` kind `reading` (empty valid, missing kanji rejected); `lexiconSource` (noun deck ordered and staged, no pin warnings, empty without nouns); pool (first batch open, next batch at 80% solid); discovery (a correct noun card makes the word a cloze item); homophone cards show different meanings. e2e as F1: with `tests/fixtures/nouns-sample.json` imported (a separate fixture: the Kaishi sample is shared by other tests and scripts), the card shows the kanji with no furigana, a typed reading is right or wrong, and the fill-in tile unlocks the noun afterwards; with no import the tile is locked with the message.
 
 ## Known limits (to record as R-F2-*)
 
