@@ -86,6 +86,34 @@ test.describe('Auto', () => {
   });
 });
 
+test.describe('Auto, the other direction', () => {
+  test('a card that becomes known by this answer keeps its furigana until it advances', async ({ page }) => {
+    // Two encounters and two correct in a row: still shown, but the next answer makes the record "known".
+    await openMission(page, { n: 2, ok: 2, streak: 2, box: 2, last: 1 });
+    await expect(rt(page)).toHaveCount(1);
+    const reading = (await rt(page).textContent())!.trim();
+    // Read the prompt the moment the card turns "ok" (and once more shortly after): a slow poll would see the next card instead.
+    const shown = page.evaluate(
+      () =>
+        new Promise<number[]>((res) => {
+          const card = document.querySelector<HTMLElement>('[data-testid="card"]')!;
+          const rts = () => card.querySelectorAll('[data-testid="prompt"] rt').length;
+          const watch = new MutationObserver(() => {
+            if (card.dataset.state !== 'ok') return;
+            watch.disconnect();
+            const first = rts();
+            setTimeout(() => res([first, rts()]), 150); // the card advances after 500 ms or more
+          });
+          watch.observe(card, { attributes: true, childList: true, subtree: true });
+        }),
+    );
+    await page.getByTestId('answer').fill(reading.slice(0, -1) + 'ます');
+    await page.keyboard.press('Enter');
+    expect(await shown).toEqual([1, 1]);
+    await expect(page.getByTestId('card')).toHaveAttribute('data-state', 'idle', { timeout: 4000 });
+  });
+});
+
 test.describe('On and Kanji only', () => {
   test('on shows furigana even for a known card', async ({ page }) => {
     await chooseMode(page, 'Furigana on');

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { session } from '../app/session.svelte';
+  import { boxLabels, compactCount } from '../core/format';
 
   const d = $derived(session.dashboard());
 
@@ -14,7 +15,7 @@
   ]);
   const boxes = $derived([
     { id: 'new', label: 'New', title: undefined, n: d.spread.new },
-    ...['Missed', '10 min', '8 h', '1 day', '3 days', '7 days'].map((label, k) => ({ id: `box-${k}`, label, title: undefined, n: d.spread.boxes[k] ?? 0 })),
+    ...boxLabels().map((label, k) => ({ id: `box-${k}`, label, title: undefined, n: d.spread.boxes[k] ?? 0 })),
   ]);
   const tallest = (rows: { n: number }[]) => Math.max(1, ...rows.map((r) => r.n));
 </script>
@@ -38,10 +39,11 @@
   {#if d.totals.seen > 0}
     {#each [{ id: 'forecast', title: 'Coming due', rows: when }, { id: 'spread', title: 'Review boxes', rows: boxes }] as chart (chart.id)}
       <h3 class="chart-h">{chart.title}</h3>
+      <p class="scope" data-testid={`${chart.id}-scope`}>Cards in your current missions</p>
       <div class="bars" data-testid={chart.id} style:grid-template-columns={`repeat(${chart.rows.length}, minmax(0, 1fr))`}>
         {#each chart.rows as r (r.id)}
           <div class="bar">
-            <b data-testid={`${chart.id}-${r.id}`}>{r.n}</b>
+            <b data-testid={`${chart.id}-${r.id}`} title={r.n >= 1000 ? r.n.toLocaleString() : undefined}>{compactCount(r.n)}</b>
             <div class="col"><i style:height={`${(r.n / tallest(chart.rows)) * 100}%`} class:empty={r.n === 0}></i></div>
             <span title={r.title}>{r.label}</span>
           </div>
@@ -64,7 +66,8 @@
   .tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; }
   .tile b { font-size: 1.3rem; }
   .tile span { color: var(--mut); font-size: .75rem; text-align: center; }
-  .chart-h { margin: 16px 0 6px; font-size: .85rem; color: var(--mut); font-weight: 600; }
+  .chart-h { margin: 16px 0 2px; font-size: .85rem; color: var(--mut); font-weight: 600; }
+  .scope { margin: 0 0 6px; font-size: .7rem; color: var(--mut); }
   .bars { display: grid; gap: 4px; align-items: end; }
   .bar { display: flex; flex-direction: column; align-items: center; height: 96px; min-width: 0; }
   .col { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
