@@ -1,8 +1,6 @@
 <script lang="ts">
   import { session } from '../app/session.svelte';
   import { buildLattice, type LatticeCell } from '../ux/lattice';
-  import { ui } from '../ux/ui.svelte';
-  import Settings from './Settings.svelte';
 
   const CAP = 600;
   let minute = $state(Math.floor(Date.now() / 60_000));
@@ -26,10 +24,8 @@
 <header class="top">
   <h1>state</h1>
   <p class="focus" aria-live="off">{focus ? describe(focus) : 'every item of every deck, one cell each. hover a cell to read its cards.'}</p>
-  <button class="btn ghost" aria-expanded={ui.settings} onclick={() => (ui.settings = !ui.settings)}>Settings</button>
+  <button class="btn ghost" onclick={() => (location.hash = '#/settings')}>Settings</button>
 </header>
-
-{#if ui.settings}<Settings />{/if}
 
 {#if !session.persistent}
   <p class="notice">Progress can't be saved in this browser mode.</p>

@@ -9,10 +9,12 @@
   import { INTERVALS_MIN } from '../core/scheduler';
   import type { CardRecord } from '../core/types';
   import CardMeter from '../ui/CardMeter.svelte';
-  import { CUE_COLORS, cueFor } from '../ui/cues';
+  import { cueColor, cueFor } from '../ui/cues';
   import { advanceDelayMs, meterPercent, shimmerSeconds, stopHoldMs } from '../ui/feedback';
   import { FONTS, pickFont } from '../ui/fonts';
   import { parseCommand } from '../ux/commands';
+  import Palette from '../ux/Palette.svelte';
+  import { Palette as PaletteState } from '../ux/paletteState.svelte';
   import { candidates, entropyBits, type Candidate } from '../ux/trace';
   import { ui } from '../ux/ui.svelte';
 
@@ -61,11 +63,13 @@
   let advancing = false;
   let prevId: string | null = null;
 
+  const targets = $derived(session.activities.map((a) => ({ id: a.id, title: a.title, briefing: (session.lessons[a.id] ?? []).length > 0 })));
+  const palette = new PaletteState(() => input, () => targets);
+  const HELP = '/hub · /dashboard · /settings · /mission:<type> · /briefing:<type>';
   const font = $derived(fontIdx === null ? null : FONTS[fontIdx]!);
   const label = $derived(!result ? 'Check answer' : locked ? 'Look closely' : 'Next card');
   const requires = $derived(deck?.items.find((i) => i.id === result?.card.itemId)?.requires);
   const cue = $derived(cueFor(card?.cue));
-  const cueColor = (id: string | undefined) => { const c = cueFor(id); return c ? CUE_COLORS[c.tone] : null; };
   const rec = $derived(result ? result.record : before);
   const hBits = $derived(entropyBits(dist));
   const sampledAt = $derived(dist.findIndex((c) => c.card.id === card?.id));
@@ -101,19 +105,16 @@
   }
 
   function runCommand(text: string) {
-    const c = parseCommand(text, session.activities.map((a) => ({ id: a.id, title: a.title })));
+    const c = parseCommand(text, targets);
     if (c.kind === 'go') location.hash = c.hash;
-    else if (c.kind === 'settings') {
-      ui.settings = true;
-      location.hash = '#/';
-    } else note = c.kind === 'help' ? 'run <activity> · brief <activity> · hub · settings' : `cannot read “${c.text}”`;
+    else note = c.kind === 'help' ? HELP : `cannot read “${c.text}”. ${HELP}`;
     input = '';
   }
 
   function submit() {
     if (!engine || !card) return;
     if (result) return advance();
-    if (input.trim().startsWith('/')) return runCommand(input);
+    if (/^\s*[/／]/.test(input)) return runCommand(input);
     if (!input.trim()) return;
     note = '';
     const r = engine.answer(input);
@@ -161,6 +162,7 @@
   }
 
   function onKey(e: KeyboardEvent) {
+    if (palette.handle(e, { fill: (s) => (input = s), run: runCommand, clear: () => (input = '') })) return;
     // Enter while an IME is composing confirms the conversion; it must not submit.
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
@@ -202,12 +204,12 @@
       {#if card}
         <div
           class="stage" class:out={anim === 'out'} class:in={anim === 'in'} class:miss={phase === 'no'}
-          data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'}
+          data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'} style:--t={cueColor(card.cue)}
         >
           <CardMeter percent={meterPercent(stats.streak)} hot={stats.streak >= 5} broken={brk} />
           <p class="who">
             <span>{activity.title}</span><span>item {card.itemId}</span>
-            {#if cue}<span class="tag" style:--t={cueColor(card.cue)}>{cue.label}</span>{/if}
+            {#if cue}<span class="tag">{cue.label}</span>{/if}
           </p>
           <div class="big" class:sentence={!!card.gap} data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
             {#if card.gap}
@@ -221,7 +223,7 @@
             {:else}{card.from}{/if}
           </div>
           <div class="sub">{card.sub}</div>
-          <div class="ask" data-testid="ask" style:--t={cueColor(card.cue)}>{card.ask}</div>
+          <div class="ask" data-testid="ask">{card.ask}</div>
         </div>
 
         <div class="fb" data-testid="feedback" aria-live="polite">
@@ -265,12 +267,13 @@
         </div>
 
         <form class="promptline" onsubmit={(e) => { e.preventDefault(); submit(); }}>
+          {#if !card.gap}<Palette {palette} text={input} onpick={runCommand} />{/if}
           <span class="p" aria-hidden="true">›</span>
           {#if !card.gap}
             <input
               bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
               type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
-              placeholder="answer in hiragana  ·  /hub /brief /help"
+              placeholder="answer in hiragana  ·  or / for commands"
             />
           {:else}
             <span class="fnt grow">type in the sentence above</span>
@@ -348,9 +351,10 @@
   .stage[data-state='no'] { border-left-color: var(--b0); }
   .who { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
   .tag { color: var(--t, var(--fg)); }
-  .big { font: 500 3.6rem/1.25 var(--serif); letter-spacing: .04em; color: var(--acc); }
+  /* The verb and the instruction wear one colour (the cue's), so the request is read before the line is. */
+  .big { font: 500 3.6rem/1.25 var(--serif); letter-spacing: .04em; color: var(--t, var(--acc)); }
   .big.sentence { font-size: 1.7rem; line-height: 1.9; letter-spacing: .02em; }
-  rt { font: 500 .34em var(--jp); color: var(--mut); letter-spacing: .08em; }
+  rt { font: 500 .34em var(--jp); color: var(--t, var(--mut)); opacity: .85; letter-spacing: .08em; }
   .stage > .sub { margin-top: 2px; }
   .ask { margin-top: 12px; color: var(--t, var(--fg)); font-weight: 600; }
   .ask::before { content: '▸ '; opacity: .7; }

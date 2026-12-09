@@ -2,7 +2,9 @@
   import { parseRoute } from './app/router';
   import { session } from './app/session.svelte';
   import Briefing from './briefing/Briefing.svelte';
+  import Dashboard from './hub/Dashboard.svelte';
   import Hub from './hub/Hub.svelte';
+  import SettingsPage from './hub/SettingsPage.svelte';
   import Mission from './mission/Mission.svelte';
   import CommandBar from './ux/CommandBar.svelte';
   import Rail from './ux/Rail.svelte';
@@ -40,6 +42,10 @@
       {/if}
     {:else if route.name === 'hub'}
       <Hub />
+    {:else if route.name === 'dashboard'}
+      <Dashboard />
+    {:else if route.name === 'settings'}
+      <SettingsPage />
     {:else if route.name === 'briefing'}
       <Briefing activityId={route.activityId} />
     {:else}

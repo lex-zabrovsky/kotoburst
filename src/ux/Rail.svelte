@@ -16,22 +16,26 @@
   const items = $derived(Object.values(session.decks).reduce((n, k) => n + k.items.length, 0));
   const live = $derived(session.activities.reduce((n, a) => n + session.status(a).poolCards, 0));
   const fc = $derived(d ? [d.forecast.now, d.forecast.today, ...d.forecast.days, d.forecast.later] : []);
-  const where = $derived(route.name === 'hub' ? 'state' : `${route.name}/${route.activityId}`);
+  const where = $derived('activityId' in route ? `${route.name}/${route.activityId}` : route.name === 'hub' ? 'state' : route.name);
+  const PLACES = [['hub', '#/', '/hub'], ['dashboard', '#/dashboard', '/dashboard'], ['settings', '#/settings', '/settings']] as const;
 </script>
 
 <aside class="rail" aria-label="Learner state">
   <a class="mark" href="#/" aria-label="kotoburst, state view"><b>kotoburst</b><span>learner model</span></a>
   <div class="at"><span class="k">at</span> {where}</div>
+  <nav class="places" aria-label="Places">
+    {#each PLACES as [name, href, cmd] (name)}<a {href} class:here={route.name === name} title={cmd}>{name}</a>{/each}
+  </nav>
   <div class="at"><span class="k">t</span> {now.toLocaleTimeString([], { hour12: false })}</div>
 
   {#if d}
     <dl>
       <dt>items</dt><dd>{compactCount(items)}</dd>
       <dt>cards live</dt><dd>{compactCount(live)}</dd>
-      <dt>seen</dt><dd data-testid="stat-seen">{d.totals.seen}</dd>
-      <dt>solid</dt><dd data-testid="stat-solid">{d.totals.solid}</dd>
-      <dt>correct</dt><dd data-testid="stat-accuracy">{d.totals.percentCorrect === null ? '–' : `${d.totals.percentCorrect}%`}</dd>
-      <dt>due</dt><dd data-testid="stat-due" class:hot={d.totals.due > 0}>{d.totals.due}</dd>
+      <dt>seen</dt><dd>{d.totals.seen}</dd>
+      <dt>solid</dt><dd>{d.totals.solid}</dd>
+      <dt>correct</dt><dd>{d.totals.percentCorrect === null ? '–' : `${d.totals.percentCorrect}%`}</dd>
+      <dt>due</dt><dd class:hot={d.totals.due > 0}>{d.totals.due}</dd>
     </dl>
     <div class="fc" aria-label="Cards coming due">
       <div class="k">due over time</div>
@@ -45,7 +49,7 @@
     </div>
   {/if}
   <div class="grow"></div>
-  <p class="foot">spike · ai-native<br />every figure here is read from your progress file</p>
+  <p class="foot">press / for commands<br />every figure here is read from your progress file</p>
 </aside>
 
 <style>
@@ -54,6 +58,12 @@
   .mark b { font-size: 15px; letter-spacing: .01em; }
   .mark span { color: var(--dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
   .at { color: var(--mut); }
+  .places { display: flex; flex-direction: column; gap: 0; }
+  .places a { color: var(--mut); padding: 0 0 0 12px; position: relative; }
+  .places a::before { content: '/'; position: absolute; left: 0; color: var(--faint); }
+  .places a:hover { color: var(--acc); }
+  .places a.here { color: var(--acc); }
+  .places a.here::before { color: var(--acc); }
   .k { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; display: inline-block; min-width: 2.5ch; margin-right: 6px; }
   dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; margin: 0; }
   dt { color: var(--mut); }
@@ -71,5 +81,6 @@
     dl :global(dt), dl :global(dd) { display: inline; }
     dt::after { content: ' '; }
     .fc, .key, .foot, .grow { display: none; }
+    .places { flex-direction: row; gap: 12px; }
   }
 </style>

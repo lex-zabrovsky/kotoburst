@@ -17,6 +17,8 @@
     { id: 'new', label: 'New', title: undefined, n: d.spread.new },
     ...boxLabels().map((label, k) => ({ id: `box-${k}`, label, title: undefined, n: d.spread.boxes[k] ?? 0 })),
   ]);
+  /** Review-box bars wear the box colour used everywhere else; the forecast is one colour. */
+  const barColour = (chart: string, id: string) => (chart === 'forecast' ? 'var(--b4)' : id === 'new' ? 'var(--faint)' : `var(--b${id.slice(4)})`);
   const tallest = (rows: { n: number }[]) => Math.max(1, ...rows.map((r) => r.n));
 </script>
 
@@ -44,7 +46,7 @@
         {#each chart.rows as r (r.id)}
           <div class="bar">
             <b data-testid={`${chart.id}-${r.id}`} title={r.n >= 1000 ? r.n.toLocaleString() : undefined}>{compactCount(r.n)}</b>
-            <div class="col"><i style:height={`${(r.n / tallest(chart.rows)) * 100}%`} class:empty={r.n === 0}></i></div>
+            <div class="col"><i style:height={`${(r.n / tallest(chart.rows)) * 100}%`} style:--c={barColour(chart.id, r.id)} class:empty={r.n === 0}></i></div>
             <span title={r.title}>{r.label}</span>
           </div>
         {/each}
@@ -62,18 +64,19 @@
 
 <style>
   h2 { margin-top: 0; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; }
-  .tile b { font-size: 1.3rem; }
-  .tile span { color: var(--mut); font-size: .75rem; text-align: center; }
-  .chart-h { margin: 16px 0 2px; font-size: .85rem; color: var(--mut); font-weight: 600; }
-  .scope { margin: 0 0 6px; font-size: .7rem; color: var(--mut); }
-  .bars { display: grid; gap: 4px; align-items: end; }
-  .bar { display: flex; flex-direction: column; align-items: center; height: 96px; min-width: 0; }
-  .col { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-  .bar b { font-size: .8rem; }
-  .bar i { display: block; width: 70%; background: var(--acc); border-radius: 3px 3px 0 0; min-height: 0; }
-  .bar i.empty { height: 2px !important; background: var(--line); }
-  .bar span { margin-top: 4px; color: var(--mut); font-size: .62rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
-  .row-line { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 3px; }
+  .tile { display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); }
+  .tile b { font: 400 30px/1.15 var(--mono); color: var(--acc); }
+  .tile span { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .chart-h { margin: 22px 0 2px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); font-weight: 400; }
+  .scope { margin: 0 0 8px; font-size: 11px; color: var(--faint); }
+  .bars { display: grid; gap: 3px; align-items: end; }
+  .bar { display: flex; flex-direction: column; align-items: center; height: 120px; min-width: 0; }
+  .col { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--faint); }
+  .bar b { font-size: 12px; font-weight: 400; color: var(--mut); }
+  .bar i { display: block; width: 100%; background: var(--c); min-height: 0; }
+  .bar i.empty { height: 1px !important; background: var(--line); }
+  .bar span { margin-top: 4px; color: var(--dim); font-size: 10.5px; text-align: center; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .row-line { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); }
+  .row-line .fnt { text-align: right; }
 </style>
