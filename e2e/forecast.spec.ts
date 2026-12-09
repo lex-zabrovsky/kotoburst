@@ -52,6 +52,9 @@ test('the stats show when cards fall due and how they spread over the review box
   for (const k of [1, 2, 3, 4, 5]) await expect(count(page, `forecast-day-${k}`)).toHaveText('0');
   await expect(count(page, 'forecast-day-6')).toHaveText('1');
   await expect(page.getByTestId('forecast')).toContainText('Tmrw');
+  // The tiles count every record; the bars only the current pool, and the page says so.
+  await expect(page.getByTestId('forecast-scope')).toHaveText('Cards in your current missions');
+  await expect(page.getByTestId('spread-scope')).toHaveText('Cards in your current missions');
 
   await expect(count(page, 'spread-box-2')).toHaveText('2');
   await expect(count(page, 'spread-box-3')).toHaveText('1');

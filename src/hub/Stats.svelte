@@ -38,6 +38,7 @@
   {#if d.totals.seen > 0}
     {#each [{ id: 'forecast', title: 'Coming due', rows: when }, { id: 'spread', title: 'Review boxes', rows: boxes }] as chart (chart.id)}
       <h3 class="chart-h">{chart.title}</h3>
+      <p class="scope" data-testid={`${chart.id}-scope`}>Cards in your current missions</p>
       <div class="bars" data-testid={chart.id} style:grid-template-columns={`repeat(${chart.rows.length}, minmax(0, 1fr))`}>
         {#each chart.rows as r (r.id)}
           <div class="bar">
@@ -64,7 +65,8 @@
   .tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; }
   .tile b { font-size: 1.3rem; }
   .tile span { color: var(--mut); font-size: .75rem; text-align: center; }
-  .chart-h { margin: 16px 0 6px; font-size: .85rem; color: var(--mut); font-weight: 600; }
+  .chart-h { margin: 16px 0 2px; font-size: .85rem; color: var(--mut); font-weight: 600; }
+  .scope { margin: 0 0 6px; font-size: .7rem; color: var(--mut); }
   .bars { display: grid; gap: 4px; align-items: end; }
   .bar { display: flex; flex-direction: column; align-items: center; height: 96px; min-width: 0; }
   .col { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
