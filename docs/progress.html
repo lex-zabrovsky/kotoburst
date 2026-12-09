@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-09",
-  "mainAt": "G1",
+  "mainAt": "D3",
   "next": "F2",
   "pushed": "Nothing has been pushed or deployed; origin (GitHub) is set up and main is ahead of it.",
   "suite": [
-    { "label": "unit tests", "value": "754" },
+    { "label": "unit tests", "value": "766" },
     { "label": "script tests", "value": "172" },
-    { "label": "e2e tests", "value": "73" },
+    { "label": "e2e tests", "value": "75" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-09, on the G1 branch, before the merge.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-09, on the D3 branch, before the merge.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -92,7 +92,7 @@
       "tickets": [
         { "id": "D1", "title": "Answer history", "size": "M", "needs": [], "blurb": "A compact per-day log in progress; v1 and v2 import keep working." },
         { "id": "D2", "title": "Real dashboard", "size": "M", "needs": ["D1"], "blurb": "Streaks, accuracy over time, per-activity detail, honest empty states." },
-        { "id": "D3", "title": "Due forecast", "size": "S", "needs": [], "blurb": "Cards due today and tomorrow, shown in the hub." }
+        { "id": "D3", "title": "Due forecast", "size": "S", "needs": [], "done": true, "blurb": "Stats in the hub show when answered cards fall due over the next week and how the pool spreads over the review boxes." }
       ]
     },
     {
@@ -122,6 +122,8 @@
     { "area": "I3", "what": "import UI", "count": 8 },
     { "area": "I4", "what": "imported verb topics", "count": 4 },
     { "area": "F1", "what": "fill-in sentences", "count": 12 },
+    { "area": "G1", "what": "dynamic furigana", "count": 2 },
+    { "area": "D3", "what": "due forecast", "count": 2 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -149,7 +151,8 @@
     { "date": "2026-12-08", "ids": "I3", "title": "Import UI", "text": "A Content section in hub settings previews, adds, lists and removes imported lexicons and their media; a change applies on reload. A banner warns when this tab can no longer save, and the startup error screen can remove imported content. Imported verbs enter missions with I4." },
     { "date": "2026-12-08", "ids": "I4", "title": "Imported verb topics", "text": "An imported verb with a group and no stated topic unlocks through the bundled topic of its group; on the real Kaishi deck 315 new verbs join the 100 core ones." },
     { "date": "2026-12-08", "ids": "F1", "title": "Fill-in sentences", "text": "A second activity: an example sentence with the word cut out, an inline field showing its meaning, the learner types the kana. Words unlock once answered correctly in another activity; the reveal shows the full sentence, translation and audio. On the real Kaishi deck 1,464 of 1,478 words get a card." },
-    { "date": "2026-12-09", "ids": "G1", "title": "Dynamic furigana", "text": "Display gets Furigana auto, now the default: a card shows furigana until it was answered three times with the last answer right, and again after a wrong one. Counted per card across sessions from the card record; no change to the progress file." }
+    { "date": "2026-12-09", "ids": "G1", "title": "Dynamic furigana", "text": "Display gets Furigana auto, now the default: a card shows furigana until it was answered three times with the last answer right, and again after a wrong one. Counted per card across sessions from the card record; no change to the progress file." },
+    { "date": "2026-12-09", "ids": "D3", "title": "Due forecast", "text": "Your stats in the hub show when the answered cards fall due (now, today, each of the next seven days) and how the pool spreads over the review boxes. Counts from the card records; no retention estimate yet." }
   ]
 }
 </script>
