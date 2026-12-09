@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["svelte", "vite/client", "node"]
   },
-  "include": ["src/**/*", "tests/**/*", "e2e/**/*", "*.ts"]
+  "include": ["src/**/*", "tests/**/*", "e2e/**/*", "pwa/**/*", "e2e-preview/**/*", "*.ts"]
 }
