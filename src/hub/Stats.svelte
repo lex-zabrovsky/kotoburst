@@ -2,6 +2,21 @@
   import { session } from '../app/session.svelte';
 
   const d = $derived(session.dashboard());
+
+  const weekday = (daysAhead: number) =>
+    new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + daysAhead).toLocaleDateString(undefined, { weekday: 'short' });
+
+  const when = $derived([
+    { id: 'now', label: 'Now', n: d.forecast.now },
+    { id: 'today', label: 'Today', n: d.forecast.today },
+    ...d.forecast.days.map((n, k) => ({ id: `day-${k}`, label: k === 0 ? 'Tomorrow' : weekday(k + 1), n })),
+    ...(d.forecast.later > 0 ? [{ id: 'later', label: 'Later', n: d.forecast.later }] : []),
+  ]);
+  const boxes = $derived([
+    { id: 'new', label: 'New', n: d.spread.new },
+    ...['Missed', '10 min', '8 h', '1 day', '3 days', '7 days'].map((label, k) => ({ id: `box-${k}`, label, n: d.spread.boxes[k] ?? 0 })),
+  ]);
+  const tallest = (rows: { n: number }[]) => Math.max(1, ...rows.map((r) => r.n));
 </script>
 
 <section class="panel" data-testid="stats" aria-label="Your stats">
@@ -20,6 +35,21 @@
     <p class="fnt" data-testid="stats-empty">Nothing answered yet. Your stats appear after your first mission.</p>
   {/if}
 
+  {#if d.totals.seen > 0}
+    {#each [{ id: 'forecast', title: 'Coming due', rows: when }, { id: 'spread', title: 'Review boxes', rows: boxes }] as chart (chart.id)}
+      <h3 class="chart-h">{chart.title}</h3>
+      <div class="bars" data-testid={chart.id} style:grid-template-columns={`repeat(${chart.rows.length}, minmax(0, 1fr))`}>
+        {#each chart.rows as r (r.id)}
+          <div class="bar">
+            <b data-testid={`${chart.id}-${r.id}`}>{r.n}</b>
+            <i style:height={`${(r.n / tallest(chart.rows)) * 100}%`} class:empty={r.n === 0}></i>
+            <span>{r.label}</span>
+          </div>
+        {/each}
+      </div>
+    {/each}
+  {/if}
+
   {#each d.rows as r (r.id)}
     <div class="row-line" data-testid={`stats-row-${r.id}`}>
       <span>{r.title}</span>
@@ -34,5 +64,12 @@
   .tile { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; }
   .tile b { font-size: 1.3rem; }
   .tile span { color: var(--mut); font-size: .75rem; text-align: center; }
+  .chart-h { margin: 16px 0 6px; font-size: .85rem; color: var(--mut); font-weight: 600; }
+  .bars { display: grid; gap: 4px; align-items: end; }
+  .bar { display: flex; flex-direction: column; align-items: center; height: 84px; min-width: 0; }
+  .bar b { font-size: .8rem; }
+  .bar i { display: block; width: 70%; margin-top: auto; background: var(--acc); border-radius: 3px 3px 0 0; min-height: 0; }
+  .bar i.empty { height: 2px !important; background: var(--line); }
+  .bar span { margin-top: 4px; color: var(--mut); font-size: .62rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
   .row-line { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
 </style>
