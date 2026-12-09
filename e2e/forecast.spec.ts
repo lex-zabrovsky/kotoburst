@@ -10,14 +10,8 @@ const NOW_MIN = NOW_MS / 60_000;
 const HOUR = 60;
 const rec = (box: CardRecord['box'], last: number): CardRecord => ({ n: 3, ok: 2, streak: 1, box, last });
 
-/** Seed progress (ru-verbs read) and open the hub; with three endings on, the pool holds 2 verbs x 3 forms = 6 cards. */
-async function openHub(page: Page, cards: Record<string, CardRecord>) {
-  await page.clock.setFixedTime(new Date(NOW_MS));
-  await page.addInitScript(() => {
-    localStorage.setItem('kotoburst-settings', JSON.stringify({ furigana: 'on', forms: { pos: true, neg: true, past: true } }));
-  });
-  await page.goto('/');
-  const text = serializeProgress({ cards, lessons: ['conjugation:ru-verbs'], depth: {} }, 3);
+/** Put a progress file into IndexedDB (the app must have been opened once, so the database exists). */
+async function seed(page: Page, text: string) {
   await page.evaluate(
     (t) =>
       new Promise<void>((res, rej) => {
@@ -34,6 +28,16 @@ async function openHub(page: Page, cards: Record<string, CardRecord>) {
       }),
     text,
   );
+}
+
+/** Seed progress (ru-verbs read) and open the hub; with three endings on, the pool holds 2 verbs x 3 forms = 6 cards. */
+async function openHub(page: Page, cards: Record<string, CardRecord>) {
+  await page.clock.setFixedTime(new Date(NOW_MS));
+  await page.addInitScript(() => {
+    localStorage.setItem('kotoburst-settings', JSON.stringify({ furigana: 'on', forms: { pos: true, neg: true, past: true } }));
+  });
+  await page.goto('/');
+  await seed(page, serializeProgress({ cards, lessons: ['conjugation:ru-verbs'], depth: {} }, 3));
   await page.reload();
 }
 
@@ -62,6 +66,39 @@ test('the stats show when cards fall due and how they spread over the review box
   await expect(count(page, 'spread-box-5')).toHaveText('1');
   await expect(count(page, 'spread-new')).toHaveText('2'); // six pool cards, four answered
 
+  const overflow = await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('a count over a thousand is shortened and stays inside its own column', async ({ page }) => {
+  const WORDS = 1100;
+  const ids = Array.from({ length: WORDS }, (_, k) => `jm${9_000_000 + k}`);
+  const lexicon = {
+    format: 'kotoburst-lexicon',
+    version: 1,
+    source: { id: 'bigdeck', title: 'Big deck', revision: 1, credits: [{ id: 'big', name: 'Big deck', licence: 'test', attribution: 'Made for a test.' }] },
+    words: ids.map((id) => ({ id, reading: 'たべる', written: '食べる', glosses: ['to eat'], tags: [{ t: 'pos:v1', src: 'big' }] })),
+  };
+  await page.clock.setFixedTime(new Date(NOW_MS));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByTestId('content-lexicon-input').setInputFiles({ name: 'big.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lexicon)) });
+  await page.getByTestId('content-add').click();
+  await expect(page.getByTestId('content-reload')).toBeVisible();
+
+  // Every word answered once, in box 1 (10 minutes), an hour ago: all of them are due now.
+  const cards = Object.fromEntries(ids.map((id) => [`conjugation:${id}.pos.f`, rec(1, NOW_MIN - HOUR)]));
+  await seed(page, serializeProgress({ cards, lessons: ['conjugation:ru-verbs'], depth: { 'conjugation-lexicon': 10 * WORDS } }, 3));
+  await page.goto('/');
+  await page.reload();
+
+  await expect(count(page, 'forecast-now')).toHaveText('1.1k');
+  await expect(count(page, 'forecast-now')).toHaveAttribute('title', '1,100');
+  await expect(count(page, 'spread-box-1')).toHaveText('1.1k');
+  const spill = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="forecast"] b, [data-testid="spread"] b')].filter((b) => b.scrollWidth > b.clientWidth).length,
+  );
+  expect(spill).toBe(0);
   const overflow = await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { session } from '../app/session.svelte';
-  import { boxLabels } from '../core/format';
+  import { boxLabels, compactCount } from '../core/format';
 
   const d = $derived(session.dashboard());
 
@@ -43,7 +43,7 @@
       <div class="bars" data-testid={chart.id} style:grid-template-columns={`repeat(${chart.rows.length}, minmax(0, 1fr))`}>
         {#each chart.rows as r (r.id)}
           <div class="bar">
-            <b data-testid={`${chart.id}-${r.id}`}>{r.n}</b>
+            <b data-testid={`${chart.id}-${r.id}`} title={r.n >= 1000 ? r.n.toLocaleString() : undefined}>{compactCount(r.n)}</b>
             <div class="col"><i style:height={`${(r.n / tallest(chart.rows)) * 100}%`} class:empty={r.n === 0}></i></div>
             <span title={r.title}>{r.label}</span>
           </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxLabels, formatInterval } from '../src/core/format';
+import { boxLabels, compactCount, formatInterval } from '../src/core/format';
 import { INTERVALS_MIN } from '../src/core/scheduler';
 
 describe('formatInterval', () => {
@@ -14,6 +14,29 @@ describe('formatInterval', () => {
     expect(formatInterval(90)).toBe('90 min');
     expect(formatInterval(60)).toBe('1 h');
     expect(formatInterval(2160)).toBe('36 h');
+  });
+});
+
+describe('compactCount', () => {
+  it('leaves counts under a thousand alone', () => {
+    expect(compactCount(0)).toBe('0');
+    expect(compactCount(7)).toBe('7');
+    expect(compactCount(999)).toBe('999');
+  });
+  it('shortens thousands to one decimal, never rounding up past the true count', () => {
+    expect(compactCount(1000)).toBe('1k');
+    expect(compactCount(1234)).toBe('1.2k');
+    expect(compactCount(1999)).toBe('1.9k');
+    expect(compactCount(9999)).toBe('9.9k');
+  });
+  it('drops the decimal from ten thousand up', () => {
+    expect(compactCount(10_000)).toBe('10k');
+    expect(compactCount(12_345)).toBe('12k');
+    expect(compactCount(999_999)).toBe('999k');
+  });
+  it('goes to millions', () => {
+    expect(compactCount(1_000_000)).toBe('1M');
+    expect(compactCount(2_500_000)).toBe('2.5M');
   });
 });
 

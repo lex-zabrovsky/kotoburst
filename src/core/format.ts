@@ -10,6 +10,14 @@ export function formatInterval(min: number): string {
   return `${min} min`;
 }
 
+/** A count short enough for a narrow column: 999 stays, 1234 -> '1.2k', 12345 -> '12k', 2500000 -> '2.5M'. Truncates, never rounds up. */
+export function compactCount(n: number): string {
+  if (n < 1000) return String(n);
+  const [unit, size] = n < 1_000_000 ? (['k', 1000] as const) : (['M', 1_000_000] as const);
+  const tenths = Math.floor(n / (size / 10)) / 10;
+  return `${n < 10 * size ? tenths : Math.floor(tenths)}${unit}`;
+}
+
 /** Labels of the review boxes, taken from the scheduler so they cannot drift from it. Box 0 holds missed cards. */
 export function boxLabels(): string[] {
   return INTERVALS_MIN.map((m, box) => (box === 0 ? 'Missed' : formatInterval(m)));
