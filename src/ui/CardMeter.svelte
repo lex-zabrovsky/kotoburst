@@ -7,7 +7,7 @@
    */
   let { percent, hot, broken }: { percent: number; hot: boolean; broken: boolean } = $props();
 
-  const RADIUS = 14;
+  const RADIUS = 0;
   let w = $state(0);
   let h = $state(0);
 
@@ -34,16 +34,16 @@
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <defs>
         <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="0" y1={h} x2="0" y2="0">
-          <stop offset="0" stop-color="#ff8e7e" />
-          <stop offset=".35" stop-color="#ffd166" />
-          <stop offset=".65" stop-color="#5fd49a" />
-          <stop offset="1" stop-color="#6cc4ff" />
+          <stop offset="0" style="stop-color: var(--b0)" />
+          <stop offset=".35" style="stop-color: var(--b1)" />
+          <stop offset=".65" style="stop-color: var(--b3)" />
+          <stop offset="1" style="stop-color: var(--b5)" />
         </linearGradient>
       </defs>
       {#each [['right', right], ['left', left]] as [half, d] (half)}
         <path
           data-half={half} {d} pathLength="50" fill="none"
-          stroke={broken ? '#ff4a4a' : `url(#${gid})`} stroke-width="3" stroke-linecap="butt"
+          stroke={broken ? '#ff4a4a' : `url(#${gid})`} stroke-width="2" stroke-linecap="butt"
           stroke-dasharray={dash} opacity={shown === 0 ? 0 : 1}
         />
       {/each}
@@ -55,13 +55,13 @@
   .meter { position: absolute; inset: 0; pointer-events: none; }
   svg { display: block; overflow: visible; }
   .meter.broken path { transition: none; }
-  .meter.hot path { filter: drop-shadow(0 0 6px #ff8e7e); }
+  .meter.hot path { filter: none; }
 
   @media (prefers-reduced-motion: no-preference) {
     path { transition: stroke-dasharray .35s ease-out, opacity .2s; }
     .meter.hot path { animation: glow 1.4s ease-in-out infinite; }
     @keyframes glow {
-      50% { filter: drop-shadow(0 0 12px #ffd166); }
+      50% { filter: none; }
     }
   }
 </style>
