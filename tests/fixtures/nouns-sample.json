@@ -184,6 +184,68 @@
     "origin": "nounsample:8",
     "rank": 8
    }
+  },
+  {
+   "id": "jm9100010",
+   "reading": "てれび",
+   "written": "テレビ",
+   "glosses": [
+    "television"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:9",
+    "rank": 9
+   }
+  },
+  {
+   "id": "jm9100011",
+   "reading": "はなし",
+   "written": "話",
+   "glosses": [
+    "talk"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:v5s",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:10",
+    "rank": 10
+   }
+  },
+  {
+   "id": "jm9100012",
+   "reading": "あつさ",
+   "written": "暑さ",
+   "glosses": [
+    "heat"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:adj-i",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:11",
+    "rank": 11
+   }
   }
  ],
  "sentences": [

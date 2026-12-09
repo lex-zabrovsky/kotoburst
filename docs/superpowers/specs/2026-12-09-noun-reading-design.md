@@ -30,13 +30,13 @@ recently, lately          the meaning, as the hint that tells homophones apart (
 
 A word is a noun item when its `pos:` tags include exactly `n` and it is not claimed by another activity: not a conjugatable verb (`groupFromPos` finds a group) and not an i- or na-adjective (`adj-i`, `adj-na`; F3). Words tagged `n` and `vs` (noun+する) are nouns here: the reading task is the same. `adj-no`, `pn`, `adv`, `n-suf` and the like do not count on their own. A word that is not a noun is silent (it was never a candidate); a noun that cannot be asked is reported:
 
-- written form missing or equal to the reading (kana-only: nothing to ask): "written form is the reading". 21 on Kaishi. (A word with no gloss cannot occur: the lexicon format requires one.)
+- written form missing or with no kanji in it (kana-only or katakana-only: nothing to read): "no kanji in the written form". 21 on Kaishi. (A word with no gloss cannot occur: the lexicon format requires one.)
 
 On Kaishi (measured with the built activity on the real deck, 2026-12-09): 622 noun items and 21 kana-only nouns left out; 63 stages of ten; 12 homophone groups. (An earlier hand count of 506 missed words that also carry `vt` or `vi` tags; the rule includes them.)
 
 ## Approaches
 
-The learner-facing decision (how nouns unlock) was made with the owner: **frequency-ordered drip**, not all at once (about 485 cards in a first session overwhelms, and unsolid words pile up). The build has one real fork:
+The learner-facing decision (how nouns unlock) was made with the owner: **frequency-ordered drip**, not all at once (several hundred cards in a first session overwhelms, and unsolid words pile up). The build has one real fork:
 
 1. **Generalise the optional-activity path (chosen).** `optional` keeps meaning "may be empty"; the deck kind becomes a per-activity choice (`conjugation`, `cloze`, `reading`), and an optional activity that is not a sentence deck is ordered and staged by `sequence` like conjugation. Small, uses the machinery as is.
 2. **Make `noun` a normal (non-optional) activity.** Rejected: the bundled `core` has no nouns, so an empty deck would set `session.error` and stop the app.
@@ -44,7 +44,7 @@ The learner-facing decision (how nouns unlock) was made with the owner: **freque
 
 ## Design
 
-- **`src/activities/noun/lexicon.ts`**: `nounItems(index, sections)` built on `select` with steps `pos` (noun test above), `written` (kana-only rule); items have `id`, `reading`, `kanji`, `meaning` (first two glosses, as conjugation) and no `group`, no `requires`, no `sentence`.
+- **`src/activities/noun/lexicon.ts`**: `nounItems(index, sections)` built on `select` with steps `pos` (noun test above), `written` (a kanji is required); items have `id`, `reading`, `kanji`, `meaning` (first two glosses, as conjugation) and no `group`, no `requires`, no `sentence`.
 - **`src/activities/noun/index.ts`**: `nounActivity` (`id: 'noun'`, `deckId: 'noun-lexicon'`, `optional: true`, no `pool`, no `cue`). `why` shows `written · reading`. `setupSummary` is "Kanji → kana". `lockedText`: with an empty deck, "Import a lexicon with nouns (Settings, Content) to use this."
 - **`core/content.ts`**: `validateDeck` kind `'reading'`: an item needs `reading`, `meaning` and a non-empty `kanji`; no `group`, `requires` or `sentence`; an empty deck is valid (as cloze).
 - **`core/lexicon-source.ts`**: the optional branch picks the deck kind per activity and, for a non-sentence kind, runs `sequence` for order and stages. The owner's pins are not passed to the noun deck: they name verbs and would produce a "pinned word is not in the deck" warning for each.

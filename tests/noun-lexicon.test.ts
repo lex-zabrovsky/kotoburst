@@ -18,8 +18,22 @@ describe('nounItems on the nouns sample', () => {
     expect(items[0]).toEqual({ id: 'jm9100001', reading: 'さいきん', kanji: '最近', meaning: 'recently, lately' });
   });
 
-  test('a kana-only noun is left out with a reason; verbs, adjectives and pronouns are silent', () => {
-    expect(leftOut).toEqual([{ id: 'jm9100005', reason: 'written form is the reading' }]);
+  test('a noun whose written form has no kanji is left out with a reason; verbs, adjectives and pronouns are silent', () => {
+    expect(leftOut).toEqual([
+      { id: 'jm9100005', reason: 'no kanji in the written form' },
+      { id: 'jm9100010', reason: 'no kanji in the written form' },
+    ]);
+  });
+
+  test('a word tagged as a noun and also as a verb or an i-adjective belongs to the other activity and is never a noun card', () => {
+    expect(items.map((i) => i.id)).not.toContain('jm9100011');
+    expect(items.map((i) => i.id)).not.toContain('jm9100012');
+    expect(leftOut.map((l) => l.id)).not.toContain('jm9100011');
+    expect(leftOut.map((l) => l.id)).not.toContain('jm9100012');
+  });
+
+  test('a written form in katakana, or in another script than the reading, is not asked: there is no kanji to read', () => {
+    expect(items.map((i) => i.id)).not.toContain('jm9100010');
   });
 
   test('two homophones are two items that differ in meaning', () => {

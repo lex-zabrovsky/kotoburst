@@ -13,14 +13,14 @@ const noun: Step<true> = (id, index) => {
   return pos.includes('n') && !claimed ? { value: true } : { reason: NOT_NOUN };
 };
 
-/** The written form, which must differ from the reading: a kana-only noun has nothing to ask. */
+/** The written form, which must contain a kanji: a word spelled in kana alone has nothing to read. */
 const written: Step<string> = (id, index) => {
   const w = index.value(id, 'written');
-  return typeof w === 'string' && w !== index.value(id, 'reading') ? { value: w } : { reason: 'written form is the reading' };
+  return typeof w === 'string' && /\p{Script=Han}/u.test(w) ? { value: w } : { reason: 'no kanji in the written form' };
 };
 
 /**
- * Noun items: one per noun whose written form differs from its reading. A word that is not a noun was never a
+ * Noun items: one per noun whose written form has a kanji. A word that is not a noun was never a
  * candidate and is not reported; a noun that cannot be asked is. `sections` is unused: nouns have no lessons.
  */
 export function nounItems(index: LexiconIndex, _sections: readonly string[]): { items: Item[]; leftOut: LeftOut[] } {
