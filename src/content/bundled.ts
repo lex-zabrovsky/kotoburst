@@ -12,6 +12,8 @@ const BUNDLED: Record<string, { deck: unknown; lessons: unknown; insights?: unkn
   conjugation: { deck: conjugationDeck, lessons: conjugationLessons, insights: conjugationInsights },
 };
 
+const LEXICON_ONLY = ['cloze', 'noun'];
+
 function entry(activityId: string) {
   const e = BUNDLED[activityId];
   if (!e) throw new Error(`no bundled content for activity "${activityId}"`);
@@ -21,14 +23,15 @@ function entry(activityId: string) {
 export const bundledSource: ContentSource = {
   id: 'core',
   deck: async (activityId) => {
-    // Fill-in sentences has no bundled deck (the bundled lexicon has no sentences): an empty one.
+    // Fill-in sentences and nouns have no bundled deck (the bundled lexicon has neither): an empty one.
     if (activityId === 'cloze') return validateDeck({ id: 'cloze-lexicon', stages: [], items: [] }, undefined, { kind: 'cloze' });
+    if (activityId === 'noun') return validateDeck({ id: 'noun-lexicon', stages: [], items: [] }, undefined, { kind: 'reading' });
     const e = entry(activityId);
     return validateDeck(e.deck, validateLessons(e.lessons).map((s) => s.id));
   },
-  // Fill-in sentences has no lessons or insights; its deck is built from the lexicon, never bundled.
-  lessons: async (activityId) => (activityId === 'cloze' ? [] : validateLessons(entry(activityId).lessons)),
-  insights: async (activityId) => (activityId === 'cloze' ? [] : validateInsights(entry(activityId).insights ?? [])),
+  // Fill-in sentences and nouns have no lessons or insights; their decks are built from the lexicon, never bundled.
+  lessons: async (activityId) => (LEXICON_ONLY.includes(activityId) ? [] : validateLessons(entry(activityId).lessons)),
+  insights: async (activityId) => (LEXICON_ONLY.includes(activityId) ? [] : validateInsights(entry(activityId).insights ?? [])),
 };
 
 /** The bundled `core` lexicon (100 JMdict verbs), validated against the bundled lesson section ids. */

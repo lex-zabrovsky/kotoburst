@@ -34,7 +34,7 @@ export async function buildAppSource(
     bundled: bundledSource,
     lexicons: [core, ...loaded, ...(o.lexicons ?? [])],
     builders: { conjugation: conjugationItems, cloze: clozeItems },
-    optional: ['cloze'],
+    optional: { cloze: 'sentence' },
     skipped,
     order: o.order ?? bundledOrder(),
   });

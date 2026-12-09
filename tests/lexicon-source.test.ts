@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { conjugationItems } from '../src/activities/conjugation/lexicon';
 import { clozeItems } from '../src/activities/cloze/lexicon';
+import { nounItems } from '../src/activities/noun/lexicon';
 import { bundledSource } from '../src/content/bundled';
 import { validateDeck } from '../src/core/content';
 import { lexiconSource } from '../src/core/lexicon-source';
@@ -96,7 +97,7 @@ describe('lexiconSource: an optional activity', () => {
   const withCloze = (lexicons: Lexicon[]) =>
     lexiconSource({
       bundled: bundledSource, lexicons,
-      builders: { conjugation: conjugationItems, cloze: clozeItems }, optional: ['cloze'],
+      builders: { conjugation: conjugationItems, cloze: clozeItems }, optional: { cloze: 'sentence' },
     });
   test('with no sentences it gives an empty deck instead of throwing, and conjugation still builds', async () => {
     const src = withCloze([core()]);
@@ -114,5 +115,34 @@ describe('lexiconSource: an optional activity', () => {
     expect(deck.items.map((i) => i.id)).toEqual(['jm1358280', 'jm9000001']);
     expect(deck.stages).toEqual([2]);
     expect(await src.lessons('cloze')).toEqual([]);
+  });
+});
+
+describe('lexiconSource: a reading deck', () => {
+  const nouns = (): Lexicon => parseLexicon(readFileSync('tests/fixtures/nouns-sample.json', 'utf8'));
+  const withNouns = (lexicons: Lexicon[], order?: OrderFile) =>
+    lexiconSource({
+      bundled: bundledSource, lexicons, order,
+      builders: { conjugation: conjugationItems, noun: nounItems }, optional: { noun: 'reading' },
+    });
+  test('its items are ordered and staged by sequence', async () => {
+    const deck = await withNouns([core(), nouns()]).deck('noun');
+    expect(deck.id).toBe('noun-lexicon');
+    expect(deck.items.map((i) => i.id)).toEqual(['jm9100001', 'jm9100002', 'jm9100003', 'jm9100004']);
+    expect(deck.stages).toEqual([4]);
+    expect(await withNouns([core(), nouns()]).lessons('noun')).toEqual([]);
+  });
+  test('the owner pins name verbs and raise no warning for the noun deck', async () => {
+    const src = withNouns([core(), nouns()], { pin: ['jm1358280'] });
+    await src.deck('noun');
+    expect(src.warnings().filter((w) => w.includes('pinned word'))).toEqual([]);
+  });
+  test('with no nouns loaded the deck is empty and valid, and conjugation still builds', async () => {
+    const src = withNouns([core()]);
+    expect(await src.deck('noun')).toEqual({ id: 'noun-lexicon', stages: [], items: [] });
+    expect((await src.deck('conjugation')).items.length).toBeGreaterThan(0);
+  });
+  test('an optional activity has no old deck id to migrate', () => {
+    expect(withNouns([core()]).migration.decks).toEqual({ 'conjugation-core': 'conjugation-lexicon' });
   });
 });
