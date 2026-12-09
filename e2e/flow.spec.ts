@@ -385,14 +385,14 @@ test.describe('combo meter around the card', () => {
     await expect(meter(page)).toHaveAttribute('data-percent', '100');
   });
 
-  test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser }) => {
+  test('a hot streak glows with animation, and reduced motion removes the animation', async ({ page, browser, baseURL }) => {
     await startMission(page);
     for (let i = 0; i < 5; i++) await answerCorrectly(page);
     const anim = (p: Page) => meter(p).locator('path[data-half="right"]').evaluate((el) => getComputedStyle(el).animationName);
     await expect(meter(page)).toHaveAttribute('data-percent', '50');
     expect(await anim(page)).not.toBe('none');
 
-    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL });
     await pinFuriganaOn(calm);
     await startMission(calm);
     for (let i = 0; i < 5; i++) await answerCorrectly(calm);
@@ -571,8 +571,8 @@ test.describe('combo meter geometry', () => {
     expect(await dash('left')).toBe('50 0');
   });
 
-  test('a mistake lights both halves red even with reduced motion', async ({ browser }) => {
-    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL: 'http://localhost:5273' });
+  test('a mistake lights both halves red even with reduced motion', async ({ browser, baseURL }) => {
+    const calm = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 780 }, baseURL });
     await pinFuriganaOn(calm);
     await startMission(calm);
     await answerCorrectly(calm);
@@ -654,4 +654,25 @@ test('an existing v2 progress file is migrated to v3 once and keeps its progress
   await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
   expect(await readKv(page, 'progress')).toBe(stored);
   expect(await readKv(page, 'progress.v2-backup')).toBe(v2);
+});
+
+test('settings show where the bundled data comes from, with links, and ask nothing of the network', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://localhost') && !r.url().startsWith('data:')) external.push(r.url());
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const credits = page.locator('[data-section-id="credits"]');
+  await expect(credits.getByRole('heading', { name: 'Credits' })).toBeVisible();
+  for (const id of ['jmdict', 'kanjidic2']) {
+    await expect(credits.getByTestId(`credit-${id}`)).toContainText('CC BY-SA 4.0');
+  }
+  await expect(credits).toContainText('Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.');
+  await expect(credits).toContainText('Kanji data from KANJIDIC2, (c) the Electronic Dictionary Research and Development Group.');
+  await expect(credits.getByRole('link', { name: 'EDRDG licence' }).first()).toHaveAttribute(
+    'href',
+    'https://www.edrdg.org/edrdg/licence.html',
+  );
+  expect(external).toEqual([]);
 });
