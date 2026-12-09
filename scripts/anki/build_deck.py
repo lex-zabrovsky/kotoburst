@@ -312,8 +312,22 @@ def read_jmdict(path):
 
 def clean_text(raw):
     """Plain text from an Anki field: tags removed, entities decoded, whitespace folded."""
-    text = re.sub(r'<[^>]*>', '', re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
+    text = _strip_tags(re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
     return ' '.join(html.unescape(text).split())
+
+
+def _strip_tags(text):
+    """`re.sub(r'<[^>]*>', '', text)` in one pass: the pattern retries at every `<` when no `>` follows, which is
+    quadratic; once one `<` has no `>` after it none later has, so the rest of the text is kept as it is."""
+    out, at = [], 0
+    while (start := text.find('<', at)) >= 0:
+        end = text.find('>', start + 1)
+        if end < 0:
+            break
+        out.append(text[at:start])
+        at = end + 1
+    out.append(text[at:])
+    return ''.join(out)
 
 
 def fold(text):

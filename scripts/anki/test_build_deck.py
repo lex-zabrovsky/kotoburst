@@ -347,6 +347,23 @@ class CleanText(unittest.TestCase):
         self.assertEqual(bd.clean_text('  a \n b\u00a0c '), 'a b c')
         self.assertEqual(bd.clean_text(''), '')
 
+    def test_tag_stripping_keeps_its_results(self):
+        for raw, want in (
+            ('a<b', 'a<b'), ('a < b > c', 'a c'), ('<<b>>x', '>x'), ('1<2 and <i>3</i>', '13'), ('a<b<c', 'a<b<c'), ('<!-- x --> y', 'y'),
+            ('<a href="x>y">z</a>', 'y">z'), ('x<br/>y<BR>z', 'x y z'), ('<', '<'), ('a<b<c>d', 'ad'), ('<>', ''),
+        ):
+            self.assertEqual(bd.clean_text(raw), want, raw)
+
+    def test_a_field_of_many_open_angle_brackets_takes_linear_time(self):
+        def seconds(n):
+            start = time.perf_counter()
+            self.assertEqual(bd.clean_text('<' * n), '<' * n)
+            return time.perf_counter() - start
+        seconds(1000)
+        small, big = min(seconds(25_000) for _ in range(3)), seconds(200_000)
+        self.assertLess(big, 5)
+        self.assertLess(big, small * 8 * 4 + 0.05)  # 8x the size: linear is about 8x, quadratic about 64x
+
 
 class MatchNotes(unittest.TestCase):
     def setUp(self):
