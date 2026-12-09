@@ -32,7 +32,7 @@ A word is a noun item when its `pos:` tags include exactly `n` and it is not cla
 
 - written form missing or equal to the reading (kana-only: nothing to ask): "written form is the reading". 21 on Kaishi. (A word with no gloss cannot occur: the lexicon format requires one.)
 
-On Kaishi (read-only check, 2026-12-09): 506 words tagged `n` that are not verbs or adjectives, 485 with kanji, 21 kana-only. 143 are also `vs`. 24 words sit in 11 homophone groups.
+On Kaishi (measured with the built activity on the real deck, 2026-12-09): 622 noun items and 21 kana-only nouns left out; 63 stages of ten; 12 homophone groups. (An earlier hand count of 506 missed words that also carry `vt` or `vi` tags; the rule includes them.)
 
 ## Approaches
 
@@ -58,7 +58,7 @@ Unit: `nounItems` (noun, `n`+`vs` kept, verb and adjective skipped silently, kan
 
 ## Known limits (to record as R-F2-*)
 
-- Only the deck's own reading is accepted. 63 of the 485 Kaishi nouns have the same written form with another JMdict reading (今朝 けさ / こんちょう, 胸 むね / むな); typing the rare one is marked wrong and the reveal shows the expected one. Several accepted readings is a later ticket.
+- Only the deck's own reading is accepted. Dozens of Kaishi nouns have the same written form with another JMdict reading (今朝 けさ / こんちょう, 胸 むね / むな); typing the rare one is marked wrong and the reveal shows the expected one. Several accepted readings is a later ticket.
 - A noun with several kanji spellings is asked with the spelling the deck stores.
 - The `sentence` and `reading` deck kinds are told apart by the activity, not by the data.
 
