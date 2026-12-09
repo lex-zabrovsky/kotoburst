@@ -60,7 +60,11 @@ function boot(opts: { scope?: string; version?: string; precache?: string[]; onl
   const fetchMock = vi.fn(async (r: Request | string) => {
     if (!online.value) throw new TypeError('offline');
     const url = typeof r === 'string' ? r : r.url;
-    return new Response(`net:${url}`, { status: url.endsWith('missing.woff2') ? 404 : 200 });
+    const status = url.endsWith('missing.woff2') ? 404 : 200;
+    const type = url.endsWith('portal.woff2') ? 'text/html' : /\.woff2?$/.test(url) ? 'font/woff2' : 'text/plain';
+    const res = new Response(`net:${url}`, { status, headers: { 'content-type': type } });
+    if (url.endsWith('redirected.woff2')) Object.defineProperty(res, 'redirected', { value: true });
+    return res;
   });
   const caches = new FakeCaches(fetchMock as unknown as (r: Request) => Promise<Response>);
   for (const name of opts.existing ?? []) caches.stores.set(name, new FakeCache(fetchMock as never));
@@ -201,6 +205,19 @@ describe('service worker fetch', () => {
     const url = 'https://app.test/assets/missing.woff2';
     const res = await sw.request(url)!;
     expect(res.status).toBe(404);
+    expect(sw.caches.stores.get('kotoburst-fonts')?.entries.size ?? 0).toBe(0);
+  });
+
+  it('does not keep an HTML page a captive portal or a host rewrite sent in place of a font', async () => {
+    const sw = boot();
+    const res = await sw.request('https://app.test/assets/portal.woff2')!;
+    expect(res.status).toBe(200); // the page still gets what the network said
+    expect(sw.caches.stores.get('kotoburst-fonts')?.entries.size ?? 0).toBe(0);
+  });
+
+  it('does not keep a redirected response for a font', async () => {
+    const sw = boot();
+    await sw.request('https://app.test/assets/redirected.woff2')!;
     expect(sw.caches.stores.get('kotoburst-fonts')?.entries.size ?? 0).toBe(0);
   });
 

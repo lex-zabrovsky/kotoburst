@@ -42,6 +42,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** What may be kept as a font: a plain 200 that says it is a font. A captive portal or a host that rewrites unknown
+ *  paths to index.html answers 200 with HTML (often after a redirect); kept for good, it would break that slice. */
+function isFont(res) {
+  return (
+    res.status === 200 &&
+    !res.redirected &&
+    /^(font\/|application\/(x-)?font|application\/octet-stream)/i.test(res.headers.get('content-type') || '')
+  );
+}
+
 /** Cache first, then the network; a cache that cannot be opened or read just means the network. */
 function cached(cacheName, key, request, store) {
   return caches
@@ -55,7 +65,7 @@ function cached(cacheName, key, request, store) {
         .then((hit) => {
           if (hit) return hit;
           return fetch(request).then((res) => {
-            if (store && res.ok) cache.put(key, res.clone()).catch(() => {});
+            if (store && isFont(res)) cache.put(key, res.clone()).catch(() => {});
             return res;
           });
         });
