@@ -1,0 +1,289 @@
+{
+ "format": "kotoburst-lexicon",
+ "version": 1,
+ "source": {
+  "id": "nounsample",
+  "title": "Nouns sample (test fixture)",
+  "revision": 1,
+  "credits": [
+   {
+    "id": "jmdict",
+    "name": "JMdict",
+    "licence": "CC BY-SA 4.0",
+    "attribution": "Dictionary data from JMdict, (c) the Electronic Dictionary Research and Development Group.",
+    "url": "https://www.edrdg.org/jmdict/j_jmdict.html"
+   }
+  ]
+ },
+ "words": [
+  {
+   "id": "jm9100001",
+   "reading": "さいきん",
+   "written": "最近",
+   "glosses": [
+    "recently",
+    "lately"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:0",
+    "rank": 0
+   }
+  },
+  {
+   "id": "jm9100002",
+   "reading": "はし",
+   "written": "橋",
+   "glosses": [
+    "bridge"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:1",
+    "rank": 1
+   }
+  },
+  {
+   "id": "jm9100003",
+   "reading": "はし",
+   "written": "箸",
+   "glosses": [
+    "chopsticks"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:2",
+    "rank": 2
+   }
+  },
+  {
+   "id": "jm9100004",
+   "reading": "でんわ",
+   "written": "電話",
+   "glosses": [
+    "telephone"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:vs",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:3",
+    "rank": 3
+   }
+  },
+  {
+   "id": "jm9100005",
+   "reading": "ねこ",
+   "glosses": [
+    "cat"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:4",
+    "rank": 4
+   }
+  },
+  {
+   "id": "jm9100006",
+   "reading": "たべる",
+   "written": "食べる",
+   "glosses": [
+    "to eat"
+   ],
+   "tags": [
+    {
+     "t": "pos:v1",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:5",
+    "rank": 5
+   }
+  },
+  {
+   "id": "jm9100007",
+   "reading": "おおきい",
+   "written": "大きい",
+   "glosses": [
+    "big"
+   ],
+   "tags": [
+    {
+     "t": "pos:adj-i",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:6",
+    "rank": 6
+   }
+  },
+  {
+   "id": "jm9100008",
+   "reading": "あなた",
+   "glosses": [
+    "you"
+   ],
+   "tags": [
+    {
+     "t": "pos:pn",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:7",
+    "rank": 7
+   }
+  },
+  {
+   "id": "jm9100009",
+   "reading": "しずか",
+   "written": "静か",
+   "glosses": [
+    "quiet"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:adj-na",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:8",
+    "rank": 8
+   }
+  },
+  {
+   "id": "jm9100010",
+   "reading": "てれび",
+   "written": "テレビ",
+   "glosses": [
+    "television"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:9",
+    "rank": 9
+   }
+  },
+  {
+   "id": "jm9100011",
+   "reading": "はなし",
+   "written": "話",
+   "glosses": [
+    "talk"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:v5s",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:10",
+    "rank": 10
+   }
+  },
+  {
+   "id": "jm9100012",
+   "reading": "あつさ",
+   "written": "暑さ",
+   "glosses": [
+    "heat"
+   ],
+   "tags": [
+    {
+     "t": "pos:n",
+     "src": "jmdict"
+    },
+    {
+     "t": "pos:adj-i",
+     "src": "jmdict"
+    }
+   ],
+   "meta": {
+    "origin": "nounsample:11",
+    "rank": 11
+   }
+  }
+ ],
+ "sentences": [
+  {
+   "id": "nounsample-s1",
+   "text": "最近、忙しいです。",
+   "translation": "I have been busy lately.",
+   "furigana": [
+    [
+     "最",
+     "さい"
+    ],
+    [
+     "近",
+     "きん"
+    ],
+    [
+     "、"
+    ],
+    [
+     "忙",
+     "いそが"
+    ],
+    [
+     "しいです。"
+    ]
+   ],
+   "meta": {
+    "origin": "nounsample:0"
+   }
+  }
+ ],
+ "media": [],
+ "links": [
+  {
+   "type": "word-sentence",
+   "from": "jm9100001",
+   "to": "nounsample-s1"
+  }
+ ]
+}

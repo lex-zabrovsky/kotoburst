@@ -288,3 +288,20 @@ describe('validateDeck for a sentence deck', () => {
     expect(() => validateDeck({ id: 'x', stages: [], items: [] })).toThrow('non-empty');
   });
 });
+
+describe('validateDeck for a reading deck', () => {
+  const reading = (items: unknown[], stages: number[]) => ({ id: 'noun-lexicon', stages, items });
+  const item = (over: object = {}) => ({ id: 'jmn001', reading: 'さいきん', kanji: '最近', meaning: 'recently', ...over });
+  test('an empty deck is valid, and so is one with no group, requires or sentence', () => {
+    expect(validateDeck(reading([], []), undefined, { kind: 'reading' }).items).toEqual([]);
+    expect(validateDeck(reading([item()], [1]), undefined, { kind: 'reading' }).items).toHaveLength(1);
+  });
+  test('an item needs a written form and a meaning', () => {
+    expect(() => validateDeck(reading([item({ kanji: undefined })], [1]), undefined, { kind: 'reading' })).toThrow('kanji');
+    expect(() => validateDeck(reading([item({ kanji: '' })], [1]), undefined, { kind: 'reading' })).toThrow('kanji');
+    expect(() => validateDeck(reading([item({ meaning: '' })], [1]), undefined, { kind: 'reading' })).toThrow('meaning');
+  });
+  test('stages are still checked', () => {
+    expect(() => validateDeck(reading([item()], [2]), undefined, { kind: 'reading' })).toThrow('deck.stages');
+  });
+});

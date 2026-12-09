@@ -27,10 +27,11 @@ export function lexiconSource(o: {
   /** The owner's order override (pinned words first). */
   order?: OrderFile;
   /**
-   * Activities that may have no items (an empty deck, no error): they keep the builder's order in one stage and are
-   * validated as sentence decks.
+   * Activities that may have no items (an empty deck, no error), with the kind of deck each one is. A `sentence` deck
+   * keeps the builder's order in one stage. A `reading` deck is ordered and staged by `sequence`, with no pins: the
+   * owner's pins name verbs.
    */
-  optional?: readonly string[];
+  optional?: Readonly<Record<string, 'sentence' | 'reading'>>;
 }): ContentSource & { cardScope: ''; migration: MigrationMaps; warnings(): string[] } {
   const index = buildIndex(o.lexicons);
   const leftOut = new Map<string, string[]>();
@@ -41,7 +42,7 @@ export function lexiconSource(o: {
     migration: {
       legacy: index.legacy,
       // Only activities that predate the lexicon have an old deck id to carry over (an optional one is new).
-      decks: Object.fromEntries(Object.keys(o.builders).filter((a) => !o.optional?.includes(a)).map((a) => [`${a}-core`, `${a}-lexicon`])),
+      decks: Object.fromEntries(Object.keys(o.builders).filter((a) => !(o.optional && a in o.optional)).map((a) => [`${a}-core`, `${a}-lexicon`])),
     },
     lessons: (a) => o.bundled.lessons(a),
     insights: o.bundled.insights ? (a) => o.bundled.insights!(a) : undefined,
@@ -51,14 +52,19 @@ export function lexiconSource(o: {
       const sections = (await o.bundled.lessons(activityId)).map((s) => s.id);
       const { items, leftOut: left } = build(index, sections);
       leftOut.set(activityId, left.map((l) => `${activityId}: ${l.id} left out: ${l.reason}`));
-      if (o.optional?.includes(activityId)) {
+      const kind = o.optional?.[activityId];
+      if (kind === 'sentence') {
         return validateDeck({ id: `${activityId}-lexicon`, stages: items.length ? [items.length] : [], items }, sections, { kind: 'cloze' });
       }
-      if (items.length === 0) throw new Error(`no ${activityId} items in the loaded lexicons`);
-      const seq = sequence(index, items.map((i) => i.id), { pin: o.order?.pin });
+      if (items.length === 0 && kind !== 'reading') throw new Error(`no ${activityId} items in the loaded lexicons`);
+      const seq = sequence(index, items.map((i) => i.id), { pin: kind === 'reading' ? undefined : o.order?.pin });
       sequenced.set(activityId, seq.warnings.map((w) => `${activityId}: ${w}`));
       const byId = new Map(items.map((i) => [i.id, i]));
-      return validateDeck({ id: `${activityId}-lexicon`, stages: seq.stages, items: seq.order.map((id) => byId.get(id)!) }, sections);
+      return validateDeck(
+        { id: `${activityId}-lexicon`, stages: seq.stages, items: seq.order.map((id) => byId.get(id)!) },
+        sections,
+        kind === 'reading' ? { kind } : {},
+      );
     },
     warnings: () => [
       ...(o.skipped ?? []).map((s) => `${s.id}: ${s.reason}`),

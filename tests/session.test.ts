@@ -210,13 +210,15 @@ describe('Session.init: one activity failing does not take the others down', () 
 });
 
 describe('Session: fill-in sentences', () => {
-  test('is registered after conjugation, and with only bundled content its pool is empty and nothing fails', async () => {
+  test('are registered after conjugation (nouns before fill-in), and with only bundled content its pool is empty and nothing fails', async () => {
     const { MemoryStore } = await import('../src/core/store');
     const s = new Session();
     await s.init({ open: async () => new MemoryStore() });
-    expect(s.activities.map((a) => a.id)).toEqual(['conjugation', 'cloze']);
+    expect(s.activities.map((a) => a.id)).toEqual(['conjugation', 'noun', 'cloze']);
     expect(s.error).toBeNull();
     expect(s.decks['cloze']!.items).toEqual([]);
+    expect(s.decks['noun']!.items).toEqual([]);
+    expect(s.status(s.activity('noun')!).poolCards).toBe(0);
     const cloze = s.activity('cloze')!;
     expect(s.status(cloze).poolCards).toBe(0);
     expect(s.status(s.activity('conjugation')!).lessonsTotal).toBeGreaterThan(0);

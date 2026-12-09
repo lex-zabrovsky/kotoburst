@@ -101,13 +101,16 @@ function validateSentence(s: unknown, p: string): void {
 
 /**
  * `sections`, when given, are the lesson section ids a `requires` may name. `kind: 'cloze'` is a sentence deck: it may
- * be empty, and its items carry a sentence instead of a group and a lesson.
+ * be empty, and its items carry a sentence instead of a group and a lesson. `kind: 'reading'` is a written-form deck
+ * (nouns): it may be empty, and its items need a written form but no group, lesson or sentence.
  */
-export function validateDeck(d: unknown, sections?: readonly string[], o: { kind?: 'conjugation' | 'cloze' } = {}): Deck {
+export function validateDeck(d: unknown, sections?: readonly string[], o: { kind?: 'conjugation' | 'cloze' | 'reading' } = {}): Deck {
   const cloze = o.kind === 'cloze';
+  const reading = o.kind === 'reading';
+  const mayBeEmpty = cloze || reading;
   if (!isObj(d)) fail('deck', 'must be an object');
   if (!validId(d.id)) fail('deck.id', ID_RULE);
-  if (!Array.isArray(d.items) || (d.items.length === 0 && !cloze)) fail('deck.items', 'must be a non-empty array');
+  if (!Array.isArray(d.items) || (d.items.length === 0 && !mayBeEmpty)) fail('deck.items', 'must be a non-empty array');
   const seen = new Set<string>();
   d.items.forEach((raw: unknown, i: number) => {
     const p = `deck.items[${i}]`;
@@ -122,12 +125,16 @@ export function validateDeck(d: unknown, sections?: readonly string[], o: { kind
       validateSentence(raw.sentence, `${p}.sentence`);
       return;
     }
+    if (reading) {
+      if (!nonEmpty(raw.kanji)) fail(`${p}.kanji`, 'must be a non-empty string');
+      return;
+    }
     if (typeof raw.group !== 'string' || !GROUPS.includes(raw.group)) fail(`${p}.group`, 'must be one of u, ru, irr');
     if (!nonEmpty(raw.requires)) fail(`${p}.requires`, 'must be a non-empty string');
     if (sections && !sections.includes(raw.requires)) fail(`${p}.requires`, `unknown section "${raw.requires}"`);
   });
   const stages = d.stages;
-  if (!Array.isArray(stages) || (stages.length === 0 && !(cloze && d.items.length === 0))) fail('deck.stages', 'must be a non-empty array');
+  if (!Array.isArray(stages) || (stages.length === 0 && !(mayBeEmpty && d.items.length === 0))) fail('deck.stages', 'must be a non-empty array');
   let prev = 0;
   for (const s of stages) {
     if (!Number.isInteger(s) || s <= prev || s > d.items.length) {
