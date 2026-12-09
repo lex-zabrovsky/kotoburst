@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = 5273;
+// E2E_PORT lets several checkouts run the suite at the same time.
+const PORT = Number(process.env.E2E_PORT ?? 5273);
 
 export default defineConfig({
   testDir: 'e2e',
