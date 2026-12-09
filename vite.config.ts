@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { serviceWorker } from './pwa/plugin';
+import { serviceWorker } from './pwa/plugin.ts';
 
 export default defineConfig({
   // Served from the site root unless BASE_PATH says otherwise (e.g. `BASE_PATH=/kotoburst/ npm run build`).

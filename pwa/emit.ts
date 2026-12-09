@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
-import { buildVersion, precacheList, renderServiceWorker } from './precache';
+import { buildVersion, precacheList, renderServiceWorker } from './precache.ts';
 
 const TEMPLATE = new URL('./sw.js', import.meta.url);
 

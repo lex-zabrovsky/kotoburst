@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { emitServiceWorker } from './emit';
+import { emitServiceWorker } from './emit.ts';
 
 /** Production build only: after `vite build` has written `dist/`, add the service worker listing what the build produced. */
 export function serviceWorker(): Plugin {
