@@ -9,17 +9,17 @@
 <script type="application/json" id="progress-data">
 {
   "updated": "2026-12-09",
-  "mainAt": "D3",
+  "mainAt": "E2",
   "next": "F2",
   "pushed": "Nothing has been pushed or deployed; origin (GitHub) is set up and main is ahead of it.",
   "suite": [
-    { "label": "unit tests", "value": "766" },
-    { "label": "script tests", "value": "172" },
-    { "label": "e2e tests", "value": "75" },
+    { "label": "unit tests", "value": "815" },
+    { "label": "script tests", "value": "186" },
+    { "label": "e2e tests", "value": "79" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-09, on the D3 branch, before the merge.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-09, on the branch that merges M4, E2 and the clean-ups, before the merge to main. The three offline checks of the production build (npm run test:pwa) pass too.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -39,7 +39,7 @@
         { "id": "M1", "title": "JMdict pipeline for verbs", "size": "L", "needs": ["L1"], "done": true, "blurb": "100 curated beginner verbs from JMdict, with a per-verb choice of senses." },
         { "id": "M2", "title": "KANJIDIC2 and kanji links", "size": "M", "needs": ["M1"], "done": true, "blurb": "The 86 kanji of the core verbs, with grade, readings and word to kanji links." },
         { "id": "M3", "title": "Attribution and licence record", "size": "S", "needs": ["M1"], "done": true, "blurb": "docs/credits.md; the EDRDG licence checks are recorded." },
-        { "id": "M4", "title": "Credits screen", "size": "S", "needs": ["L2b"], "blurb": "Show the attribution text inside the app." }
+        { "id": "M4", "title": "Credits screen", "size": "S", "needs": ["L2b"], "done": true, "blurb": "A Credits section in hub settings with the JMdict and KANJIDIC2 attribution and licences, checked against docs/credits.md." }
       ]
     },
     {
@@ -100,14 +100,14 @@
       "goal": "Take progress and content in and out; run on a phone.",
       "tickets": [
         { "id": "E1", "title": "Export and import", "size": "M", "needs": ["L2"], "blurb": "Progress and lexicon files in hub settings, merged as on save." },
-        { "id": "E2", "title": "Installable web app", "size": "S", "needs": [], "blurb": "Manifest and an offline shell for phone use." },
+        { "id": "E2", "title": "Installable web app", "size": "S", "needs": [], "done": true, "blurb": "Manifest, icons and a service worker that precaches the shell; the production build opens offline." },
         { "id": "E3", "title": "Native wrapper spike", "size": "M", "needs": ["E2"], "blurb": "Android, iOS and Windows; pick the wrapper only after E2." }
       ]
     }
   ],
   "questions": [
     "Was any build with database v2 (the L2 build, before L2b) ever opened on a real device? It decides how much the tab-mixing note from the L2b review matters.",
-    "The EDRDG licence must be re-read before any release: which CC BY-SA version applies and what the in-app attribution must name and link (M4 does this).",
+    "The EDRDG licence must be re-read before any release: which CC BY-SA version applies and what the in-app attribution must name and link (M4 now shows the recorded text in the app; the re-read itself is still open).",
     "Ten Kaishi notes stay own words because no JMdict entry clearly fits. Settle them with an overrides file after reading the report, or leave them.",
     "Kaishi 1.5k has no stated licence. It is used locally only; do not commit or share the generated lexicon until its sources are checked.",
     "The KANJIDIC2 dump used (database 2026-341) lives only in /tmp. A re-run needs a fresh download, which may change meanings, readings and frequency bands.",
@@ -115,15 +115,17 @@
   ],
   "followups": [
     { "area": "L2", "what": "store, index, session", "count": 3 },
-    { "area": "M1", "what": "mining script", "count": 7 },
+    { "area": "M1", "what": "mining script", "count": 6 },
     { "area": "M1c", "what": "sense choice", "count": 3 },
-    { "area": "I1", "what": "Anki import", "count": 12 },
+    { "area": "I1", "what": "Anki import", "count": 10 },
     { "area": "I2", "what": "media storage", "count": 11 },
     { "area": "I3", "what": "import UI", "count": 8 },
     { "area": "I4", "what": "imported verb topics", "count": 4 },
     { "area": "F1", "what": "fill-in sentences", "count": 12 },
-    { "area": "G1", "what": "dynamic furigana", "count": 2 },
-    { "area": "D3", "what": "due forecast", "count": 6 },
+    { "area": "G1", "what": "dynamic furigana", "count": 1 },
+    { "area": "D3", "what": "due forecast", "count": 3 },
+    { "area": "M4", "what": "credits screen", "count": 1 },
+    { "area": "E2", "what": "installable app", "count": 4 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
@@ -152,7 +154,10 @@
     { "date": "2026-12-08", "ids": "I4", "title": "Imported verb topics", "text": "An imported verb with a group and no stated topic unlocks through the bundled topic of its group; on the real Kaishi deck 315 new verbs join the 100 core ones." },
     { "date": "2026-12-08", "ids": "F1", "title": "Fill-in sentences", "text": "A second activity: an example sentence with the word cut out, an inline field showing its meaning, the learner types the kana. Words unlock once answered correctly in another activity; the reveal shows the full sentence, translation and audio. On the real Kaishi deck 1,464 of 1,478 words get a card." },
     { "date": "2026-12-09", "ids": "G1", "title": "Dynamic furigana", "text": "Display gets Furigana auto, now the default: a card shows furigana until it was answered three times with the last answer right, and again after a wrong one. Counted per card across sessions from the card record; no change to the progress file." },
-    { "date": "2026-12-09", "ids": "D3", "title": "Due forecast", "text": "Your stats in the hub show when the answered cards fall due (now, today, each of the next seven days) and how the pool spreads over the review boxes. Counts from the card records; no retention estimate yet." }
+    { "date": "2026-12-09", "ids": "D3", "title": "Due forecast", "text": "Your stats in the hub show when the answered cards fall due (now, today, each of the next seven days) and how the pool spreads over the review boxes. Counts from the card records; no retention estimate yet." },
+    { "date": "2026-12-09", "ids": "M4", "title": "Credits screen", "text": "Hub settings gain a Credits section with the JMdict and KANJIDIC2 attribution, licence and links, quoted from docs/credits.md; a test keeps the two in step." },
+    { "date": "2026-12-09", "ids": "E2", "title": "Installable web app", "text": "The production build has a manifest, icons and a small service worker that precaches the shell, so it installs and opens offline; fonts are cached when first used. The dev server and the e2e suite never register the worker." },
+    { "date": "2026-12-09", "ids": "", "title": "Clean-up batch", "text": "Stats bars say what they count and shorten counts over a thousand, the Anki and JMdict scripts end malformed input in a clear message, and a furigana e2e covers a card turning known." }
   ]
 }
 </script>
