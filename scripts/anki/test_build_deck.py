@@ -116,6 +116,38 @@ def make_apkg(path, notes, media=(), *, version_byte=3, collection_bytes=None, m
             z.writestr(str(i), zstd.compress(members[i]) if members is not None and i in members else b'x')
 
 
+def damaged_collection(notes, sql, **kw):
+    """A collection (as `collection()` builds it) after `sql` has been run on it, to plant a value of the wrong type."""
+    db = sqlite3.connect(':memory:')
+    db.deserialize(collection(notes, **kw))
+    db.executescript(sql)
+    db.commit()
+    data = db.serialize()
+    db.close()
+    return data
+
+
+def patch_member(path, name, *, flags=None, method=None):
+    """Rewrite the central-directory entry of one zip member: set flag bits, or claim another compression
+    method than the one the bytes are in (the bytes stay as they are)."""
+    with open(path, 'rb') as f:
+        raw = bytearray(f.read())
+    with zipfile.ZipFile(path) as z:
+        at = z.start_dir
+    while raw[at:at + 4] == b'PK\x01\x02':
+        n, m, k = (int.from_bytes(raw[at + o:at + o + 2], 'little') for o in (28, 30, 32))
+        if bytes(raw[at + 46:at + 46 + n]) == name.encode():
+            if flags is not None:
+                raw[at + 8:at + 10] = flags.to_bytes(2, 'little')
+            if method is not None:
+                raw[at + 10:at + 12] = method.to_bytes(2, 'little')
+            with open(path, 'wb') as f:
+                f.write(raw)
+            return
+        at += 46 + n + m + k
+    raise AssertionError(f'no member {name}')
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -656,8 +688,8 @@ class Main(Base):
         with open(self.core, 'w') as f:
             json.dump({'words': [{'id': 'jm9000002'}]}, f)
 
-    def run_main(self, *extra, out=None, report=None, overrides=None):
-        args = ['--apkg', self.apkg, '--jmdict', JMDICT, '--out', out or self.out, '--report', report or self.report,
+    def run_main(self, *extra, out=None, report=None, overrides=None, jmdict=None):
+        args = ['--apkg', self.apkg, '--jmdict', jmdict or JMDICT, '--out', out or self.out, '--report', report or self.report,
                 '--overrides', overrides or self.overrides, '--core', self.core, *extra]
         err, outbuf = io.StringIO(), io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(outbuf):
@@ -668,6 +700,98 @@ class Main(Base):
     def read(self, path):
         with open(path, 'rb') as f:
             return f.read()
+
+    def assertRefusedCleanly(self, **kw):
+        """The run fails with a `build_deck:` line and no traceback, and writes nothing (not even a temp file)."""
+        self.assertEqual(self.run_main(**kw), 1)
+        self.assertRegex(self.stderr, r'\Abuild_deck: [^\n]+\n\Z')
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), [])
+
+    def two_notes(self):
+        return [WELCOME, {'id': 2, 'due': 1, 'fields': {'Word': '私', 'Word Reading': 'わたし', 'Word Meaning': 'I'}}]
+
+    def test_a_blob_in_the_flds_column_is_refused_with_a_message(self):
+        data = damaged_collection(self.two_notes(), 'update notes set flds = cast(flds as blob) where id = 2')
+        make_apkg(self.apkg, [], collection_bytes=zstd.compress(data))
+        self.assertRefusedCleanly()
+        self.assertIn('note 2', self.stderr)
+
+    def test_a_text_or_blob_due_is_refused_with_a_message(self):
+        for value in ("'soon'", "x'00ff'", '1.5'):
+            with self.subTest(due=value):
+                data = damaged_collection(self.two_notes(), f'update cards set due = {value} where nid = 2')
+                make_apkg(self.apkg, [], collection_bytes=zstd.compress(data))
+                self.assertRefusedCleanly()
+                self.assertIn('note 2', self.stderr)
+
+    def test_a_single_note_with_a_text_due_is_refused_too(self):
+        data = damaged_collection([WELCOME], "update cards set due = 'soon' where nid = 1")
+        make_apkg(self.apkg, [], collection_bytes=zstd.compress(data))
+        self.assertRefusedCleanly()
+
+    def test_a_package_member_that_cannot_be_read_is_refused_with_a_message(self):
+        for label, member, kw in (
+            ('encrypted', 'collection.anki21b', {'flags': 0x1}),
+            ('unknown method', 'collection.anki21b', {'method': 99}),
+            ('bad deflate', 'collection.anki21b', {'method': zipfile.ZIP_DEFLATED}),
+            ('bad lzma', 'media', {'method': zipfile.ZIP_LZMA}),
+            ('bad bzip2', 'meta', {'method': zipfile.ZIP_BZIP2}),
+            ('encrypted media map', 'media', {'flags': 0x1}),
+        ):
+            with self.subTest(label):
+                make_apkg(self.apkg, self.two_notes())
+                patch_member(self.apkg, member, **kw)
+                self.assertRefusedCleanly()
+                self.assertIn(member, self.stderr)
+
+    def test_a_media_member_that_cannot_be_read_is_skipped_not_raised(self):
+        data = fake_file('audio/mpeg', 100)
+        for kw in ({'flags': 0x1}, {'method': 99}, {'method': zipfile.ZIP_DEFLATED}):
+            make_apkg(self.apkg, [WELCOME], [('a.mp3', len(data), hashlib.sha1(data).hexdigest())], members={0: data})
+            patch_member(self.apkg, '0', **kw)
+            info = bd.read_deck(self.apkg)['media']['a.mp3']
+            with zipfile.ZipFile(self.apkg) as z, self.assertRaises(ValueError):
+                bd.read_media_file(z, 'a.mp3', info)
+
+    def jmdict_file(self, text=None, *, data=None, gz=False):
+        path = os.path.join(self.dir, 'jm', 'JMdict_e')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        body = data if data is not None else text.encode('utf-8')
+        with open(path, 'wb') as f:
+            f.write(gzip.compress(body) if gz else body)
+        return path
+
+    def entry(self, inner):
+        return (
+            '<?xml version="1.0"?>\n<!DOCTYPE JMdict [\n<!ENTITY v1 "Ichidan verb">\n]>\n<JMdict>\n'
+            '<!-- JMdict created: 2026-12-06 -->\n<entry>' + inner + '</entry>\n</JMdict>\n'
+        )
+
+    def test_a_malformed_jmdict_is_refused_with_a_message(self):
+        sense = '<sense><pos>&v1;</pos><gloss>to eat</gloss></sense>'
+        for label, text in (
+            ('no ent_seq', self.entry('<r_ele><reb>あ</reb></r_ele>' + sense)),
+            ('empty ent_seq', self.entry('<ent_seq/><r_ele><reb>あ</reb></r_ele>' + sense)),
+            ('ent_seq not a number', self.entry('<ent_seq>x</ent_seq><r_ele><reb>あ</reb></r_ele>' + sense)),
+            ('empty reb', self.entry('<ent_seq>1</ent_seq><r_ele><reb/></r_ele>' + sense)),
+            ('empty keb', self.entry('<ent_seq>1</ent_seq><k_ele><keb/></k_ele><r_ele><reb>あ</reb></r_ele>' + sense)),
+        ):
+            with self.subTest(label):
+                self.assertRefusedCleanly(jmdict=self.jmdict_file(text))
+                self.assertIn('JMdict', self.stderr)
+
+    def test_a_truncated_or_damaged_jmdict_gz_or_non_utf8_dump_is_refused_with_a_message(self):
+        with open(JMDICT, 'rb') as f:
+            good = f.read()
+        whole = gzip.compress(good)
+        for label, kw in (
+            ('truncated gz', {'data': whole[:len(whole) // 2]}),
+            ('gz missing its trailer', {'data': whole[:-8]}),
+            ('damaged gz', {'data': whole[:20] + bytes(b ^ 0xFF for b in whole[20:60]) + whole[60:]}),
+            ('not utf-8', {'data': good.replace(b'JMdict created', b'JMdict created\xff')}),
+        ):
+            with self.subTest(label):
+                self.assertRefusedCleanly(jmdict=self.jmdict_file(**kw))
 
     def test_it_writes_both_files_deterministically(self):
         self.assertEqual(self.run_main(), 0)

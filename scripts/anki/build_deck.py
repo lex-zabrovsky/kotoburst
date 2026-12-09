@@ -16,6 +16,7 @@ import hashlib
 import html
 import io
 import json
+import lzma
 import os
 import re
 import sqlite3
@@ -120,8 +121,12 @@ def _member(z, name, cap):
         raise ValueError(f'the package has no "{name}" member') from None
     if info.file_size > cap:
         raise ValueError(f'"{name}" declares {info.file_size} bytes, over the {cap} cap')
-    with z.open(info) as f:
-        data = f.read(cap + 1)
+    try:
+        with z.open(info) as f:
+            data = f.read(cap + 1)
+    except (zipfile.BadZipFile, EOFError, OSError, RuntimeError, NotImplementedError, zlib.error, lzma.LZMAError) as e:
+        # damaged, encrypted (RuntimeError) or compressed by a method zipfile cannot read (NotImplementedError)
+        raise ValueError(f'"{name}" is corrupt or cannot be read ({e})') from None
     if len(data) > cap:
         raise ValueError(f'"{name}" is over the {cap} byte cap')
     return data
@@ -197,6 +202,9 @@ def _notes(raw, max_steps=MAX_STEPS):
                 'select n.id, n.flds, (select min(c.due) from cards c where c.nid = n.id) from notes n where n.mid = ?', (ntid,)
             ).fetchall()
             for nid, flds, due in rows:
+                if not isinstance(nid, int) or not isinstance(flds, str) or not (due is None or isinstance(due, int)):
+                    raise ValueError(f'note {nid!r} has an id of {type(nid).__name__}, fields of {type(flds).__name__} and a '
+                                     f'due of {type(due).__name__}; Anki stores an integer, text and an integer')
                 parts = flds.split('\x1f')
                 if len(parts) != len(names):
                     raise ValueError(f'note {nid} has {len(parts)} fields, its note type has {len(names)}')
@@ -238,31 +246,44 @@ def read_deck(path, *, max_collection=MAX_COLLECTION, max_media_map=MAX_MEDIA_MA
 def _read_bytes(path):
     with open(path, 'rb') as f:
         data = f.read()
-    return gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data
+    if data[:2] != b'\x1f\x8b':
+        return data
+    try:
+        return gzip.decompress(data)
+    except (EOFError, OSError, zlib.error) as e:  # truncated or damaged (BadGzipFile is an OSError)
+        raise ValueError(f'the gzip file is truncated or damaged: {e}') from None
+
+
+def _texts(elems):
+    """The text of each element; an empty element is a malformed dump, not a None for later code to trip on."""
+    out = [e.text for e in elems]
+    if None in out:
+        raise ValueError(f'an empty <{elems[out.index(None)].tag}> element')
+    return out
 
 
 def _entry(elem):
     pri = {}
     for tag, pri_tag, form in (('k_ele', 'ke_pri', 'keb'), ('r_ele', 're_pri', 'reb')):
         for e in elem.findall(tag):
-            marks = [m.text for m in e.findall(pri_tag)]
+            marks = _texts(e.findall(pri_tag))
             if marks:
                 pri.setdefault(e.findtext(form), []).extend(m for m in marks if m not in pri.get(e.findtext(form), []))
     senses, pos = [], []
     for sense in elem.findall('sense'):
-        pos = [p.text for p in sense.findall('pos')] or pos  # a sense with no pos has the previous sense's
+        pos = _texts(sense.findall('pos')) or pos  # a sense with no pos has the previous sense's
         senses.append({'pos': list(pos), 'glosses': [g.text for g in sense.findall('gloss') if g.text]})
     reb_info = {
         r.findtext('reb'): {
-            'restr': [x.text for x in r.findall('re_restr')],
+            'restr': _texts(r.findall('re_restr')),
             'nokanji': r.find('re_nokanji') is not None,
             'search_only': any(x.text == 'sk' for x in r.findall('re_inf')),
         }
         for r in elem.findall('r_ele')
     }
     return {
-        'kebs': [k.text for k in elem.findall('k_ele/keb')],
-        'rebs': [r.text for r in elem.findall('r_ele/reb')],
+        'kebs': _texts(elem.findall('k_ele/keb')),
+        'rebs': _texts(elem.findall('r_ele/reb')),
         'senses': senses,
         'pri': pri,
         'reb_info': reb_info,  # per reading: the spellings it is restricted to, kana-only, search-only
@@ -297,7 +318,10 @@ def read_jmdict(path):
         for _, elem in ET.iterparse(io.BytesIO((dtd + body).encode('utf-8')), events=('end',)):
             if elem.tag != 'entry':
                 continue
-            seq = int(elem.findtext('ent_seq'))
+            seq_text = elem.findtext('ent_seq')
+            if seq_text is None:
+                raise ValueError('an entry has no ent_seq')
+            seq = int(seq_text)
             entries[seq] = entry = _entry(elem)
             elem.clear()
             for reb in entry['rebs']:
@@ -307,6 +331,7 @@ def read_jmdict(path):
                         found.append(seq)
     except (ET.ParseError, ValueError) as e:
         raise ValueError(f'the dump is not well-formed JMdict: {e}') from None
+
     return {'entries': entries, 'forms': forms, 'date': created.group(1)}
 
 
@@ -496,10 +521,7 @@ def read_media_file(z, name, info):
     if ext not in MEDIA_TYPES:
         raise ValueError(f'unsupported type ".{ext}"')
     # zstd can grow incompressible data a little; the cap still stops a member declaring far more than the file.
-    try:
-        raw = _member(z, str(info['index']), size + size // 128 + 1024)
-    except (zipfile.BadZipFile, EOFError, zlib.error) as e:  # the package's own CRC-32 or stream is damaged
-        raise ValueError(f'the member is corrupt ({e})') from None
+    raw = _member(z, str(info['index']), size + size // 128 + 1024)
     data = _unzstd(raw, size, 'the member')
     if len(data) != size:
         raise ValueError(f'the member holds {len(data)} bytes, the media map says {size} (size)')
