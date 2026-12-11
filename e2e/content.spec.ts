@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './nav';
 
 const LEXICON = 'tests/fixtures/anki/kaishi-sample.json';
 const BUNDLE = 'tests/fixtures/anki/kaishi-media-sample.zip';
 
 async function openContent(page: Page, path = '/') {
   await page.goto(path);
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('content-section')).toBeVisible();
 }
 
@@ -58,7 +59,7 @@ test('add the sample with its media, reload, see it listed, remove it', async ({
   await expect(page.getByTestId('content-reload')).toBeVisible();
 
   await page.getByTestId('content-reload').click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('content-source-kaishi')).toContainText('3 of 3 files');
 
   // The same file again is recognised.
@@ -71,7 +72,7 @@ test('add the sample with its media, reload, see it listed, remove it', async ({
   await expect(page.getByTestId('content-reload')).toBeVisible();
 
   await page.getByTestId('content-reload').click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('content-installed')).toContainText('Nothing imported yet');
   await page.goto('/#/briefing/conjugation');
   await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');
@@ -101,7 +102,7 @@ test('a bundle that is not a zip keeps the lexicon and says the media was not st
   await expect(result).toContainText('Media was not stored');
   await expect(result).not.toContainText('3 stored');
   await page.getByTestId('content-reload').click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('content-source-kaishi')).toContainText('0 of 3 files');
 });
 
@@ -170,7 +171,7 @@ test('opening the Content section on a lost connection says so without an uncaug
         };
       }),
   );
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('content-section')).toContainText('Reload to continue');
   await expect(page.getByTestId('content-add')).toBeDisabled();
   await page.waitForTimeout(300);
@@ -196,7 +197,7 @@ test.describe('recovery from a failed start', () => {
 
     await page.unroute(/core\.json/);
     await page.reload();
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettings(page);
     await expect(page.getByTestId('content-installed')).toContainText('Nothing imported yet');
     await page.goto('/#/briefing/conjugation');
     await expect(page.locator('[data-section="ru-verbs"]')).toHaveAttribute('data-done', 'true');

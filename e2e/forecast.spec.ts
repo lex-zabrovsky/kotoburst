@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { serializeProgress } from '../src/core/progress-file';
 import type { CardRecord } from '../src/core/types';
+import { openSettings } from './nav';
 
 test.use({ timezoneId: 'Europe/Berlin' });
 
@@ -30,7 +31,7 @@ async function seed(page: Page, text: string) {
   );
 }
 
-/** Seed progress (ru-verbs read) and open the hub; with three endings on, the pool holds 2 verbs x 3 forms = 6 cards. */
+/** Seed progress (ru-verbs read) and open the dashboard; with three endings on, the pool holds 2 verbs x 3 forms = 6 cards. */
 async function openHub(page: Page, cards: Record<string, CardRecord>) {
   await page.clock.setFixedTime(new Date(NOW_MS));
   await page.addInitScript(() => {
@@ -39,6 +40,7 @@ async function openHub(page: Page, cards: Record<string, CardRecord>) {
   await page.goto('/');
   await seed(page, serializeProgress({ cards, lessons: ['conjugation:ru-verbs'], depth: {} }, 3));
   await page.reload();
+  await page.goto('/#/dashboard');
 }
 
 const count = (page: Page, id: string) => page.getByTestId(id);
@@ -81,7 +83,7 @@ test('a count over a thousand is shortened and stays inside its own column', asy
   };
   await page.clock.setFixedTime(new Date(NOW_MS));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByTestId('content-lexicon-input').setInputFiles({ name: 'big.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lexicon)) });
   await page.getByTestId('content-add').click();
   await expect(page.getByTestId('content-reload')).toBeVisible();
@@ -89,7 +91,7 @@ test('a count over a thousand is shortened and stays inside its own column', asy
   // Every word answered once, in box 1 (10 minutes), an hour ago: all of them are due now.
   const cards = Object.fromEntries(ids.map((id) => [`conjugation:${id}.pos.f`, rec(1, NOW_MIN - HOUR)]));
   await seed(page, serializeProgress({ cards, lessons: ['conjugation:ru-verbs'], depth: { 'conjugation-lexicon': 10 * WORDS } }, 3));
-  await page.goto('/');
+  await page.goto('/#/dashboard');
   await page.reload();
 
   await expect(count(page, 'forecast-now')).toHaveText('1.1k');

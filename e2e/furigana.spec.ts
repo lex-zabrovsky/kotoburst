@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { serializeProgress } from '../src/core/progress-file';
 import type { CardRecord } from '../src/core/types';
+import { openSettings } from './nav';
 
 // With only the ru-verbs topic read, the pool is 食べる and 見る: both have kanji, so both prompts carry furigana.
 const IDS = ['jm1358280', 'jm1259290'];
@@ -39,7 +40,7 @@ async function openMission(page: Page, record: CardRecord | null) {
 
 async function chooseMode(page: Page, name: 'Furigana on' | 'Furigana auto' | 'Kanji only') {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByRole('button', { name }).click();
 }
 
@@ -49,17 +50,17 @@ const rt = (page: Page) => page.getByTestId('prompt').locator('rt');
 
 test('Display offers three states, Auto is the default, and the choice survives a reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByRole('button', { name: 'Furigana auto' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Kanji only' }).click();
   await expect(page.getByRole('button', { name: 'Kanji only' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Furigana auto' })).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByRole('button', { name: 'Kanji only' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Furigana on' }).click();
   await page.reload();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByRole('button', { name: 'Furigana on' })).toHaveAttribute('aria-pressed', 'true');
 });
 

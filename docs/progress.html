@@ -8,18 +8,18 @@
      Keep it in step with docs/backlog.md (tests/progress-page.test.ts checks ids and done flags). Rules: CLAUDE.md. -->
 <script type="application/json" id="progress-data">
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-11",
   "mainAt": "F2",
   "next": "F3",
   "pushed": "Nothing has been pushed or deployed; origin (GitHub) is set up and main is ahead of it.",
   "suite": [
-    { "label": "unit tests", "value": "841" },
+    { "label": "unit tests", "value": "860" },
     { "label": "script tests", "value": "186" },
-    { "label": "e2e tests", "value": "84" },
+    { "label": "e2e tests", "value": "85" },
     { "label": "type errors", "value": "0" },
     { "label": "build", "value": "ok" }
   ],
-  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-09, on main after the F2 merge. The three offline checks of the production build (npm run test:pwa) pass too.",
+  "suiteNote": "Unit tests (7 of them check this page), script tests, e2e, the type check and the build were all re-run on 2026-12-11, on the U1 branch (spike/ai-native, not yet merged into main). The three offline checks of the production build (npm run test:pwa) pass too.",
   "epics": [
     {
       "id": "L", "name": "Lexicon core",
@@ -74,7 +74,9 @@
       "tickets": [
         { "id": "B2", "title": "N4 verbs", "size": "M", "needs": ["M1"], "blurb": "Later stages, with new rule exceptions surfaced in briefings." },
         { "id": "B3", "title": "Questions for new patterns", "size": "S", "needs": ["M1"], "blurb": "Question and example coverage, keeping the distinct-verb test green." },
-        { "id": "B4", "title": "Verb group drill order", "size": "M", "needs": ["M1"], "blurb": "Idea, needs a discussion: drill the most frequent ichidan verbs, then the exceptions that look ichidan, and treat the rest as godan." }
+        { "id": "B4", "title": "Verb group drill order", "size": "M", "needs": ["M1"], "blurb": "Idea, needs a discussion: drill the most frequent ichidan verbs, then the exceptions that look ichidan, and treat the rest as godan." },
+        { "id": "B5", "title": "Plain negative (ない) as a mission ending", "size": "M", "needs": ["M1"], "blurb": "The あ-row stem (く→か, む→ま, る→ら, う→わ), a form id, cards and tests; its cue must stay distinct from ません." },
+        { "id": "B6", "title": "て and た forms as mission endings", "size": "M", "needs": ["B5"], "blurb": "The sound changes (って, んで, いて, いで, して, いく→いって), a form id each, cards and tests." }
       ]
     },
     {
@@ -104,6 +106,24 @@
         { "id": "E2", "title": "Installable web app", "size": "S", "needs": [], "done": true, "blurb": "Manifest, icons and a service worker that precaches the shell; the production build opens offline." },
         { "id": "E3", "title": "Native wrapper spike", "size": "M", "needs": ["E2"], "blurb": "Android, iOS and Windows; pick the wrapper only after E2." }
       ]
+    },
+    {
+      "id": "U", "name": "Front end",
+      "goal": "A front end built on what the app knows about the learner, not a skin.",
+      "tickets": [
+        { "id": "U1", "title": "Learner-model front end", "size": "L", "needs": [], "done": true, "blurb": "A lattice hub, a mission beside the scheduler's real next-card distribution, a state rail, slash commands, dashboard and settings as pages, and the verb and its instruction in one colour." }
+      ]
+    },
+    {
+      "id": "H", "name": "Briefings",
+      "goal": "A briefing explains the rule the card in front of the learner tests, not only the first activity's first idea.",
+      "tickets": [
+        { "id": "H1", "title": "Audit the conjugation briefing", "size": "S", "needs": [], "blurb": "List where the briefing assumes ます or the い-row only, contradicts itself or points at a topic that does not explain the card; fix wording and data, ticket the rest." },
+        { "id": "H2", "title": "Briefing structure per rule", "size": "M", "needs": ["H1"], "blurb": "Idea, needs a discussion: one insight per stem row and sound-change family, and how a card finds the explanation of its own rule." },
+        { "id": "H3", "title": "The あ-row insight", "size": "M", "needs": ["H2", "B5"], "blurb": "む→ま, る→ら, く→か, う→わ and the rest, with examples and a question per topic; the briefing setup offers the ない ending." },
+        { "id": "H4", "title": "Briefings for nouns and fill-in", "size": "S", "needs": ["H2"], "blurb": "Idea, needs a discussion: neither activity has lessons; decide whether each needs one and what a missing briefing looks like." },
+        { "id": "H5", "title": "The て and た insights", "size": "M", "needs": ["H2", "B6"], "blurb": "The sound-change families (って, んで, いて, いで, して and the いく exception) with examples and a question per topic." }
+      ]
     }
   ],
   "questions": [
@@ -131,6 +151,7 @@
     { "area": "F2", "what": "noun reading", "count": 5 },
     { "area": "M2", "what": "kanji lexicon", "count": 9 },
     { "area": "L2b", "what": "app switch", "count": 6 },
+    { "area": "U1", "what": "learner-model front end", "count": 8 },
     { "area": "Cleanup", "what": "test-only fixtures to remove", "count": 1 }
   ],
   "debt": [
@@ -161,7 +182,8 @@
     { "date": "2026-12-09", "ids": "M4", "title": "Credits screen", "text": "Hub settings gain a Credits section with the JMdict and KANJIDIC2 attribution, licence and links, quoted from docs/credits.md; a test keeps the two in step." },
     { "date": "2026-12-09", "ids": "E2", "title": "Installable web app", "text": "The production build has a manifest, icons and a small service worker that precaches the shell, so it installs and opens offline; fonts are cached when first used. The dev server and the e2e suite never register the worker." },
     { "date": "2026-12-09", "ids": "", "title": "Clean-up batch", "text": "Stats bars say what they count and shorten counts over a thousand, the Anki and JMdict scripts end malformed input in a clear message, and a furigana e2e covers a card turning known." },
-    { "date": "2026-12-09", "ids": "F2", "title": "Nouns, kanji to kana", "text": "A third activity: the card shows a written noun and the learner types its reading. Nouns come from an imported lexicon and unlock by the frequency drip; a correct answer makes the noun discoverable, so fill-in covers nouns too. On the real Kaishi deck: 622 nouns, 21 kana-only ones left out." }
+    { "date": "2026-12-09", "ids": "F2", "title": "Nouns, kanji to kana", "text": "A third activity: the card shows a written noun and the learner types its reading. Nouns come from an imported lexicon and unlock by the frequency drip; a correct answer makes the noun discoverable, so fill-in covers nouns too. On the real Kaishi deck: 622 nouns, 21 kana-only ones left out." },
+    { "date": "2026-12-11", "ids": "U1", "title": "Learner-model front end", "text": "The hub is a lattice of every item tinted by its weakest card; the mission shows the scheduler's real next-card distribution beside the card; a rail reads the learner's state on every screen; / opens slash commands (hub, dashboard, settings, mission and briefing by type); stats and settings became pages; on a conjugation card the verb and its Make it line share one colour. Built as a spike, then adopted. Nothing in core changed." }
   ]
 }
 </script>

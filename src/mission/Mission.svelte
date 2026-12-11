@@ -3,13 +3,20 @@
   import { session } from '../app/session.svelte';
   import type { Card } from '../core/activity';
   import { showFurigana } from '../core/furigana';
-  import { commonPrefixLength } from '../core/japanese';
+  import { formatInterval } from '../core/format';
+  import { commonPrefixLength, normalizeAnswer } from '../core/japanese';
   import { MissionEngine, type AnswerResult } from '../core/mission';
-  import Burst from '../ui/Burst.svelte';
+  import { INTERVALS_MIN } from '../core/scheduler';
+  import type { CardRecord } from '../core/types';
   import CardMeter from '../ui/CardMeter.svelte';
-  import Cue from '../ui/Cue.svelte';
-  import { advanceDelayMs, burstCount, comboLabel, meterPercent, shimmerSeconds, stopHoldMs } from '../ui/feedback';
+  import { cueColor, cueFor } from '../ui/cues';
+  import { advanceDelayMs, meterPercent, shimmerSeconds, stopHoldMs } from '../ui/feedback';
   import { FONTS, pickFont } from '../ui/fonts';
+  import { parseCommand } from '../ux/commands';
+  import Palette from '../ux/Palette.svelte';
+  import { Palette as PaletteState } from '../ux/paletteState.svelte';
+  import { candidates, entropyBits, type Candidate } from '../ux/trace';
+  import { ui } from '../ux/ui.svelte';
 
   let { activityId }: { activityId: string } = $props();
 
@@ -28,6 +35,8 @@
         })
       : null;
 
+  interface LogLine { n: number; from: string; wrote: string; to: string; ok: boolean; b0: number | null; b1: number; ms: number | null }
+
   let empty = $state(false);
   let card = $state<Card | null>(null);
   let result = $state<AnswerResult | null>(null);
@@ -38,53 +47,88 @@
   let locked = $state(false);
   let holdMs = $state(0);
   let phase = $state<'idle' | 'ok' | 'no'>('idle');
-  let anim = $state<'' | 'hit' | 'stop' | 'out' | 'in'>('');
-  let combo = $state<string | null>(null);
-  let burst = $state<{ key: number; n: number; streak: number } | null>(null);
+  let anim = $state<'' | 'out' | 'in'>('');
   let brk = $state(false);
   let audioUrl = $state<string | null>(null);
   /** Whether this card's prompt shows furigana; decided when the card is drawn and held until the next one. */
   let showRuby = $state(true);
   let inputEl = $state<HTMLInputElement>();
+  let note = $state('');
+  /** The distribution this card was drawn from, the record it had when drawn, and what the answer did to it. */
+  let dist = $state<Candidate[]>([]);
+  let before = $state<CardRecord | undefined>(undefined);
+  let commitMs = $state<number | null>(null);
+  let log = $state<LogLine[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let advancing = false;
-  let burstKey = 0;
+  let prevId: string | null = null;
 
+  const targets = $derived(session.activities.map((a) => ({ id: a.id, title: a.title, briefing: (session.lessons[a.id] ?? []).length > 0 })));
+  const palette = new PaletteState(() => input, () => targets);
+  const HELP = '/hub · /dashboard · /settings · /mission:<type> · /briefing:<type>';
   const font = $derived(fontIdx === null ? null : FONTS[fontIdx]!);
   const label = $derived(!result ? 'Check answer' : locked ? 'Look closely' : 'Next card');
   const requires = $derived(deck?.items.find((i) => i.id === result?.card.itemId)?.requires);
+  const cue = $derived(cueFor(card?.cue));
+  const rec = $derived(result ? result.record : before);
+  const hBits = $derived(entropyBits(dist));
+  const sampledAt = $derived(dist.findIndex((c) => c.card.id === card?.id));
+  const typedNorm = $derived(normalizeAnswer(wrote));
+  const aligned = $derived(result ? [...result.expected].filter((ch, i) => typedNorm[i] === ch).length : 0);
+  const pct = (p: number) => (p >= 0.995 ? '100' : (p * 100).toFixed(p < 0.1 ? 1 : 0));
+  const boxVar = (b: number | null | undefined) => (b === null || b === undefined ? 'var(--faint)' : `var(--b${b})`);
 
-  function draw(animateIn: boolean) {
+  function draw() {
     const c = engine!.next();
     if (!c) {
       empty = true;
       return;
     }
     card = c;
+    dist = candidates({
+      activity: activity!, deck: deck!, sourceId: session.sourceId, settings: $state.snapshot(session.settings),
+      progress: engine!.progress, nowMin: Math.floor(Date.now() / 60_000), prevId,
+    });
+    before = engine!.progress.cards[c.id] ? { ...engine!.progress.cards[c.id]! } : undefined;
+    prevId = c.id;
+    commitMs = null;
     showRuby = showFurigana(session.settings.furigana, engine!.progress.cards[c.id]);
     result = null;
     phase = 'idle';
     input = '';
     locked = false;
     advancing = false;
-    combo = null;
-    burst = null;
     audioUrl = null;
     fontIdx = session.settings.fonts ? pickFont(fontIdx, Math.random) : null;
-    anim = animateIn && !RM ? 'in' : '';
+    anim = RM ? '' : 'in';
     tick().then(() => inputEl?.focus({ preventScroll: true }));
+  }
+
+  function runCommand(text: string) {
+    const c = parseCommand(text, targets);
+    if (c.kind === 'go') location.hash = c.hash;
+    else note = c.kind === 'help' ? HELP : `cannot read “${c.text}”. ${HELP}`;
+    input = '';
   }
 
   function submit() {
     if (!engine || !card) return;
     if (result) return advance();
+    if (/^\s*[/／]/.test(input)) return runCommand(input);
     if (!input.trim()) return;
+    note = '';
     const r = engine.answer(input);
     wrote = input.trim();
     result = r;
     stats = engine.stats;
     phase = r.ok ? 'ok' : 'no';
-    void session.commit(structuredClone(engine.progress));
+    const t0 = performance.now();
+    void session.commit(structuredClone(engine.progress)).then(() => {
+      commitMs = performance.now() - t0;
+      const last = log[log.length - 1];
+      if (last) last.ms = commitMs;
+    });
+    log = [...log, { n: stats.n, from: r.from, wrote, to: r.expected, ok: r.ok, b0: before ? before.box : null, b1: r.record.box, ms: null }].slice(-40);
     const audio = card.reveal?.audio;
     if (audio) {
       const shown = card;
@@ -94,17 +138,11 @@
     }
     clearTimeout(timer);
     if (r.ok) {
-      combo = comboLabel(r.streak);
-      if (!RM) {
-        anim = 'hit';
-        burst = { key: ++burstKey, n: burstCount(r.streak), streak: r.streak };
-      }
       // A fill-in card shows its sentence after the answer: it waits for Next instead of moving on by itself.
       if (!card.reveal) timer = setTimeout(advance, advanceDelayMs(r.streak));
     } else {
       holdMs = stopHoldMs(r.prevStreak);
       locked = true;
-      if (!RM) anim = 'stop';
       brk = true;
       setTimeout(() => (brk = false), 400);
       timer = setTimeout(() => (locked = false), holdMs);
@@ -117,13 +155,14 @@
     clearTimeout(timer);
     if (phase === 'ok' && !RM) {
       anim = 'out';
-      timer = setTimeout(() => draw(true), Math.max(120, shimmerSeconds(stats.streak) * 600));
+      timer = setTimeout(draw, Math.max(120, shimmerSeconds(stats.streak) * 600));
     } else {
-      draw(false);
+      draw();
     }
   }
 
   function onKey(e: KeyboardEvent) {
+    if (palette.handle(e, { fill: (s) => (input = s), run: runCommand, clear: () => (input = '') })) return;
     // Enter while an IME is composing confirms the conversion; it must not submit.
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
@@ -131,7 +170,7 @@
     }
   }
 
-  onMount(() => draw(false));
+  onMount(draw);
   onDestroy(() => clearTimeout(timer));
 </script>
 
@@ -149,153 +188,243 @@
     {/if}
   </div>
 {:else}
-  <header class="bar">
-    <a class="btn ghost" href="#/">← Hub</a>
-    <span class="fnt" data-testid="stats">
-      {stats.ok} of {stats.n} correct · streak <b data-testid="streak">{stats.streak}</b> · best {stats.best}
-    </span>
-  </header>
+  <div class="decode">
+    <section class="lane">
+      <header class="bar">
+        <a class="btn ghost" href="#/">← Hub</a>
+        <span class="fnt" data-testid="stats">
+          {stats.ok} of {stats.n} correct · streak <b data-testid="streak">{stats.streak}</b> · best {stats.best}
+        </span>
+      </header>
+      <p class="setup fnt" data-testid="setup-line">
+        {activity.setupSummary(session.settings)}
+        {#if (session.lessons[id] ?? []).length > 0}<a class="link" href={`#/briefing/${id}`}>Change in briefing</a>{/if}
+      </p>
 
-  <p class="setup fnt" data-testid="setup-line">
-    {activity.setupSummary(session.settings)}
-    {#if (session.lessons[id] ?? []).length > 0}<a class="link" href={`#/briefing/${id}`}>Change in briefing</a>{/if}
-  </p>
-
-  {#if card}
-    <div
-      class="card" class:ok={phase === 'ok'} class:no={phase === 'no'}
-      class:hit={anim === 'hit'} class:stop={anim === 'stop'} class:out={anim === 'out'} class:in={anim === 'in'}
-      data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'}
-    >
-      <CardMeter percent={meterPercent(stats.streak)} hot={stats.streak >= 5} broken={brk} />
-      <div class="big" class:sentence={!!card.gap} data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
-        {#if card.gap}
-          {card.gap.before}<input
-            bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
-            class="gap" data-testid="gap-input" type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false"
-            placeholder={card.gap.hint} aria-label={`Fill in the gap: ${card.gap.hint}`} style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
-          />{card.gap.after}
-        {:else if card.ruby}
-          <ruby>{card.ruby.base}{#if showRuby}<rt>{card.ruby.reading}</rt>{/if}</ruby>
-        {:else}{card.from}{/if}
-      </div>
-      <div class="sub">{card.sub}</div>
-      <div class="askrow">
-        {#if card.cue}<Cue id={card.cue} size={24} />{/if}
-        <div class="ask" data-testid="ask">{card.ask}</div>
-      </div>
-      {#if combo}<span class="cmb" style:font-size={0.9 + Math.min(stats.streak, 10) * 0.07 + 'rem'}>{combo}</span>{/if}
-      {#if burst}{#key burst.key}<Burst n={burst.n} streak={burst.streak} />{/key}{/if}
-    </div>
-    <div class="answerrow">
-      {#if !card.gap}
-        <input
-          bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
-          type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
-          placeholder="Answer in hiragana"
-        />
-      {/if}
-      <button class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">→</span></button>
-    </div>
-
-    <div class="fb" data-testid="feedback" aria-live="polite">
-      {#if result}
-        {@const i = commonPrefixLength(result.from, result.expected)}
-        <div class="res" class:good={result.ok} class:badc={!result.ok}>
-          {result.ok ? 'Correct' : `Not quite. You wrote ${wrote}`}
+      {#if card}
+        <div
+          class="stage" class:out={anim === 'out'} class:in={anim === 'in'} class:miss={phase === 'no'}
+          data-testid="card" data-state={phase} style:--sp={shimmerSeconds(stats.streak) + 's'} style:--t={cueColor(card.cue)}
+        >
+          <CardMeter percent={meterPercent(stats.streak)} hot={stats.streak >= 5} broken={brk} />
+          <p class="who">
+            <span>{activity.title}</span><span>item {card.itemId}</span>
+            {#if cue}<span class="tag">{cue.label}</span>{/if}
+          </p>
+          <div class="big" class:sentence={!!card.gap} data-testid="prompt" style:font-family={font ? `'${font.family}', ${font.generic}` : null}>
+            {#if card.gap}
+              {card.gap.before}<input
+                bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
+                class="gap" data-testid="gap-input" type="text" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false"
+                placeholder={card.gap.hint} aria-label={`Fill in the gap: ${card.gap.hint}`} style:width={`${Math.max(card.gap.hint.length * 0.35, card.to.length) + 1.2}em`}
+              />{card.gap.after}
+            {:else if card.ruby}
+              <ruby>{card.ruby.base}{#if showRuby}<rt>{card.ruby.reading}</rt>{/if}</ruby>
+            {:else}{card.from}{/if}
+          </div>
+          <div class="sub">{card.sub}</div>
+          <div class="ask" data-testid="ask">{card.ask}</div>
         </div>
-        {#if result.card.reveal}
-          {@const rv = result.card.reveal}
-          <div class="swap" data-testid="expected">{result.expected}</div>
-          <div class="reveal" data-testid="reveal">
-            <div class="rvtext" lang="ja">
-              {#if rv.furigana && session.settings.furigana !== 'off'}
-                {#each rv.furigana as seg, n (n)}{#if seg[1]}<ruby>{seg[0]}<rt>{seg[1]}</rt></ruby>{:else}{seg[0]}{/if}{/each}
-              {:else}{rv.text}{/if}
+
+        <div class="fb" data-testid="feedback" aria-live="polite">
+          {#if result}
+            {@const i = commonPrefixLength(result.from, result.expected)}
+            <div class="res" class:good={result.ok} class:badc={!result.ok}>
+              {result.ok ? 'Correct' : `Not quite. You wrote ${wrote}`}
             </div>
-            {#if rv.translation}<div class="sub" data-testid="reveal-translation">{rv.translation}</div>{/if}
-            {#if audioUrl}
-              <button class="btn ghost" data-testid="play-audio" onmousedown={(e) => e.preventDefault()} onclick={() => new Audio(audioUrl!).play().catch(() => {})}>▶ Play</button>
+            {#if result.card.reveal}
+              {@const rv = result.card.reveal}
+              <div class="swap" data-testid="expected">{result.expected}</div>
+              <div class="reveal" data-testid="reveal">
+                <div class="rvtext" lang="ja">
+                  {#if rv.furigana && session.settings.furigana !== 'off'}
+                    {#each rv.furigana as seg, n (n)}{#if seg[1]}<ruby>{seg[0]}<rt>{seg[1]}</rt></ruby>{:else}{seg[0]}{/if}{/each}
+                  {:else}{rv.text}{/if}
+                </div>
+                {#if rv.translation}<div class="sub" data-testid="reveal-translation">{rv.translation}</div>{/if}
+                {#if audioUrl}
+                  <button class="btn ghost" data-testid="play-audio" onmousedown={(e) => e.preventDefault()} onclick={() => new Audio(audioUrl!).play().catch(() => {})}>▶ Play</button>
+                {/if}
+              </div>
+            {:else}
+              <div class="swap">{result.from.slice(0, i)}<s>{result.from.slice(i)}</s> {result.expected.slice(0, i)}<b>{result.expected.slice(i)}</b></div>
+              <div class="chars" aria-hidden="true">
+                {#each [...result.expected] as ch, k (k)}<span class:hit={typedNorm[k] === ch}>{ch}</span>{/each}
+                <em>{aligned}/{[...result.expected].length} aligned</em>
+              </div>
             {/if}
-          </div>
-        {:else}
-          <div class="swap">{result.from.slice(0, i)}<s>{result.from.slice(i)}</s> {result.expected.slice(0, i)}<b>{result.expected.slice(i)}</b></div>
-        {/if}
-        <div class="sub">{result.why}</div>
-        {#if !result.ok}
-          {#if !RM}<div class="hold"><i style:--hd={holdMs + 'ms'}></i></div>{/if}
-          <div class="fnt">
-            {result.prevStreak >= 3 ? `Streak of ${result.prevStreak} stopped. ` : ''}Look at the change before moving on.
-            {#if (session.lessons[activityId] ?? []).length > 0}<a class="link" href={`#/briefing/${activityId}`} onclick={() => (session.briefingTarget = requires ?? null)}>Review in the briefing</a>{/if}
-          </div>
-        {/if}
+            <div class="sub">{result.why}</div>
+            {#if !result.ok}
+              {#if !RM}<div class="hold"><i style:--hd={holdMs + 'ms'}></i></div>{/if}
+              <div class="fnt">
+                {result.prevStreak >= 3 ? `Streak of ${result.prevStreak} stopped. ` : ''}Look at the change before moving on.
+                {#if (session.lessons[activityId] ?? []).length > 0}<a class="link" href={`#/briefing/${activityId}`} onclick={() => (session.briefingTarget = requires ?? null)}>Review in the briefing</a>{/if}
+              </div>
+            {/if}
+          {:else if note}
+            <div class="fnt">{note}</div>
+          {/if}
+        </div>
+
+        <form class="promptline" onsubmit={(e) => { e.preventDefault(); submit(); }}>
+          {#if !card.gap}<Palette {palette} text={input} onpick={runCommand} />{/if}
+          <span class="p" aria-hidden="true">›</span>
+          {#if !card.gap}
+            <input
+              bind:this={inputEl} bind:value={input} onkeydown={onKey} readonly={!!result}
+              type="text" lang="ja" data-testid="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
+              placeholder="answer in hiragana  ·  or / for commands"
+            />
+          {:else}
+            <span class="fnt grow">type in the sentence above</span>
+          {/if}
+          <button type="button" class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">→</span></button>
+        </form>
       {/if}
-    </div>
-  {/if}
+
+      {#if log.length > 0}
+        <ol class="log" aria-label="This session">
+          {#each log.slice().reverse() as l (l.n)}
+            <li class:ok={l.ok}>
+              <span class="n">{String(l.n).padStart(3, '0')}</span>
+              <span class="mk">{l.ok ? '✓' : '✗'}</span>
+              <span class="tx">{l.from} → {l.ok ? l.to : `${l.wrote} (${l.to})`}</span>
+              <span class="bx"><i style:--c={boxVar(l.b0)}></i>→<i style:--c={boxVar(l.b1)}></i> box {l.b0 ?? '·'}→{l.b1}</span>
+              <span class="ms">{l.ms === null ? '' : `${l.ms.toFixed(1)}ms`}</span>
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </section>
+
+    {#if card}
+      <aside class="trace" aria-label="Scheduler trace">
+        <h3 class="lbl">next card · p</h3>
+        <div class="mass" role="img" aria-label={`Draw probability over ${dist.length} cards`}>
+          {#each dist as c (c.card.id)}
+            <i class:me={c.card.id === card.id} style:width={`${c.p * 100}%`} style:--c={boxVar(c.record?.box)}></i>
+          {/each}
+        </div>
+        <div class="axis fnt"><span>0</span><span>{dist.length} cards · H = {hBits.toFixed(2)} bits</span><span>1</span></div>
+        <ol class="rows">
+          {#each dist.slice(0, 7) as c (c.card.id)}
+            <li class:me={c.card.id === card.id}>
+              <span class="p">{pct(c.p)}%</span>
+              <span class="mk">{c.card.id === card.id ? '▸' : ''}</span>
+              <span class="lab" lang="ja">{c.card.from}<small>{cueFor(c.card.cue)?.label ?? ''}</small></span>
+              <span class="bx"><i style:--c={boxVar(c.record?.box)}></i>{c.record ? `box ${c.record.box}` : 'new'}</span>
+            </li>
+          {/each}
+          {#if sampledAt >= 7}
+            <li class="me"><span class="p">{pct(dist[sampledAt]!.p)}%</span><span class="mk">▸</span><span class="lab" lang="ja">{card.from}<small>{cue?.label ?? ''}</small></span><span class="bx">rank {sampledAt + 1}</span></li>
+          {/if}
+          {#if dist.length > 7}<li class="fnt more">… {dist.length - 7} more</li>{/if}
+        </ol>
+
+        <h3 class="lbl">this card</h3>
+        <dl class="rec">
+          <dt>id</dt><dd class="id">{card.id.split(':').slice(-1)[0]}</dd>
+          <dt>box</dt>
+          <dd>
+            <span class="steps" aria-hidden="true">{#each [0, 1, 2, 3, 4, 5] as b (b)}<i class:on={rec?.box === b} class:was={result && before?.box === b && before.box !== rec?.box} style:--c={`var(--b${b})`}></i>{/each}</span>
+            {#if result}{before ? before.box : '·'} → {result.record.box}{:else}{rec ? rec.box : 'new'}{/if}
+          </dd>
+          <dt>answered</dt><dd>{#if rec}{rec.ok}/{rec.n}{:else}never{/if}</dd>
+          <dt>next due</dt><dd>{#if result}{result.ok ? formatInterval(INTERVALS_MIN[result.record.box]!) : 'now'}{:else}–{/if}</dd>
+          <dt>written</dt><dd>{commitMs === null ? (result ? '…' : '–') : `${commitMs.toFixed(1)} ms`}</dd>
+        </dl>
+      </aside>
+    {/if}
+  </div>
 {/if}
 
 <style>
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 40px 20px 28px; text-align: center; margin: 14px 0; }
-  .card.ok { box-shadow: 0 0 18px rgba(95, 212, 154, .22); }
-  .card.no { box-shadow: 0 0 18px rgba(255, 74, 74, .22); }
-  .big { font: 500 3.2rem/1.2 var(--serif); letter-spacing: .04em; }
-  rt { font: 500 .36em system-ui, "Hiragino Sans", sans-serif; color: var(--acc); letter-spacing: .06em; }
-  .askrow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
-  .ask { font-weight: 600; text-align: left; }
-  .setup { margin: 0 0 4px; text-align: center; }
-  /* One shared size keeps the button an exact square the height of the answer box. */
-  .answerrow { --ctl: 3.25rem; display: flex; align-items: center; gap: 8px; }
-  .go { flex: none; width: var(--ctl); height: var(--ctl); padding: 0; font-size: 1.6rem; line-height: 1; }
-  input { flex: 1; min-width: 0; box-sizing: border-box; height: var(--ctl); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 1.4rem; text-align: center; }
-  .fb { min-height: 112px; margin-top: 14px; text-align: center; }
+  .decode { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 36px; align-items: start; min-height: 100%; }
+  @media (max-width: 1100px) { .decode { grid-template-columns: minmax(0, 1fr); } }
+  .lane { min-width: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 62px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .bar [data-testid='stats'] b { color: var(--acc); font-weight: 600; }
+  .setup { margin: 0 0 12px; }
+
+  .stage { position: relative; padding: 28px 28px 22px; margin: 6px 0 10px; border-left: 2px solid var(--faint); background: var(--panel); }
+  .stage[data-state='ok'] { border-left-color: var(--b3); }
+  .stage[data-state='no'] { border-left-color: var(--b0); }
+  .who { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .tag { color: var(--t, var(--fg)); }
+  /* The verb and the instruction wear one colour (the cue's), so the request is read before the line is. */
+  .big { font: 500 3.6rem/1.25 var(--serif); letter-spacing: .04em; color: var(--t, var(--acc)); }
+  .big.sentence { font-size: 1.7rem; line-height: 1.9; letter-spacing: .02em; }
+  rt { font: 500 .34em var(--jp); color: var(--t, var(--mut)); opacity: .85; letter-spacing: .08em; }
+  .stage > .sub { margin-top: 2px; }
+  .ask { margin-top: 12px; color: var(--t, var(--fg)); font-weight: 600; }
+  .ask::before { content: '▸ '; opacity: .7; }
+
+  .fb { min-height: 118px; margin: 6px 0 12px; }
   .res { font-weight: 600; }
   .good { color: var(--ok); }
   .badc { color: var(--bad); }
-  .swap { font: 1.6rem var(--serif); margin: 6px 0; }
-  .big.sentence { font-size: 1.6rem; letter-spacing: .02em; line-height: 1.9; }
-  .gap { display: inline-block; vertical-align: baseline; margin: 0 .15em; height: auto; padding: 0 .2em; border: 0; border-bottom: 2px solid var(--acc); border-radius: 0; background: transparent; font: inherit; text-align: center; }
-  .gap:focus-visible { outline: none; border-bottom-width: 3px; background: rgba(255, 142, 126, .08); }
-  .gap::placeholder { color: var(--mut); font-size: .6em; }
+  .swap { font: 1.5rem var(--serif); margin: 6px 0 2px; }
+  .swap s { color: var(--dim); text-decoration-thickness: 1px; }
+  .swap b { color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .chars { display: flex; gap: 2px; align-items: baseline; margin: 2px 0 6px; font: 15px var(--jp); }
+  .chars span { padding: 0 4px; border-bottom: 2px solid var(--b0); color: var(--b0); }
+  .chars span.hit { border-bottom-color: var(--b3); color: var(--b3); }
+  .chars em { margin-left: 10px; font: 11px var(--mono); color: var(--dim); font-style: normal; }
   .reveal { margin: 8px 0; }
-  .rvtext { font: 1.4rem/2 var(--serif); }
-  .swap s { color: var(--mut); text-decoration-thickness: 2px; }
-  .swap b { color: var(--acc); font-weight: 700; }
-  .hold { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 10px auto 0; max-width: 220px; }
+  .rvtext { font: 1.35rem/2 var(--serif); }
+  .gap { display: inline-block; vertical-align: baseline; margin: 0 .15em; padding: 0 .2em; border: 0; border-bottom: 2px solid var(--acc); background: transparent; font: inherit; text-align: center; }
+  .gap::placeholder { color: var(--dim); font-size: .6em; }
+  .hold { height: 2px; background: var(--line); overflow: hidden; margin: 8px 0 0; max-width: 240px; }
   .hold i { display: block; height: 100%; background: var(--bad); width: 100%; }
-  .link { color: var(--acc); text-decoration: underline; margin-left: 4px; }
-  .cmb { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); font-weight: 700; color: #ffd166; letter-spacing: .04em; white-space: nowrap; pointer-events: none; }
+
+  .promptline { --ctl: 2.9rem; position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 0 12px; margin-top: auto; background: var(--bg); border-top: 1px solid var(--line); }
+  .promptline .p { color: var(--acc); }
+  .promptline input { flex: 1; min-width: 0; height: var(--ctl); font-size: 20px; padding: 6px 2px; caret-color: var(--acc); }
+  .promptline .grow { flex: 1; }
+  /* One shared size keeps the button an exact square the height of the answer box, and a 44px touch target. */
+  .go { flex: none; width: var(--ctl); height: var(--ctl); padding: 0; font-size: 20px; line-height: 1; }
+
+  .log { list-style: none; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .log li { display: grid; grid-template-columns: 3ch 2ch minmax(0, 1fr) auto 7ch; gap: 0 10px; padding: 1px 0; }
+  .log li.ok .mk { color: var(--ok); }
+  .log li:not(.ok) .mk { color: var(--bad); }
+  .log .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--jp); color: var(--mut); }
+  .log .ms { text-align: right; color: var(--dim); }
+  .bx { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .bx i { display: inline-block; width: 8px; height: 8px; background: var(--c); }
+
+  .trace { position: sticky; top: 0; padding-top: 6px; }
+  .trace .lbl { margin: 18px 0 6px; }
+  .trace .lbl:first-child { margin-top: 0; }
+  .mass { display: flex; height: 22px; background: var(--line); overflow: hidden; }
+  .mass i { flex: none; height: 100%; background: color-mix(in oklch, var(--c) 60%, transparent); box-shadow: inset -1px 0 var(--bg); }
+  .mass i.me { background: var(--c); outline: 2px solid var(--acc); outline-offset: 1px; z-index: 1; }
+  .axis { display: flex; justify-content: space-between; margin-top: 3px; font-size: 10.5px; }
+  .rows { list-style: none; margin: 10px 0 0; padding: 0; }
+  .rows li { display: grid; grid-template-columns: 5ch 1.5ch minmax(0, 1fr) auto; gap: 0 8px; padding: 1px 0; color: var(--mut); }
+  .rows li.me { color: var(--acc); }
+  .rows .p { text-align: right; }
+  .rows .lab { font-family: var(--jp); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rows small { margin-left: 8px; font: 10.5px var(--mono); color: var(--dim); }
+  .rows .more { display: block; padding-left: 5ch; }
+  .rec { display: grid; grid-template-columns: auto 1fr; gap: 1px 14px; margin: 0; }
+  .rec dt { color: var(--dim); }
+  .rec dd { margin: 0; text-align: right; color: var(--acc); }
+  .rec .id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
+  .steps { display: inline-flex; gap: 2px; margin-right: 8px; vertical-align: middle; }
+  .steps i { width: 10px; height: 8px; background: var(--c); opacity: .22; }
+  .steps i.on { opacity: 1; }
+  .steps i.was { opacity: .6; outline: 1px dashed var(--c); outline-offset: 1px; background: transparent; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .card { transition: border-color .2s; }
-    .cmb { animation: cmb 1s ease-out forwards; }
-    @keyframes cmb {
-      from { opacity: 0; transform: translate(-50%, 10px) scale(.7); }
-      20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
-      to { opacity: 0; transform: translate(-50%, -28px) scale(1); }
-    }
-    .card.hit { animation: hit .35s ease-out; }
-    @keyframes hit {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.04); box-shadow: 0 0 28px 4px rgba(95, 212, 154, .4); }
-      100% { transform: scale(1); box-shadow: none; }
-    }
-    .card.hit::after {
-      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(100deg, transparent 35%, rgba(255, 200, 150, .35) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat;
-      animation: shine var(--sp, .5s) cubic-bezier(.5, 0, 1, .5) forwards;
-    }
-    @keyframes shine { to { background-position: -150% 0; } }
-    .card.out { animation: out calc(var(--sp, .3s) * .6) cubic-bezier(.6, 0, 1, .6) forwards; }
-    @keyframes out { to { transform: translateX(60px); opacity: 0; } }
-    .card.in { animation: in var(--sp, .3s) cubic-bezier(0, .6, .4, 1); }
-    @keyframes in { from { transform: translateX(-60px); opacity: 0; } }
-    .card.stop { animation: stop .5s linear forwards; }
-    @keyframes stop {
-      0% { transform: translateX(0); } 8% { transform: translateX(16px); } 18% { transform: translateX(-12px); }
-      30% { transform: translateX(7px); } 42% { transform: translateX(-3px); }
-      55%, 100% { transform: translateX(0); filter: saturate(.35) brightness(.85); }
-    }
+    .stage.in .big, .stage.in .sub, .stage.in .ask { animation: decode var(--sp, .35s) steps(10, end) backwards; }
+    .stage.in .sub { animation-delay: .08s; }
+    .stage.in .ask { animation-delay: .16s; }
+    @keyframes decode { from { clip-path: inset(0 100% 0 0); opacity: .4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+    .stage.out { animation: out calc(var(--sp, .3s) * .6) ease-in forwards; }
+    @keyframes out { to { opacity: 0; transform: translateX(-24px); } }
+    .stage.miss { animation: miss .45s steps(2, end); }
+    @keyframes miss { 0%, 40% { opacity: .35; } 20%, 60%, 100% { opacity: 1; } }
     .hold i { animation: hold var(--hd, 2s) linear forwards; }
     @keyframes hold { to { width: 0; } }
   }
