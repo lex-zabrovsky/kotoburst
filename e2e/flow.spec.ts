@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './nav';
 
 /**
  * These tests read each verb's reading off the furigana line, so they pin furigana to "on" (the default, Auto, hides it
@@ -93,7 +94,7 @@ test('hub → briefing → mission → progress persists', async ({ page }) => {
   await expect(page.getByTestId('streak')).toHaveText('0');
 
   await page.reload();
-  await page.goto('/#/');
+  await page.goto('/#/dashboard');
   await expect(page.getByTestId('stat-seen')).toHaveText('2');
 });
 
@@ -147,9 +148,9 @@ test('opening a mission with nothing unlocked explains why instead of bouncing t
   await expect(page.getByRole('link', { name: 'Open the briefing' })).toBeVisible();
 });
 
-test('every mission card shows its modality icon', async ({ page }) => {
+test('every mission card shows its modality tag', async ({ page }) => {
   await startMission(page);
-  await expect(page.getByTestId('card').getByRole('img', { name: 'polite', exact: true })).toBeVisible();
+  await expect(page.getByTestId('card').locator('.tag')).toHaveText('polite');
 });
 
 test('the mission shows a read-only setup line that links back to the briefing', async ({ page }) => {
@@ -165,14 +166,14 @@ test('settings stored by an earlier version are honoured by the mission', async 
   await startMission(page);
   await expect(page.getByTestId('setup-line')).toContainText('Form → dictionary · ます ません');
   await expect(page.getByTestId('ask')).toHaveText('What is the dictionary form?');
-  const cue = page.getByTestId('card').getByRole('img');
-  await expect(cue).toHaveCount(1);
-  expect(['polite', 'polite negative']).toContain(await cue.getAttribute('aria-label'));
+  const tag = page.getByTestId('card').locator('.tag');
+  await expect(tag).toHaveCount(1);
+  expect(['polite', 'polite negative']).toContain((await tag.innerText()).toLowerCase());
 });
 
 test('the hub no longer holds activity-specific settings', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByText('Direction')).toHaveCount(0);
   await expect(page.getByText('Endings to drill')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /ません/ })).toHaveCount(0);
@@ -197,11 +198,11 @@ test('the last enabled ending cannot be switched off in the setup panel', async 
   await expect(page.getByTestId('setup-end-pos')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('hub: honest empty dashboard, then real numbers, and app settings are sectioned', async ({ page }) => {
-  await page.goto('/');
+test('dashboard: honest empty numbers, and app settings are sectioned', async ({ page }) => {
+  await page.goto('/#/dashboard');
   await expect(page.getByTestId('stats-empty')).toContainText('Nothing answered yet');
   await expect(page.getByTestId('stat-accuracy')).toHaveText('—');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByRole('heading', { name: 'Display' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Session' })).toBeVisible();
   await expect(page.getByText('Progress is saved on this device.')).toBeVisible();
@@ -213,8 +214,14 @@ test('no horizontal overflow at phone width on hub, briefing and mission', async
     localStorage.setItem('kotoburst-settings', JSON.stringify({ forms: { pos: true, neg: true, past: true, pneg: true } })),
   );
   await page.goto('/');
-  await expect(page.getByTestId('stats')).toBeVisible();
+  await expect(page.locator('[data-activity="conjugation"] .lattice')).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
+
+  for (const place of ['dashboard', 'settings']) {
+    await page.goto(`/#/${place}`);
+    await expect(page.getByRole('heading', { name: place })).toBeVisible();
+    expect(await overflow(), place).toBeLessThanOrEqual(0);
+  }
 
   await page.goto('/#/briefing/conjugation');
   await expect(page.locator('[data-section="intro"] [data-testid="example"]').first()).toBeVisible();
@@ -324,23 +331,32 @@ test.describe('briefing topic cards', () => {
 });
 
 test.describe('mission card layout', () => {
-  async function expectInlineIcon(page: Page) {
-    const icon = page.getByTestId('card').getByRole('img');
-    const text = page.getByTestId('ask');
-    const [ib, tb] = [await icon.boundingBox(), await text.boundingBox()];
-    expect(ib!.height).toBeLessThanOrEqual(28);
-    expect(Math.abs(ib!.y + ib!.height / 2 - (tb!.y + tb!.height / 2))).toBeLessThanOrEqual(6);
+  const AFFIRM = 'rgb(108, 196, 255)';
+  const NEGATE = 'rgb(255, 180, 84)';
+
+  /** The dictionary verb, the form tag and the instruction line wear one colour, so the request is read before the line is. */
+  async function expectSharedColour(page: Page, colour: string) {
+    const colourOf = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).color);
+    expect(await colourOf('[data-testid="prompt"]')).toBe(colour);
+    expect(await colourOf('[data-testid="card"] .tag')).toBe(colour);
+    expect(await colourOf('[data-testid="ask"]')).toBe(colour);
   }
 
-  test('the cue icon is text-sized and vertically aligned with the command', async ({ page }) => {
+  test('an affirmative form colours the verb, the tag and the instruction alike', async ({ page }) => {
     await startMission(page);
-    await expectInlineIcon(page);
+    await expectSharedColour(page, AFFIRM);
+  });
+
+  test('a negative form does the same in the negative colour', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kotoburst-settings', JSON.stringify({ forms: { pos: false, neg: true } })));
+    await startMission(page);
+    await expectSharedColour(page, NEGATE);
   });
 
   test('the same holds in reverse direction', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('kotoburst-settings', JSON.stringify({ dir: 'rev' })));
     await startMission(page);
-    await expectInlineIcon(page);
+    await expectSharedColour(page, AFFIRM);
   });
 
   test('no font footnote on the card, but fonts still rotate', async ({ page }) => {
@@ -662,7 +678,7 @@ test('settings show where the bundled data comes from, with links, and ask nothi
     if (!r.url().startsWith('http://localhost') && !r.url().startsWith('data:')) external.push(r.url());
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   const credits = page.locator('[data-section-id="credits"]');
   await expect(credits.getByRole('heading', { name: 'Credits' })).toBeVisible();
   for (const id of ['jmdict', 'kanjidic2']) {

@@ -71,7 +71,7 @@ test('the manifest is linked, valid, and every icon is fetchable', async ({ page
   const res = await page.request.get(manifestUrl);
   expect(res.ok()).toBe(true);
   const m = await res.json();
-  expect(m).toMatchObject({ name: 'kotoburst', short_name: 'kotoburst', display: 'standalone', background_color: '#000', theme_color: '#000' });
+  expect(m).toMatchObject({ name: 'kotoburst', short_name: 'kotoburst', display: 'standalone', background_color: '#09090a', theme_color: '#09090a' });
   expect(new URL(m.start_url, manifestUrl).href).toBe(new URL(BASE, page.url()).href);
   expect(m.icons.length).toBeGreaterThanOrEqual(3);
   for (const icon of m.icons) {

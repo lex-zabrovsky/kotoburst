@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { serializeProgress } from '../src/core/progress-file';
+import { openSettings } from './nav';
 
 const LEXICON = 'tests/fixtures/anki/kaishi-sample.json';
 const BUNDLE = 'tests/fixtures/anki/kaishi-media-sample.zip';
@@ -7,7 +8,7 @@ const BUNDLE = 'tests/fixtures/anki/kaishi-media-sample.zip';
 /** Import the Kaishi sample through Settings → Content, then seed one correct conjugation card for 食べる and reload. */
 async function importAndDiscover(page: Page, withBundle = true) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByTestId('content-lexicon-input').setInputFiles(LEXICON);
   if (withBundle) await page.getByTestId('content-bundle-input').setInputFiles(BUNDLE);
   await page.getByTestId('content-add').click();
@@ -33,6 +34,7 @@ async function importAndDiscover(page: Page, withBundle = true) {
     text,
   );
   await page.reload();
+  await page.goto('/#/'); // back to the hub, as a learner would go
 }
 
 
@@ -96,11 +98,12 @@ test.describe('fill-in sentences: the card', () => {
 
   test('with the sample imported but nothing discovered the mission explains how to unlock it', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettings(page);
     await page.getByTestId('content-lexicon-input').setInputFiles(LEXICON);
     await page.getByTestId('content-add').click();
     await expect(page.getByTestId('content-result')).toContainText('Lexicon added');
     await page.reload();
+    await page.goto('/#/');
     await expect(page.locator('[data-activity="cloze"]').getByTestId('mission-locked')).toContainText('answer words correctly');
   });
 

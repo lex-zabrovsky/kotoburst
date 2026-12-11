@@ -1,15 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSettings } from './nav';
 
 const LEXICON = 'tests/fixtures/nouns-sample.json';
 const READING: Record<string, string> = { 最近: 'さいきん', 橋: 'はし', 箸: 'はし', 電話: 'でんわ' };
 
 async function importNouns(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByTestId('content-lexicon-input').setInputFiles(LEXICON);
   await page.getByTestId('content-add').click();
   await expect(page.getByTestId('content-result')).toContainText('Lexicon added');
   await page.reload();
+  await page.goto('/#/'); // back to the hub, as a learner would go
 }
 
 const shown = async (page: Page) => (await page.getByTestId('prompt').innerText()).trim();
@@ -32,7 +34,7 @@ test.describe('nouns: nothing imported', () => {
 test.describe('nouns: the card', () => {
   test('shows the written noun with no furigana, even with Furigana on, and checks the typed reading', async ({ page }) => {
     await importNouns(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettings(page);
     await page.getByRole('button', { name: 'Furigana on' }).click();
     await page.goto('/#/mission/noun');
     await expect(page.getByTestId('ask')).toHaveText('Type the reading');
