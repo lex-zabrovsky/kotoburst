@@ -18,7 +18,7 @@ The owner asked for a front end that is "something completely new, experimental,
 2. **A learner-model interface** (chosen). Rebuild the hub and the mission around the data: a lattice of every item, the scheduler's real next-card distribution, a state rail, a command line. More work, and it removes some old features (below).
 3. Not built: a free-form canvas of cards as particles. Rejected because most of its encodings would be invented rather than read from the data.
 
-`spike/ace-layout` rewrites the same files (`theme.css`, `Hub`, `Mission`) in another way, so it cannot be merged on top of this; it stays on its branch (owner question in the backlog).
+`spike/ace-layout` rewrote the same files (`theme.css`, `Hub`, `Mission`) in another way, so it could not be merged on top of this. The owner chose to delete it on 2026-12-11 (its one commit was `e752d72`).
 
 ## What U1 is
 
@@ -29,7 +29,7 @@ The owner asked for a front end that is "something completely new, experimental,
 - **Verb colour.** On a conjugation card the dictionary verb, its furigana, the form tag and the "Make it ..." line wear the cue colour (blue affirmative, amber negative), so the request is read from the colour. Past tense is still told apart only by the label and the cue's back-arrow badge, as in the existing cue design.
 - **Answer button** is a 46 px square level with the input (a real touch target).
 
-**Dropped from the old mission screen:** the particle bursts, the combo labels ("Great ×5"), the glow and shake animations, and the cue icon (now a text tag). The combo meter around the card stays, recoloured to the box ramp. Whether the arcade feedback should come back is an owner question.
+**Dropped from the old mission screen:** the particle bursts, the combo labels ("Great ×5"), the glow and shake animations, and the cue icon (now a text tag). The combo meter around the card stays, recoloured to the box ramp. The owner accepted this on 2026-12-11; the arcade feedback does not come back.
 
 ## Honesty rule
 

@@ -111,6 +111,16 @@
       "tickets": [
         { "id": "U1", "title": "Learner-model front end", "size": "L", "needs": [], "done": true, "blurb": "A lattice hub, a mission beside the scheduler's real next-card distribution, a state rail, slash commands, dashboard and settings as pages, and the verb and its instruction in one colour." }
       ]
+    },
+    {
+      "id": "H", "name": "Briefings",
+      "goal": "A briefing explains the rule the card in front of the learner tests, not only the first activity's first idea.",
+      "tickets": [
+        { "id": "H1", "title": "Audit the conjugation briefing", "size": "S", "needs": [], "blurb": "List where the briefing assumes ます or the い-row only, contradicts itself or points at a topic that does not explain the card; fix wording and data, ticket the rest." },
+        { "id": "H2", "title": "Briefing structure per rule", "size": "M", "needs": ["H1"], "blurb": "Idea, needs a discussion: one insight per stem row and sound-change family, and how a card finds the explanation of its own rule." },
+        { "id": "H3", "title": "Insights for the other rules", "size": "M", "needs": ["H2"], "blurb": "The あ-row insight (む→ま, る→ら, く→か, う→わ), then the て and た sound changes, with examples and questions." },
+        { "id": "H4", "title": "Briefings for nouns and fill-in", "size": "S", "needs": ["H2"], "blurb": "Idea, needs a discussion: neither activity has lessons; decide whether each needs one and what a missing briefing looks like." }
+      ]
     }
   ],
   "questions": [
@@ -120,8 +130,7 @@
     "Kaishi 1.5k has no stated licence. It is used locally only; do not commit or share the generated lexicon until its sources are checked.",
     "The KANJIDIC2 dump used (database 2026-341) lives only in /tmp. A re-run needs a fresh download, which may change meanings, readings and frequency bands.",
     "The JMdict dump used is dated 2026-12-06 and lives only in /tmp. A re-run needs a fresh download, which may change glosses and priority markers; core-first-glosses.json will flag it.",
-    "spike/ace-layout (an Ace Combat HUD with sounds) stays unmerged on its branch; it rewrites the same files as U1, so it cannot go on top of it. Keep the branch for later or delete it?",
-    "U1 dropped the old mission screen's particle bursts, combo labels (Great x5) and shake/glow animations; only the combo meter stays. Is that what you want, or should some arcade feedback come back in the new look?",
+    "H3 would explain rules for forms the missions do not drill yet (ない, て, た). Should those forms become mission endings first, so each briefing explains something the learner meets? It decides whether H3 waits for a forms ticket that does not exist yet.",
     "B4 (verb group drill order) needs a discussion before any design: should the exceptions, the godan verbs that look ichidan, come interleaved with the ichidan verbs from the first sessions, or only after a block of them?"
   ],
   "followups": [

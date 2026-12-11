@@ -18,6 +18,7 @@ No issue tracker, so tickets live here. Size: S ≈ half a day, M ≈ a day or t
 | D | D3 | D1 | D2 (after D1) |
 | E | E2 | E1, E3 | |
 | U | U1 | | |
+| H | | H1 | H2-H4 |
 
 Kick-off prompts for the next tickets (paste one into a fresh session): `docs/kickoff-prompts.md`. Branches `l1-lexicon-format`, `l2-lexicon-storage`, `m1-jmdict-verbs`, `m1c-gloss-senses`, `l2b-app-switch` and `docs-tracker-update` are merged and can be deleted.
 
@@ -29,8 +30,7 @@ Kick-off prompts for the next tickets (paste one into a fresh session): `docs/ki
 - Kaishi 1.5k has no stated licence and takes its sentences, pictures and audio from other sources (`docs/credits.md`). It is used locally only; the generated lexicon and report must not be committed or shared until that is checked.
 - The KANJIDIC2 dump used (`database_version` 2026-341, created 2026-12-07) lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`), which may change meanings, readings and frequency bands.
 - The JMdict dump used is dated 2026-12-06 and lives only in `/tmp`; a re-run needs a fresh download (`https://www.edrdg.org/pub/Nihongo/JMdict_e.gz`), which may change glosses and priority markers; `core-first-glosses.json` will flag that.
-- `spike/ace-layout` (an Ace Combat HUD with sounds) stays unmerged on its branch; it rewrites the same files as U1, so it cannot go on top of it. Keep the branch for later or delete it?
-- U1 dropped the old mission screen's particle bursts, combo labels ("Great ×5") and shake/glow animations; only the combo meter around the card stays. Is that what you want, or should some of the arcade feedback come back in the new look?
+- H3 would explain rules for forms the missions do not drill yet (ない, て, た: the あ-row, the sound changes). Should those forms become mission endings first, so each briefing explains something the learner meets? It decides whether H3 waits for a forms ticket that does not exist yet.
 - B4 (verb group drill order) is an idea that needs a discussion before any design: should the exceptions (godan verbs that look ichidan) come interleaved with the ichidan verbs from the first sessions, or only after a block of them?
 
 ### Review follow-ups (deferred minors from the Opus reviews)
@@ -151,6 +151,17 @@ Goal: a front end built on what the app knows about the learner, not a skin.
 |---|---|---|---|
 | U1 | **Learner-model front end.** A lattice hub, a mission with the scheduler's real next-card distribution, a state rail, slash commands, dashboard and settings as pages, and the verb and its instruction in one colour. **Done** (branch `spike/ai-native`, not yet merged; design record `docs/superpowers/specs/2026-12-11-learner-model-ui-design.md`). Built as a spike, then adopted; the old e2e specs were moved to the new routes. | L | none |
 
+## Epic H: Briefings
+
+Goal: a briefing explains the rule the card in front of the learner tests, not only the first activity's first idea. Today there is one briefing (conjugation, six topics around ます) and one insight, "u → i", which covers the い-row stem that ます, ません, ました and ませんでした attach to. Other forms use other rules (the あ-row for ない: む→ま, る→ら, く→か, う→わ; sound changes for て and た), so an insight written for one case is the only explanation the learner is sent to. Nouns and fill-in have no briefing at all.
+
+| ID | Ticket | Size | Needs |
+|---|---|---|---|
+| H1 | **Audit the conjugation briefing.** Read the six topics, the "u → i" insight, the questions and the links from missions ("Review in the briefing", "Change in briefing") against what the missions actually drill, and list every place where the briefing assumes ます or the い-row only, contradicts itself or points the learner at a topic that does not explain their card. Output: a short report in `docs/` and the fixes that are plain wording or data (the rest becomes tickets here). | S | none |
+| H2 | **Briefing structure per rule. Idea, needs a discussion.** Decide how a card finds the explanation of its own rule: one insight per stem row (い-row for ます, あ-row for ない, and so on) and per sound-change family, each with a table like "u → i"; a card or its activity naming the insight that explains it (a `requires`-style link); how the mission setup in the briefing relates to which insights show; whether a topic is per form or per rule. Settle this before B2 and B3 add more content to the briefing. Output: a design, no code. | M | H1 |
+| H3 | **Insights for the other rules.** The あ-row insight (む→ま, る→ら, く→か, う→わ and the rest) with examples and a question per topic, then the て and た sound changes, in the shape H2 chose. Keeps the distinct-verb test green. Waits for a decision on whether the forms they explain become mission endings (owner question). | M | H2 |
+| H4 | **Briefings for nouns and fill-in. Idea, needs a discussion.** Neither activity has lessons, so the hub shows no Briefing link for them. Decide whether each needs one (what would a noun briefing say: reading of kanji compounds; a fill-in briefing: particles, how to read the cut-out word) or whether the hub should say nothing, and what `/briefing:<type>` does for a type without one. | S | H2 |
+
 ## Tech debt (from earlier reviews)
 
 Small items to pick up while touching the area; none blocks a feature.
@@ -165,7 +176,7 @@ Small items to pick up while touching the area; none blocks a feature.
 
 ## Suggested order
 
-Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1 → G1 → D3 → M4 → E2 → F2 → U1. Next: F3, then B2/B3 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
+Done: L1 → M1, L2 and M3 → L2b → L3 → L4 → M2 → I1 → I2 → I3 → I4 → F1 → G1 → D3 → M4 → E2 → F2 → U1. Next: F3, then H1 → H2 (before B2/B3 add content to the briefing) → B2/B3 → H3, H4 → C1–C4 → D → E, with tech debt folded in where each area is touched. T5 was decided inside L2.
 
 ## Design notes (from the Epic L discussion)
 
