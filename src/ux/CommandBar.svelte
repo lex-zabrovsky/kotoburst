@@ -60,7 +60,7 @@
   .p { color: var(--acc); }
   input { flex: 1; min-width: 0; border: 0; font-size: 14px; padding: 2px 0; caret-color: var(--acc); }
   input:focus-visible { outline: none; }
-  .hint { color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  .hint { color: var(--dim); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
   .note { margin: 0 0 6px; color: var(--b1); font-size: 12px; }
   .cmd :global(.palette) { left: 0; right: 0; }
   @media (max-width: 760px) { .cmd { grid-column: 1; grid-row: 3; padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)); } .hint { display: none; } }

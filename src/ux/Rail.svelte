@@ -70,11 +70,11 @@
   dd { margin: 0; text-align: right; color: var(--acc); }
   dd.hot { color: var(--b1); }
   .fc .bars { font-size: 22px; line-height: 1; letter-spacing: .02em; color: var(--b4); margin-top: 2px; }
-  .ax { display: flex; justify-content: space-between; color: var(--faint); font-size: 10px; }
+  .ax { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; }
   .ramp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 4px 0 2px; }
   .ramp i { height: 6px; background: var(--c); }
   .grow { flex: 1; }
-  .foot { color: var(--faint); font-size: 10.5px; margin: 0; line-height: 1.5; }
+  .foot { color: var(--dim); font-size: 10.5px; margin: 0; line-height: 1.5; }
   @media (max-width: 760px) {
     .rail { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
     dl { display: flex; gap: 12px; flex-wrap: wrap; }

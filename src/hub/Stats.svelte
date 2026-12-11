@@ -69,7 +69,7 @@
   .tile b { font: 400 30px/1.15 var(--mono); color: var(--acc); }
   .tile span { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
   .chart-h { margin: 22px 0 2px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); font-weight: 400; }
-  .scope { margin: 0 0 8px; font-size: 11px; color: var(--faint); }
+  .scope { margin: 0 0 8px; font-size: 11px; color: var(--dim); }
   .bars { display: grid; gap: 3px; align-items: end; }
   .bar { display: flex; flex-direction: column; align-items: center; height: 120px; min-width: 0; }
   .col { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--faint); }

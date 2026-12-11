@@ -31,5 +31,5 @@
   li.on button { background: var(--acc); color: var(--accfg); }
   .ins b { font-weight: 700; }
   .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
-  .keys { padding: 4px 14px 2px; color: var(--faint); font-size: 10.5px; }
+  .keys { padding: 4px 14px 2px; color: var(--dim); font-size: 10.5px; }
 </style>

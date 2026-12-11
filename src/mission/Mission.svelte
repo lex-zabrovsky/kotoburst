@@ -278,7 +278,7 @@
           {:else}
             <span class="fnt grow">type in the sentence above</span>
           {/if}
-          <button type="button" class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">↵</span></button>
+          <button type="button" class="btn go" data-testid="check" aria-label={label} disabled={locked} onmousedown={(e) => e.preventDefault()} onclick={submit}><span aria-hidden="true">→</span></button>
         </form>
       {/if}
 
@@ -364,7 +364,7 @@
   .good { color: var(--ok); }
   .badc { color: var(--bad); }
   .swap { font: 1.5rem var(--serif); margin: 6px 0 2px; }
-  .swap s { color: var(--faint); text-decoration-thickness: 1px; }
+  .swap s { color: var(--dim); text-decoration-thickness: 1px; }
   .swap b { color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
   .chars { display: flex; gap: 2px; align-items: baseline; margin: 2px 0 6px; font: 15px var(--jp); }
   .chars span { padding: 0 4px; border-bottom: 2px solid var(--b0); color: var(--b0); }
@@ -377,18 +377,19 @@
   .hold { height: 2px; background: var(--line); overflow: hidden; margin: 8px 0 0; max-width: 240px; }
   .hold i { display: block; height: 100%; background: var(--bad); width: 100%; }
 
-  .promptline { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 0 12px; margin-top: auto; background: var(--bg); border-top: 1px solid var(--line); }
+  .promptline { --ctl: 2.9rem; position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 0 12px; margin-top: auto; background: var(--bg); border-top: 1px solid var(--line); }
   .promptline .p { color: var(--acc); }
-  .promptline input { flex: 1; min-width: 0; font-size: 20px; padding: 6px 2px; caret-color: var(--acc); }
+  .promptline input { flex: 1; min-width: 0; height: var(--ctl); font-size: 20px; padding: 6px 2px; caret-color: var(--acc); }
   .promptline .grow { flex: 1; }
-  .go { width: 44px; height: 36px; padding: 0; font-size: 18px; }
+  /* One shared size keeps the button an exact square the height of the answer box, and a 44px touch target. */
+  .go { flex: none; width: var(--ctl); height: var(--ctl); padding: 0; font-size: 20px; line-height: 1; }
 
   .log { list-style: none; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
   .log li { display: grid; grid-template-columns: 3ch 2ch minmax(0, 1fr) auto 7ch; gap: 0 10px; padding: 1px 0; }
   .log li.ok .mk { color: var(--ok); }
   .log li:not(.ok) .mk { color: var(--bad); }
   .log .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--jp); color: var(--mut); }
-  .log .ms { text-align: right; color: var(--faint); }
+  .log .ms { text-align: right; color: var(--dim); }
   .bx { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .bx i { display: inline-block; width: 8px; height: 8px; background: var(--c); }
 

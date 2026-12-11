@@ -1,6 +1,6 @@
 /* SPIKE (ai-native): colour carries data and nothing else. Chrome is grey on near-black; the only hues are the six review boxes. */
 :root {
-  --bg: #09090a; --panel: #0e0e0f; --fg: #dcdcd7; --mut: #9a9a94; --dim: #7d7d77; --faint: #4a4a46; --line: #242422;
+  --bg: #09090a; --panel: #0e0e0f; --fg: #dcdcd7; --mut: #9a9a94; --dim: #7d7d77; --faint: #62625c; --line: #242422;
   --acc: #f2f2ee; --accfg: #09090a;
   /* Review boxes 0..5 (missed, 10 min, 8 h, 1 day, 3 days, 7 days): one sweep of hue, lightness kept high so they read on black. */
   --b0: oklch(.68 .21 25); --b1: oklch(.79 .16 70); --b2: oklch(.86 .17 112); --b3: oklch(.83 .15 160); --b4: oklch(.79 .12 225); --b5: oklch(.76 .15 290);
